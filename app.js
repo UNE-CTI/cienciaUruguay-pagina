@@ -19488,7 +19488,7 @@ const yj = {
   o6 =
     "Fuente de financiamiento: cada financiador declarado se asigna a una fuente por su nombre (ANII, CSIC y otros fondos de la Udelar, INIA, PEDECIBA, MEC, cooperación internacional, privados…). Un proyecto con varias fuentes cuenta en cada una.",
   Zi =
-    "Institución principal: la del vínculo laboral activo con más horas (si empatan, la de dedicación total y luego la más reciente); si la persona no tiene vínculos activos, la que declara como principal. El PEDECIBA y la ANII no cuentan como institución principal. Sector: el que CVUy asigna a esa institución (academia pública o privada, sector público no académico, sector privado, exterior).",
+    "Institución principal: la que la persona declara como principal en CVUy, si tiene un vínculo laboral activo con ella. Si no, entre sus vínculos activos gana la institución donde tiene dedicación total y luego la de más horas sumadas. Si no tiene vínculos activos: la que declara como principal; si no, la institución donde declara sus líneas o proyectos actuales, y si no, la de su último vínculo laboral terminado en los últimos cinco años. El PEDECIBA y la ANII no cuentan como institución principal. Sector: el que CVUy asigna a esa institución (academia pública o privada, sector público no académico, sector privado, exterior).",
   i6 = "Total del país: promedio de los grupos ponderado por su cantidad de personas; la edad del total es la mediana nacional.",
   Ka =
     "Trayectoria: se leen todos los vínculos laborales del CV, activos y terminados, con su año de inicio y de fin (un vínculo sin fin sigue abierto hasta hoy). Cada vínculo se clasifica en un sector: primero los centros de investigación (Pasteur, IIBCE, INIA, LATU, CUDIM) y, si no, según el sector que declara CVUy.",
@@ -20019,7 +20019,7 @@ const xi =
   Cr =
     "Es la producción de los investigadores vinculados a la institución, no de la institución: refleja las capacidades presentes en ella más que lo que hace, porque un trabajo pudo hacerse para otra institución.",
   vi =
-    "Instituciones de una persona: las de sus vínculos laborales activos y su institución principal. Institución de un ítem: la institución principal que tenía cada autor en el año del ítem (año de publicación, de inicio de la línea o de registro de la patente), según sus vínculos laborales de ese año: el de más horas, luego dedicación total y luego el más reciente. Si ese año no declara vínculos, se usa el del año anterior; si el ítem no tiene año, la institución principal actual. Un ítem con autores de varias instituciones cuenta en cada una. Los proyectos cuentan una sola vez, en su unidad ejecutora declarada; solo si no la declaran se usa la institución principal de sus autores en el año de inicio. El PEDECIBA y la ANII no se cuentan como instituciones: el PEDECIBA es un programa al que se afilian investigadores que trabajan en otras instituciones (el 99 % de quienes lo declaran tiene otro vínculo activo) y el vínculo con la ANII es la categorización en el SNI o el financiamiento. Ambos siguen como fuentes de financiamiento.",
+    "Instituciones de una persona: las de sus vínculos laborales activos y su institución principal. Institución de un ítem: la institución principal que tenía cada autor en el año del ítem (año de publicación, de inicio de la línea o de registro de la patente), según sus vínculos laborales de ese año: gana la institución donde tenía dedicación total y luego la de más horas sumadas. Si ese año no declara vínculos, se usa el del año anterior; si el ítem no tiene año, la institución principal actual. Un ítem con autores de varias instituciones cuenta en cada una. Los proyectos cuentan una sola vez, en su unidad ejecutora declarada; solo si no la declaran se usa la institución principal de sus autores en el año de inicio. El PEDECIBA y la ANII no se cuentan como instituciones: el PEDECIBA es un programa al que se afilian investigadores que trabajan en otras instituciones (el 99 % de quienes lo declaran tiene otro vínculo activo) y el vínculo con la ANII es la categorización en el SNI o el financiamiento. Ambos siguen como fuentes de financiamiento.",
   uo = {
     escalaEsp: {
       universo: gi,
@@ -20652,6 +20652,7 @@ function Me({
   metodo: j,
   universo: S,
   amplia: N = !1,
+  ficha: fichaPropia8,
 }) {
   var At;
   const E = B.useContext(_j),
@@ -20692,7 +20693,7 @@ function Me({
     [be, he] = B.useState(!1),
     [_e, mt] = B.useState(0),
     [enl8, setEnl8] = B.useState(!1),
-    ficha8 = fichaDeFigura(F, a, D, O, se === "activos", rutaFicha8),
+    ficha8 = fichaPropia8 ?? fichaDeFigura(F, a, D, O, se === "activos", rutaFicha8),
     pasoIds8 = Y.map(([we], Ve) => (we === "Qué muestra" || we === "Qué se observa" ? `${A}-paso-${Ve}` : null)).filter(Boolean);
   if (
     (B.useLayoutEffect(() => {
@@ -20890,9 +20891,10 @@ function Me({
 const RX_PERIODO = /((?:19|20)\d{2})\s*[–-]\s*((?:19|20)\d{2})/g;
 const P_ELEGIDO = "período elegido en el filtro";
 const FICHAS = {
-  "sni|Producción por investigador": { universo: "SNI", base: "ítems por cada 100 investigadores del área", comp: "total del SNI" },
-  "no-categorizados|Producción por investigador": { universo: "No SNI", base: "ítems por cada 100 investigadores del área", comp: "total de los no SNI" },
-  "produccion|Producción por investigador": { universo: "SNI y no SNI", base: "ítems por cada 100 investigadores del área", comp: "total del país" },
+  "sni|Ítems por cada 100 investigadores": { universo: "SNI", base: "ítems por cada 100 investigadores del área", comp: "total del SNI" },
+  "no-categorizados|Ítems por cada 100 investigadores": { universo: "No SNI", base: "ítems por cada 100 investigadores del área", comp: "total de los no SNI" },
+  "sni|Ítems de producción por área": { universo: "SNI" },
+  "no-categorizados|Ítems de producción por área": { universo: "No SNI" },
   "sni|Quiénes integran el SNI": { base: "el total del SNI" },
   "sni|Perfil de áreas": { periodo: "a la fecha de corte; producción 2022–2026", base: "los investigadores del área", comp: "total del SNI" },
   "sni|El nivel en el SNI avanza con la edad": { base: "los investigadores del nivel con edad informada" },
@@ -21114,7 +21116,7 @@ function fichaTexto8(partes) {
   return (partes ?? []).map((x) => (typeof x == "string" ? x : x && x.props ? String(x.props.children ?? "") : "")).join("");
 }
 function enlaceFigura8(ruta, id) {
-  const q = ruta === "ecosistema" ? location.search : "";
+  const q = ruta === "ecosistema" || ruta === "produccion" ? location.search : "";
   return `${location.origin}${location.pathname}${q}#${ruta ? `${ruta}/` : ""}${id}`;
 }
 function fechaDMA8(f) {
@@ -21165,7 +21167,22 @@ const TEXTOS_CRITERIO05 = [
 function adaptarTexto8(t) {
   let r = t;
   for (const [rx, nuevo] of TEXTOS_CRITERIO05) r = r.replace(rx, nuevo);
+  // Rango exacto en lugar de «los últimos cinco años» (el año de corte puede estar en curso).
+  const y = parseInt((typeof Yt != "undefined" && Yt && Yt.meta && Yt.meta.fecha_corte) || "", 10);
+  if (y) r = r.replace(/en los últimos cinco años/g, `entre ${y - 4} y ${y}`).replace(/los cinco años previos a la fecha de corte(?! \()/g, `los cinco años previos a la fecha de corte (${y - 4}–${y})`);
   return r;
+}
+const ATR8 = ["title", "aria-label", "aria-description", "placeholder", "alt"],
+  RX_VIEJO8 = /CV vigente|24 meses|CV actualizado en los últimos/;
+function adaptarAtributos8(el) {
+  if (!el || !el.getAttribute) return;
+  for (const a of ATR8) {
+    const v = el.getAttribute(a);
+    if (v && RX_VIEJO8.test(v)) {
+      const n = adaptarTexto8(v);
+      n !== v && el.setAttribute(a, n);
+    }
+  }
 }
 function instalarAdaptadorTextos8(raiz) {
   if (!raiz || typeof MutationObserver == "undefined") return;
@@ -21177,6 +21194,8 @@ function instalarAdaptadorTextos8(raiz) {
         a !== v && (n.nodeValue = a);
       }
     } else if (n.nodeType === 1) {
+      adaptarAtributos8(n);
+      n.querySelectorAll && n.querySelectorAll(ATR8.map((a) => `[${a}]`).join(",")).forEach(adaptarAtributos8);
       const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
       let x;
       while ((x = w.nextNode())) tocar(x);
@@ -21184,8 +21203,8 @@ function instalarAdaptadorTextos8(raiz) {
   };
   new MutationObserver((ms) => {
     if (!criterio05_8()) return;
-    for (const m of ms) m.type === "characterData" ? tocar(m.target) : m.addedNodes.forEach(tocar);
-  }).observe(raiz, { childList: !0, subtree: !0, characterData: !0 });
+    for (const m of ms) m.type === "characterData" ? tocar(m.target) : m.type === "attributes" ? adaptarAtributos8(m.target) : m.addedNodes.forEach(tocar);
+  }).observe(raiz, { childList: !0, subtree: !0, characterData: !0, attributes: !0, attributeFilter: ATR8 });
   const iv = setInterval(() => {
     if (typeof Yt != "undefined" && Yt) {
       clearInterval(iv);
@@ -21476,7 +21495,7 @@ function Jg({ datos: e, color: t, formato: a = k, max: i, resaltar: s, detalle: 
     ],
   });
 }
-function fu({ filas: e, series: t, formato: a = H, cien: i = !0, valor: s }) {
+function fu({ filas: e, series: t, formato: a = H, cien: i = !0, valor: s, total8 }) {
   const { caja: c, mostrar: u, ocultar: f, nodo: p } = bt(),
     m = i ? 100 : Math.max(...e.map((g) => t.reduce((h, y) => h + (g.valores[y.nombre] || 0), 0)));
   return l.jsxs("div", {
@@ -21530,7 +21549,11 @@ function fu({ filas: e, series: t, formato: a = H, cien: i = !0, valor: s }) {
                 }),
                 l.jsx("span", {
                   className: "barras__valor",
-                  children: i ? a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1)) : k(y),
+                  children: i
+                    ? total8
+                      ? l.jsxs(l.Fragment, { children: [a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1)), l.jsxs("small", { className: "barras__total8", children: [k(y), " ítems"] })] })
+                      : a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1))
+                    : k(y),
                 }),
               ],
             },
@@ -23167,7 +23190,7 @@ const ENLACES_HALLAZGOS8 = {
 const HALLAZGOS8 = {
   sni: ["La participación de las mujeres disminuye", "La formación doctoral se realiza cada vez más", "Cuántos investigadores trabajaron en el exterior"],
   "no-categorizados": ["El SNI y los no SNI en diez", "Una población más joven", "La producción, dentro y fuera del SNI"],
-  produccion: ["Cómo evoluciona cada área", "Qué temas crecen", "Producción por investigador"],
+  produccion: ["Cómo evoluciona cada área", "Cómo cambió la producción", "Ítems por cada 100 investigadores"],
   ecosistema: ["Cuántos investigadores tiene cada", "En qué áreas se concentra", "Quién se vincula con quién"],
 };
 function primeraFrase8(t) {
@@ -23215,7 +23238,7 @@ function Hallazgos8({ ruta }) {
     children: l.jsxs("div", {
       className: "hallazgos8__caja",
       children: [
-        l.jsx("p", { className: "hallazgos8__rotulo", id: `hallazgos8-${ruta}`, children: items.length === 3 ? "Tres hallazgos" : "Hallazgos" }),
+        l.jsx("p", { className: "hallazgos8__rotulo", id: `hallazgos8-${ruta}`, children: `${ruta === "produccion" ? "Panorama general · " : ""}${items.length === 3 ? "Tres hallazgos" : "Hallazgos"}` }),
         l.jsx("ol", {
           className: "hallazgos8__lista",
           children: items.map((it) =>
@@ -23844,36 +23867,62 @@ function Buscador8({ variante: variante8 = "cabecera" } = {}) {
 }
 
 function gD({ texto: e }) {
-  return l.jsx("footer", {
-    className: "sitio-pie",
-    children: l.jsxs("div", {
-      className: "sitio-contenedor sitio-pie__fila",
-      children: [
-        l.jsxs("div", {
-          className: "sitio-pie__institucion",
-          children: [
-            l.jsx("img", {
-              className: "sitio-pie__une",
-              src: "./marca/une-horizontal-blanco.png",
-              alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
-              width: "1125",
-              height: "164",
-            }),
-            l.jsx("p", { children: e }),
-            Yt && Yt.meta && Yt.meta.fecha_corte
-              ? l.jsx("p", {
-                  className: "sitio-pie__datos",
-                  children: `Datos de CVUy con fecha de corte ${fechaDMA8(Yt.meta.fecha_corte)}${Yt.meta.fecha_consulta ? ` (consulta del ${fechaDMA8(Yt.meta.fecha_consulta)})` : ""}${Yt.meta.actualizado ? ` · versión de los datos del ${fechaDMA8(Yt.meta.actualizado)}` : ""}.`,
-                })
-              : null,
-          ],
-        }),
+  // Pie institucional (02/12/2026): degradé amplio en movimiento, logo de la UNE que se revela y brilla
+  // sobre sus letras, y textos que aparecen desde atrás al entrar en pantalla.
+  const ref8 = B.useRef(null),
+    [vis8, setVis8] = B.useState(!1);
+  B.useEffect(() => {
+    const el = ref8.current;
+    if (!el) return;
+    if (typeof IntersectionObserver == "undefined") return void setVis8(!0);
+    const io = new IntersectionObserver(([x]) => x.isIntersecting && (setVis8(!0), io.disconnect()), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const datos8 =
+    Yt && Yt.meta && Yt.meta.fecha_corte
+      ? `Datos de CVUy con fecha de corte ${fechaDMA8(Yt.meta.fecha_corte)}${Yt.meta.fecha_consulta ? ` (consulta del ${fechaDMA8(Yt.meta.fecha_consulta)})` : ""}${Yt.meta.actualizado ? ` · versión de los datos del ${fechaDMA8(Yt.meta.actualizado)}` : ""}.`
+      : null;
+  return l.jsxs("footer", {
+    ref: ref8,
+    className: `sitio-pie pie8${vis8 ? " pie8--visible" : ""}`,
+    children: [
+      l.jsx("div", { className: "pie8__malla", "aria-hidden": "true" }),
+      l.jsxs("div", {
+        className: "sitio-contenedor pie8__cuerpo",
+        children: [
+          l.jsxs("div", {
+            className: "pie8__principal",
+            children: [
+              l.jsx("span", {
+                className: "pie8__logo pie8__entra",
+                style: { "--i": 0 },
+                children: l.jsx("img", {
+                  src: "./marca/une-horizontal-blanco.png",
+                  alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
+                  width: "1125",
+                  height: "164",
+                }),
+              }),
+              l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
+            ],
+          }),
+          l.jsx("div", {
+            className: "pie8__lado pie8__entra",
+            style: { "--i": 2 },
+            children: l.jsx("img", { src: "./marca/ui-blanco.png", alt: "U+I", width: "440", height: "149" }),
+          }),
+        ],
+      }),
+      datos8 &&
         l.jsx("div", {
-          className: "sitio-pie__lado",
-          children: l.jsx("img", { className: "sitio-pie__ui", src: "./marca/ui-blanco.png", alt: "U+I", width: "440", height: "149" }),
+          className: "pie8__base",
+          children: l.jsx("div", {
+            className: "sitio-contenedor",
+            children: l.jsx("p", { className: "pie8__datos pie8__entra", style: { "--i": 3 }, children: datos8 }),
+          }),
         }),
-      ],
-    }),
+    ],
   });
 }
 const x2 = [0.22, 1, 0.36, 1];
@@ -24380,7 +24429,7 @@ function yD({
         className: "serie__controles",
         role: "tablist",
         "aria-label": c,
-        children: (ini8 ? [...t, s] : [s, ...t]).map((N) =>
+        children: [s, ...t].map((N) =>
           l.jsxs(
             "button",
             {
@@ -35611,7 +35660,7 @@ const Hn = (e) => {
         [10, "La producción crece en todas las áreas"],
         [11, "Visibilidad internacional y acceso abierto por área"],
         [12, "Líneas de investigación activas"],
-        [13, "Producción por investigador, por área"],
+        [13, "Ítems por cada 100 investigadores del área"],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37604,7 +37653,9 @@ const Z2 = () =>
 function ProdPorInvNC8({ numero: e }) {
   return l.jsx(ProdPorInv8, { numero: e, filas: ge("NC:C04_produccion_por"), universo: "no SNI", quien: "personas no SNI incluidas, por su área principal" });
 }
-const _S = [
+let KU = 0;
+const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
+  _S = [
     {
       id: "depuracion",
       titulo: "Universo",
@@ -37626,10 +37677,10 @@ const _S = [
       titulo: "Quiénes son",
       corto: "Personas",
       figuras: [
-        [3, "Quiénes investigan fuera del SNI", AU],
-        [4, "Cada área y sector tiene un perfil propio", TU],
-        [5, "Una población más joven y con más mujeres", SU],
-        [6, "Edad por área, dentro y fuera del SNI", EU],
+        [4, "Quiénes investigan fuera del SNI", AU],
+        [5, "Cada área y sector tiene un perfil propio", TU],
+        [6, "Una población más joven y con más mujeres", SU],
+        [7, "Edad por área, dentro y fuera del SNI", EU],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37647,12 +37698,12 @@ const _S = [
       titulo: "Formación",
       corto: "Formación",
       figuras: [
-        [7, "Formación máxima, dentro y fuera del SNI", jU],
-        [8, "Predominan la maestría y el grado", wU],
-        [9, "Una comunidad en formación de posgrado", IU],
-        [10, "Doctorados obtenidos en Uruguay, por cohorte", MU],
-        [11, "Dónde obtuvieron el doctorado", OU],
-        [12, "Dirección de tesis por área", qU],
+        [8, "Formación máxima, dentro y fuera del SNI", jU],
+        [9, "Predominan la maestría y el grado", wU],
+        [10, "Una comunidad en formación de posgrado", IU],
+        [11, "Doctorados obtenidos en Uruguay, por cohorte", MU],
+        [12, "Dónde obtuvieron el doctorado", OU],
+        [13, "Dirección de tesis por área", qU],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37668,10 +37719,10 @@ const _S = [
       titulo: "Inserción laboral",
       corto: "Inserción laboral",
       figuras: [
-        [13, "Sector de la institución principal, dentro y fuera del SNI", NU],
-        [14, "Sector de inserción laboral por área", DU],
-        [15, "Vínculo con empresas y dedicación por área", RU],
-        [16, "Vínculo con el sector privado", ZU],
+        [14, "Sector de la institución principal, dentro y fuera del SNI", NU],
+        [15, "Sector de inserción laboral por área", DU],
+        [17, "Vínculo con empresas y dedicación por área", RU],
+        [0, "Vínculo con el sector privado", ZU],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37696,12 +37747,12 @@ const _S = [
           "Esta sección cuenta lo que declaran las personas que investigan fuera del SNI. La producción de todo el sistema —SNI y fuera del SNI, sin duplicados— se explora en el análisis",
       },
       figuras: [
-        [17, "La producción, dentro y fuera del SNI", CU],
-        [18, "La evolución de la producción", LU],
-        [19, "Tipos de producción a lo largo del tiempo", zU],
-        [20, "La producción 2022–2026, por tipo y calidad", $U],
-        [21, "Indexación y acceso abierto por área", PU],
-        [22, "Producción por investigador, por área", ProdPorInvNC8],
+        [18, "La producción, dentro y fuera del SNI", CU],
+        [19, "La evolución de la producción", LU],
+        [20, "Tipos de producción a lo largo del tiempo", zU],
+        [21, "La producción 2022–2026, por tipo y calidad", $U],
+        [22, "Indexación y acceso abierto por área", PU],
+        [23, "Ítems por cada 100 investigadores del área", ProdPorInvNC8],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37721,8 +37772,8 @@ const _S = [
       titulo: "Proyectos y financiamiento",
       corto: "Proyectos",
       figuras: [
-        [23, "Proyectos iniciados por año", UU],
-        [24, "Fuentes de financiamiento por área", BU],
+        [24, "Proyectos iniciados por año", UU],
+        [25, "Fuentes de financiamiento por área", BU],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37754,10 +37805,10 @@ const _S = [
       titulo: "Brechas de género",
       corto: "Género",
       figuras: [
-        [25, "Condiciones de trabajo y producción de mujeres y varones", HU],
-        [26, "La brecha de género varía según el área", YU],
-        [27, "Subáreas feminizadas y masculinizadas", GU],
-        [28, "Composición por género de la autoría", kU],
+        [26, "Condiciones de trabajo y producción de mujeres y varones", HU],
+        [27, "La brecha de género varía según el área", YU],
+        [28, "Subáreas feminizadas y masculinizadas", GU],
+        [29, "Composición por género de la autoría", kU],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -37771,6 +37822,7 @@ const _S = [
         }),
     },
   ]
+    .map(JU)
     .map((e) => ({
       ...e,
       Cuerpo: () =>
@@ -37953,10 +38005,157 @@ function Im(e, t, a, i) {
   }
   return u;
 }
+// ---- Producción: alcance de cada cifra, indicadores y enlace compartido (27/11/2026) ----
+const AUT_ETIQ8 = { "No SNI": "Autoría solo fuera del SNI", SNI: "Autoría solo SNI", "SNI y no SNI": "Autoría mixta SNI y fuera del SNI" };
+const ECO_CLAVES8 = new Set(["Udelar", "Exterior", "Empresas", "Otros organismos públicos", "ANEP", "Organizaciones sin fines de lucro", "Universidad Católica del Uruguay", "Institut Pasteur de Montevideo", "INIA", "ASSE", "IIBCE", "UTEC", "MEC", "Universidad ORT Uruguay", "Intendencia de Montevideo", "MGAP", "Educación primaria y secundaria privada", "Universidad de Montevideo", "MSP", "CLAEH", "Universidad de la Empresa", "LATU", "CUDIM", "FLACSO", "Otra", "Instituto Universitario Asociación Cristiana de Jóvenes", "Institutos privados de enseñanza técnico profesional", "Institutos Terciarios no Universitarios", "Instituto Universitario CEDIIAP", "Instituto Universitario Monseñor Mariano Soler"]);
+const art8 = (pl) => (/^(áreas|subáreas|disciplinas)$/.test(pl) ? "las" : "los");
+const PUBLICACIONES8 = ["Artículo arbitrado", "Libro", "Libro compilado", "Capítulo de libro", "Artículo no arbitrado", "Trabajo en evento", "Documento de trabajo", "Producción técnica"];
+function rangoParcial8(a, b) {
+  const p = anioParcial8();
+  return `${a}–${b}${p && b >= p && a <= p ? ` (${p} parcial)` : ""}`;
+}
+function autoriaTexto8(x) {
+  const m = x.datos.meta.autoria,
+    sel = m.filter((_, i) => x.filtro.autoria.has(i));
+  return sel.length === m.length ? "SNI y fuera del SNI (todas las autorías)" : sel.length ? sel.map((n) => AUT_ETIQ8[n] ?? n).join(" + ") : "ninguna autoría elegida";
+}
+function tiposTexto8(x) {
+  const m = x.datos.meta.tipos,
+    n = m.filter((_, i) => x.filtro.tipos.has(i)).length;
+  return n === m.length ? "todos los tipos" : `${n} de ${m.length} tipos`;
+}
+function fichaProd8(x, { periodo, base, comp, conTipos = !0, autoria } = {}) {
+  const partes = [l.jsx("b", { children: autoria ?? autoriaTexto8(x) }, "u"), l.jsx("b", { children: periodo ?? rangoParcial8(x.filtro.desde, x.filtro.hasta) }, "p")];
+  conTipos && partes.push(tiposTexto8(x));
+  base && partes.push(base);
+  comp && partes.push(`comparación: ${comp}`);
+  return partes.flatMap((q, i) => (i ? [" · ", q] : [q]));
+}
+// Los dos últimos quinquenios completos (sin el año en curso).
+function quinqueniosRecientes8(anios) {
+  const p = anioParcial8(),
+    ult = Math.min(anios.at(-1), p ? p - 1 : anios.at(-1));
+  return [
+    [ult - 9, ult - 5],
+    [ult - 4, ult],
+  ];
+}
+function sumaVentana8(nodo, filtro, [a, b]) {
+  let s = 0;
+  for (const [y, t, au, n] of nodo.c) y >= a && y <= b && filtro.tipos.has(t) && filtro.autoria.has(au) && (s += n);
+  return s;
+}
+// Parámetros de la página en el enlace (?sel=…&p=…): se combinan con los que ya estén.
+function leerParam8(k) {
+  try {
+    return new URLSearchParams(location.search).get(k);
+  } catch {
+    return null;
+  }
+}
+function fijarParams8(obj) {
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(obj)) v == null || v === "" ? q.delete(k) : q.set(k, v);
+    const t = q.toString();
+    history.replaceState(history.state, "", `${location.pathname}${t ? `?${t}` : ""}${location.hash}`);
+  } catch {}
+}
+function filtroDelEnlace8(e) {
+  const f = iB(e),
+    p = /^(\d{4})-(\d{4})$/.exec(leerParam8("p") || ""),
+    lista = (k, n) => {
+      const v = leerParam8(k);
+      if (v == null) return null;
+      const s = new Set(v.split(",").map(Number).filter((x) => Number.isInteger(x) && x >= -1 && x < n));
+      return s.size ? s : null;
+    };
+  if (p) {
+    const a = Math.max(+p[1], e.anios[0]),
+      b = Math.min(+p[2], e.anios.at(-1));
+    a <= b && ((f.desde = a), (f.hasta = b));
+  }
+  const ti = lista("ti", e.meta.tipos.length),
+    au = lista("au", e.meta.autoria.length);
+  ti && (f.tipos = ti);
+  au && (f.autoria = au);
+  return f;
+}
+function seleccionDelEnlace8(e) {
+  const v = { area: null, tema: null, disciplina: null, concepto: null, inst: null },
+    c = leerParam8("sel"),
+    nodo = c ? [...e.areas, ...e.temas, ...e.disciplinas, ...e.conceptos].find((x) => x.clave === c) : null;
+  for (let m = nodo; m; m = m.padre) v[m.nivel] = m.id;
+  const pi = leerParam8("pinst");
+  pi != null && e.instituciones[+pi] && (v.inst = +pi);
+  return v;
+}
+function IndicadoresFicha8({ x, nodo }) {
+  const [q1, q2] = quinqueniosRecientes8(x.datos.anios),
+    a = sumaVentana8(nodo, x.filtro, q1),
+    b = sumaVentana8(nodo, x.filtro, q2),
+    d = b - a,
+    MIN = 20,
+    tipos = x.datos.meta.tipos,
+    pubIdx = new Set(PUBLICACIONES8.map((t) => tipos.indexOf(t)).filter((i) => i >= 0)),
+    arbIdx = tipos.indexOf("Artículo arbitrado"),
+    todasPub = [...pubIdx].every((i) => x.filtro.tipos.has(i)),
+    completo = jS(x.filtro, x.datos),
+    enPer = (y) => (y === 0 ? completo : y >= x.filtro.desde && y <= x.filtro.hasta),
+    fueraBarra = x.filtro.desde > q1[0] || x.filtro.hasta < q2[1] || !completo;
+  let arb = 0,
+    pub = 0;
+  if (todasPub) for (const [y, t, au, n] of nodo.c) enPer(y) && x.filtro.autoria.has(au) && pubIdx.has(t) && ((pub += n), t === arbIdx && (arb += n));
+  const sg = (v) => (v > 0 ? "+" : v < 0 ? "−" : ""),
+    cambio = a === 0 ? (b ? "Sin ítems en el período base" : "Sin ítems en los dos períodos") : a < MIN ? "Base baja" : `${sg(d)}${H(Math.abs((100 * d) / a))}`,
+    pct = !todasPub ? "No disponible" : pub < MIN ? (pub ? "Base baja" : "Sin publicaciones") : H((100 * arb) / pub);
+  return l.jsxs("div", {
+    className: "mp-ind8",
+    children: [
+      l.jsxs("div", {
+        className: "mp-ind8__item",
+        children: [
+          l.jsxs("p", { className: "mp-ind8__rotulo", children: ["Cambio ", mn(q1), " → ", mn(q2)] }),
+          l.jsx("p", { className: `mp-ind8__valor${a >= MIN ? (d >= 0 ? " mp-ind8__valor--sube" : " mp-ind8__valor--baja") : ""}`, children: cambio }),
+          l.jsxs("p", { className: "mp-ind8__base", children: [k(a), " → ", k(b), " ítems (", sg(d), k(Math.abs(d)), ")", a > 0 && a < MIN ? `; el porcentaje se calcula con ${MIN} ítems o más en el período base` : ""] }),
+          l.jsxs("p", {
+            className: "mp-ind8__nota",
+            children: [
+              "Dos quinquenios completos fijos, con el tipo y la autoría elegidos",
+              fueraBarra ? "; no siguen el período de la barra superior" : "",
+              ". ",
+              l.jsx("a", { href: "#tendencias", children: "Comparar otros quinquenios" }),
+            ],
+          }),
+        ],
+      }),
+      l.jsxs("div", {
+        className: "mp-ind8__item",
+        children: [
+          l.jsx("p", { className: "mp-ind8__rotulo", children: "Artículos arbitrados entre las publicaciones" }),
+          l.jsx("p", { className: "mp-ind8__valor", children: pct }),
+          l.jsx("p", {
+            className: "mp-ind8__base",
+            children: todasPub
+              ? `${k(arb)} de ${k(pub)} publicaciones, ${rangoParcial8(x.filtro.desde, x.filtro.hasta)}`
+              : "Disponible con todos los tipos de publicación marcados en los filtros.",
+          }),
+          l.jsxs("p", {
+            className: "mp-ind8__nota",
+            children: [
+              "Publicaciones: artículos, libros y capítulos, trabajos en eventos, documentos de trabajo y producción técnica; sin proyectos, líneas ni patentes. ",
+              l.jsx("a", { href: "#composicion", children: "Ver la composición" }),
+            ],
+          }),
+        ],
+      }),
+    ],
+  });
+}
 const SS = B.createContext(null);
 function rB({ datos: e, children: t }) {
-  const [a, i] = B.useState({ area: null, tema: null, disciplina: null, concepto: null, inst: null }),
-    [s, c] = B.useState(() => iB(e)),
+  const [a, i] = B.useState(() => seleccionDelEnlace8(e)),
+    [s, c] = B.useState(() => filtroDelEnlace8(e)),
     u = B.useMemo(() => {
       const p = new Map();
       for (const m of [e.areas, e.temas, e.disciplinas, e.conceptos]) for (const g of m) p.set(g.clave, sB(g, s, e));
@@ -37995,6 +38194,18 @@ function rB({ datos: e, children: t }) {
         n: S,
       };
     }, [e, a, s, u]);
+  B.useEffect(() => {
+    const d = iB(e),
+      igual = (x, y) => x.size === y.size && [...x].every((v) => y.has(v)),
+      act = f.actual;
+    fijarParams8({
+      sel: act ? act.clave : null,
+      pinst: a.inst != null ? String(a.inst) : null,
+      p: s.desde !== d.desde || s.hasta !== d.hasta ? `${s.desde}-${s.hasta}` : null,
+      ti: igual(s.tipos, d.tipos) ? null : [...s.tipos].sort((x, y) => x - y).join(","),
+      au: igual(s.autoria, d.autoria) ? null : [...s.autoria].sort((x, y) => x - y).join(","),
+    });
+  }, [a, s]);
   return B.createElement(SS.Provider, { value: f }, t);
 }
 const Pt = () => B.useContext(SS);
@@ -38062,8 +38273,8 @@ function cB() {
             l.jsxs("button", {
               type: "button",
               onClick: () => e.elegir(e.inst),
-              title: "Quitar la institución",
-              children: [e.inst.nombre, " ✕"],
+              title: "Quitar el resaltado",
+              children: ["Resaltada: ", e.inst.nombre, " ✕"],
             }),
           ],
         }),
@@ -38196,12 +38407,12 @@ function mB() {
             pointerEvents: "none",
             textAnchor: "middle",
             children: [
-              l.jsx("text", { y: -0.08 * s, className: "mp-sol__nivel", children: c ? nu[c.nodo.nivel] : p ? nu[p.nivel] : "Producción" }),
+              l.jsx("text", { y: -0.08 * s, className: "mp-sol__nivel", children: c ? nu[c.nodo.nivel] : p ? nu[p.nivel] : "Ítems clasificados" }),
               l.jsx("text", { y: 0.05 * s, className: "mp-sol__n", children: k(c ? c.n : e.n(p)) }),
               l.jsx("text", {
                 y: 0.15 * s,
                 className: "mp-sol__pct",
-                children: c ? H((100 * c.n) / (j || 1)) + " del total" : p ? "seleccione para subir" : "ítems",
+                children: c ? H((100 * c.n) / (j || 1)) + " del total" : p ? "seleccione para subir" : "por área",
               }),
             ],
           }),
@@ -38217,7 +38428,8 @@ function mB() {
 }
 function F_({ titulo: e, items: t, elegido: a, vacio: i, nivel: s }) {
   const c = Pt(),
-    u = Math.max(...t.map((f) => f.n), 1);
+    u = Math.max(...t.map((f) => f.n), 1),
+    tot8 = t.reduce((x, f) => x + f.n, 0) || 1;
   return l.jsxs("div", {
     className: "mp-col",
     children: [
@@ -38257,7 +38469,7 @@ function F_({ titulo: e, items: t, elegido: a, vacio: i, nivel: s }) {
                               }),
                           ],
                         }),
-                        l.jsx("span", { className: "mp-col__n", children: k(p) }),
+                        l.jsxs("span", { className: "mp-col__n", children: [k(p), l.jsx("small", { className: "mp-col__pct8", children: H((100 * p) / tot8) })] }),
                         l.jsx("span", { className: "mp-col__barra", style: { width: `${(100 * p) / u}%`, background: f.color } }),
                       ],
                     }),
@@ -38279,7 +38491,7 @@ function pB() {
       const c = i(t.trim());
       return c.length < 2
         ? []
-        : [...e.datos.conceptos, ...e.datos.disciplinas, ...e.datos.temas]
+        : [...e.datos.areas, ...e.datos.temas, ...e.datos.disciplinas, ...e.datos.conceptos]
             .map((u) => ({
               nodo: u,
               n: e.conteos.get(u.clave) ?? 0,
@@ -38294,7 +38506,7 @@ function pB() {
     children: [
       l.jsxs("label", {
         children: [
-          l.jsx("span", { className: "sr-only", children: "Buscar un tema, una disciplina o un concepto" }),
+          l.jsx("span", { className: "sr-only", children: "Buscar un área, una subárea, una disciplina o un concepto" }),
           l.jsxs("svg", {
             "aria-hidden": "true",
             viewBox: "0 0 24 24",
@@ -38305,8 +38517,8 @@ function pB() {
             value: t,
             onChange: (c) => a(c.target.value),
             placeholder: e.datos.disciplinas.length
-              ? "Buscar una subárea, una disciplina o un concepto…"
-              : "Buscar una subárea o un concepto…",
+              ? "Buscar un área, una subárea, una disciplina o un concepto…"
+              : "Buscar un área, una subárea o un concepto…",
           }),
         ],
       }),
@@ -38326,7 +38538,7 @@ function pB() {
                     l.jsx("i", { style: { background: c.color } }),
                     l.jsx("strong", { children: c.nombre }),
                     f && l.jsxs("em", { className: "mp-buscar__via", children: ["también «", f, "»"] }),
-                    l.jsxs("span", { children: [nu[c.nivel], " · ", c.padre.nombre, " · ", k(u)] }),
+                    l.jsxs("span", { children: [nu[c.nivel], c.padre ? ` · ${c.padre.nombre}` : "", " · ", k(u), " ítems"] }),
                   ],
                 }),
               },
@@ -38612,7 +38824,7 @@ function yB() {
         children: [
           l.jsx("p", {
             className: "mp-ficha__nivel",
-            children: i ? `${nu[i.nivel]}${i.padre ? ` · ${i.padre.nombre}` : ""}` : "Toda la producción",
+            children: i ? `${nu[i.nivel]}${i.padre ? ` · ${i.padre.nombre}` : ""}` : "Toda la producción · ítems clasificados por área",
           }),
           l.jsx("h3", { className: "mp-ficha__titulo", children: (i == null ? void 0 : i.nombre) ?? "Áreas y subáreas" }),
           ((y = i == null ? void 0 : i.alias) == null ? void 0 : y.length) > 0 &&
@@ -38622,9 +38834,7 @@ function yB() {
             children: [
               l.jsx("strong", { children: k(f) }),
               " ítems ",
-              a.desde,
-              "–",
-              a.hasta,
+              rangoParcial8(a.desde, a.hasta),
               i &&
                 p > 0 &&
                 l.jsxs("span", {
@@ -38632,7 +38842,10 @@ function yB() {
                 }),
             ],
           }),
+          (i == null ? void 0 : i.nivel) === "concepto" &&
+            l.jsx("p", { className: "mp-ficha__alcance8", children: "Cada ítem cuenta una vez para este concepto y puede aparecer también en otros conceptos." }),
           s.length > 1 && l.jsx(vB, { valores: zv(u, a, s), anios: s, color: h }),
+          l.jsx(IndicadoresFicha8, { x: e, nodo: u }),
           l.jsxs("div", {
             className: "mp-ficha__repartos",
             children: [
@@ -38664,7 +38877,7 @@ function yB() {
                 }),
               m.length > 0 &&
                 l.jsx(G_, {
-                  titulo: "Instituciones asociadas",
+                  titulo: "Instituciones asociadas · período histórico",
                   unidad: "ítems",
                   filas: m.map(([_, j]) => {
                     const S = t.instituciones[_];
@@ -38678,7 +38891,29 @@ function yB() {
                       accion: () => e.elegir(S),
                     };
                   }),
-                  ayuda: "Seleccione una institución para filtrar la página por ella.",
+                  ayuda: "Seleccione una institución para resaltarla. Las cifras de la ficha no se filtran por institución.",
+                }),
+              m.length > 0 &&
+                l.jsxs("p", {
+                  className: "mp-ficha__alcance8",
+                  children: [
+                    "Ítems de toda la serie (",
+                    t.anios[0],
+                    "–",
+                    t.anios.at(-1),
+                    ") de la selección temática, sin los filtros de período, tipo y autoría",
+                    e.inst
+                      ? l.jsxs(l.Fragment, {
+                          children: [
+                            ". Resaltada: ",
+                            l.jsx("strong", { children: e.inst.nombre }),
+                            "; las demás cifras de la ficha no cambian. ",
+                            ECO_CLAVES8.has(e.inst.codigo) &&
+                              l.jsx("a", { href: `${location.pathname}?inst=${encodeURIComponent(e.inst.codigo)}#ecosistema`, children: "Ver perfil institucional →" }),
+                          ],
+                        })
+                      : ".",
+                  ],
                 }),
             ],
           }),
@@ -38742,7 +38977,7 @@ function G_({ titulo: e, unidad: t, filas: a, ayuda: i }) {
 }
 const bB = [0.22, 1, 0.36, 1],
   Pv = [
-    { nombre: "Artículos", color: "#1a2d66", tipos: ["Artículo arbitrado", "Artículo no arbitrado"] },
+    { nombre: "Artículos (arbitrados y otros)", color: "#1a2d66", tipos: ["Artículo arbitrado", "Artículo no arbitrado"] },
     { nombre: "Libros y capítulos", color: "#8e3a80", tipos: ["Libro", "Libro compilado", "Capítulo de libro"] },
     {
       nombre: "Eventos y otros documentos",
@@ -38986,7 +39221,7 @@ function jB() {
               "aria-pressed": u === "si",
               style: { "--c": Xg[s] ?? "#5b6770" },
               onClick: () => t(c),
-              children: [l.jsx("i", {}), s],
+              children: [l.jsx("i", {}), AUT_ETIQ8[s] ?? s],
             },
             s,
           );
@@ -39006,7 +39241,7 @@ function CS() {
       l.jsxs("p", {
         className: "mpf-panel__total",
         "aria-live": "polite",
-        children: [l.jsx("strong", { children: k(e.n(null)) }), " ítems con estos filtros"],
+        children: [l.jsx("strong", { children: k(e.n(null)) }), " ítems clasificados por área en todo el capítulo, con estos filtros"],
       }),
     ],
   });
@@ -39025,7 +39260,7 @@ function SB() {
           const _ = t(x) === "parcial" ? x.tipos.filter((j) => p.tipos.has(m.meta.tipos.indexOf(j))) : null;
           y.push({ k: x.nombre, t: _ ? _.join(", ") : x.nombre, c: x.color, quitar: () => a(x) });
         }),
-    u || m.meta.autoria.forEach((x, _) => p.autoria.has(_) && y.push({ k: `a${_}`, t: x, c: Xg[x], quitar: () => c(_) })),
+    u || m.meta.autoria.forEach((x, _) => p.autoria.has(_) && y.push({ k: `a${_}`, t: AUT_ETIQ8[x] ?? x, c: Xg[x], quitar: () => c(_) })),
     l.jsxs("ul", {
       className: "mpf-activos",
       "aria-label": "Filtros activos",
@@ -39067,8 +39302,14 @@ const mn = ([e, t]) => `${e}–${t}`;
 function CB() {
   const e = Pt(),
     t = EB(e.datos.anios),
-    [a, i] = B.useState(mn(t.find((g) => g[0] === 2001 && g[1] === 2005) ?? t.at(-1))),
-    [s, c] = B.useState(mn(t.find((g) => g[0] === 2021 && g[1] === 2025) ?? t[0])),
+    deEnlace8 = (k, d) => {
+      const v = (leerParam8(k) || "").replace("-", "–");
+      return t.some((g) => mn(g) === v) ? v : d;
+    },
+    // Por defecto, los dos últimos quinquenios completos; la comparación de largo plazo queda a elección.
+    [a, i] = B.useState(() => deEnlace8("ta", mn(t[1] ?? t[0]))),
+    [s, c] = B.useState(() => deEnlace8("tb", mn(t[0]))),
+    [ord8, setOrd8] = B.useState(() => (leerParam8("to") === "abs" ? "abs" : "pct")),
     u = t.find((g) => mn(g) === a) ?? t[1],
     f = t.find((g) => mn(g) === s) ?? t[0],
     p = (g, [h, y]) => {
@@ -39084,10 +39325,24 @@ function CB() {
           l.jsx(Hc, { etiqueta: "Comparar", valor: a, onCambio: (g) => i(g), opciones: t.slice(1).map(mn).reverse() }),
           l.jsx("span", { "aria-hidden": "true", children: "→" }),
           l.jsx(Hc, { etiqueta: "con", valor: s, onCambio: (g) => c(g), opciones: t.map(mn).reverse() }),
+          l.jsx(it, {
+            etiqueta: "Ordenar por",
+            valor: ord8,
+            onCambio: setOrd8,
+            opciones: [
+              { valor: "pct", texto: "Cambio en %" },
+              { valor: "abs", texto: "Cambio en ítems" },
+            ],
+          }),
         ],
       }),
     });
-  return { x: e, pa: u, pb: f, sumar: p, controles: m };
+  B.useEffect(() => {
+    const d1 = mn(t[1] ?? t[0]),
+      d2 = mn(t[0]);
+    fijarParams8({ ta: a !== d1 ? a.replace("–", "-") : null, tb: s !== d2 ? s.replace("–", "-") : null, to: ord8 === "abs" ? "abs" : null });
+  }, [a, s, ord8]);
+  return { x: e, pa: u, pb: f, sumar: p, controles: m, orden: ord8 };
 }
 function MB({ filas: e, max: t, pa: a, pb: i, extra: s }) {
   const { caja: c, mostrar: u, ocultar: f, nodo: p } = bt();
@@ -39120,7 +39375,8 @@ function MB({ filas: e, max: t, pa: a, pb: i, extra: s }) {
           y = h ? k_ : Y_,
           x = (100 * m.a) / t,
           _ = (100 * m.b) / t,
-          j = m.a ? (100 * (m.b - m.a)) / m.a : null;
+          j = m.a >= 10 ? (100 * (m.b - m.a)) / m.a : null,
+          dif8 = m.b - m.a;
         return l.jsxs(
           pe.div,
           {
@@ -39172,8 +39428,8 @@ function MB({ filas: e, max: t, pa: a, pb: i, extra: s }) {
                 className: "tend__valor",
                 style: { color: y },
                 children: [
-                  j == null ? "nuevo" : Math.abs(j) < 0.5 ? "≈ 0 %" : `${j > 0 ? "+" : ""}${H(j)}`,
-                  l.jsx("small", { children: k(m.b) }),
+                  j == null ? (m.a ? "base baja" : "sin base") : Math.abs(j) < 0.5 ? "≈ 0 %" : `${j > 0 ? "+" : "−"}${H(Math.abs(j))}`,
+                  l.jsx("small", { children: `${k(m.a)} → ${k(m.b)} (${dif8 > 0 ? "+" : dif8 < 0 ? "−" : ""}${k(Math.abs(dif8))})` }),
                 ],
               }),
               s && l.jsx("span", { className: "tend__extra", children: s(m) }),
@@ -39187,7 +39443,7 @@ function MB({ filas: e, max: t, pa: a, pb: i, extra: s }) {
   });
 }
 function AB() {
-  const { x: e, pa: t, pb: a, sumar: i, controles: s } = CB(),
+  const { x: e, pa: t, pb: a, sumar: i, controles: s, orden: ord8 } = CB(),
     c = NS(e.actual),
     u = c ? pa(c, e).map((y) => y.nodo) : e.datos.temas,
     f = c ? (Vv[$v(c, e.datos)] ?? "conceptos") : "temas",
@@ -39200,15 +39456,23 @@ function AB() {
       .filter((y) => y.a + y.b >= 10)
       .sort((y, x) => x.a + x.b - (y.a + y.b))
       .slice(0, 16)
-      .sort((y, x) => (x.b - x.a) / (x.a || 1) - (y.b - y.a) / (y.a || 1)),
+      .sort((y, x) => {
+        const r = (z) => (z.a >= 10 ? (z.b - z.a) / z.a : -1e9);
+        return ord8 === "abs" ? x.b - x.a - (y.b - y.a) : r(x) - r(y);
+      }),
     g = Math.max(...m.flatMap((y) => [y.a, y.b]), 1),
-    h = m.filter((y) => y.b > y.a);
+    h = m.filter((y) => y.b > y.a),
+    porPct8 = m.filter((y) => y.a >= 10).sort((y, x) => (x.b - x.a) / x.a - (y.b - y.a) / y.a),
+    sing8 = { temas: "subárea", disciplinas: "disciplina", conceptos: "concepto" }[f] ?? "concepto",
+    plur8 = f === "temas" ? "subáreas" : f;
   return l.jsx(
     Me,
     {
       id: "temas-crecen",
-      titulo: c ? `Qué ${f} crecen en ${c.nombre}` : "Qué temas crecen en el país",
-      bajada: `Ítems por ${p} en ${mn(t)} y en ${mn(a)}; la flecha marca si subió o cayó`,
+      titulo: c ? `Cómo cambió la producción por ${sing8} en ${c.nombre}` : "Cómo cambió la producción por subárea",
+      bajada: `Ítems por ${sing8} en ${mn(t)} y en ${mn(a)}; la flecha marca si subió o cayó. Períodos propios de este gráfico, independientes de la barra superior`,
+      ficha: fichaProd8(e, { periodo: `${mn(t)} frente a ${mn(a)} (comparación propia del gráfico)` }),
+      nota: "En las series retrospectivas, la cobertura depende de quiénes integran el universo a la fecha de corte: la producción antigua de personas que ya no están en CVUy queda fuera.",
       fuente: NB(e.datos),
       amplia: !0,
       controles: s,
@@ -39226,7 +39490,7 @@ function AB() {
           "Cambio = (ítems del segundo quinquenio − ítems del primero) ÷ ítems del primero.",
         ],
         decisiones: [
-          "Se muestran los 16 temas o conceptos con más ítems en los dos quinquenios, ordenados por su cambio.",
+          "Se muestran hasta 16 subáreas, disciplinas o conceptos: los de más ítems sumando los dos quinquenios (al menos 10). El porcentaje se calcula solo con 10 ítems o más en el primer quinquenio.",
           ...m0.decisiones,
         ],
         universo: m0.universo,
@@ -39238,7 +39502,7 @@ function AB() {
           f,
           " ",
           c ? `de ${c.nombre}` : "del país",
-          " entre dos quinquenios que usted elige, desde 2001 hasta el último quinquenio completo.",
+          " entre dos quinquenios que usted elige. Por defecto se comparan los dos últimos quinquenios completos; se puede elegir una comparación de más largo plazo.",
         ],
       }),
       leer: l.jsxs("p", {
@@ -39247,7 +39511,7 @@ function AB() {
           p === "disciplina" ? "una" : "un",
           " ",
           p,
-          ". La marca gris es la cantidad de ítems en el primer quinquenio y la flecha llega a la del segundo: azul y hacia la derecha si creció, terracota y hacia la izquierda si cayó. A la derecha, el cambio en porcentaje y los ítems del segundo quinquenio.",
+          ". La marca gris es la cantidad de ítems en el primer quinquenio y la flecha llega a la del segundo: azul y hacia la derecha si creció, terracota y hacia la izquierda si cayó. A la derecha, el cambio en porcentaje y debajo los dos conteos y la diferencia en ítems. «Ordenar por» permite ordenar por el cambio en porcentaje o en ítems.",
         ],
       }),
       observamos: m.length
@@ -39257,19 +39521,24 @@ function AB() {
               mn(t),
               " y ",
               mn(a),
-              ", ",
-              h.length,
-              " de ",
-              m.length,
-              " ",
-              f,
-              " crecieron. El que más creció es ",
-              l.jsx("strong", { children: m[0].nombre }),
-              m[0].a ? ` (+${H((100 * (m[0].b - m[0].a)) / m[0].a)})` : "",
-              m.at(-1).b < m.at(-1).a
-                ? `; el que más cayó, ${m.at(-1).nombre} (${H((100 * (m.at(-1).b - m.at(-1).a)) / (m.at(-1).a || 1))})`
-                : "",
-              ".",
+              h.length === 0
+                ? `, ${art8(plur8) === "las" ? "ninguna" : "ninguno"} de ${art8(plur8)} ${m.length} ${plur8} mostrad${art8(plur8) === "las" ? "as" : "os"} creció (seleccionad${art8(plur8) === "las" ? "as" : "os"} por volumen en los dos períodos).`
+                : h.length === m.length
+                ? `, crecieron ${art8(plur8)} ${m.length} ${plur8} mostrad${art8(plur8) === "las" ? "as" : "os"}, seleccionad${art8(plur8) === "las" ? "as" : "os"} por volumen en los dos períodos.`
+                : `, crecieron ${h.length} de ${art8(plur8)} ${m.length} ${plur8} mostrad${art8(plur8) === "las" ? "as" : "os"} (seleccionad${art8(plur8) === "las" ? "as" : "os"} por volumen en los dos períodos).`,
+              porPct8[0]
+                ? l.jsxs(l.Fragment, {
+                    children: [
+                      porPct8[0].b >= porPct8[0].a ? " Mayor crecimiento: " : " Menor caída: ",
+                      l.jsx("strong", { children: porPct8[0].nombre }),
+                      ` (${porPct8[0].b >= porPct8[0].a ? "+" : "−"}${H(Math.abs((100 * (porPct8[0].b - porPct8[0].a)) / porPct8[0].a))})`,
+                      porPct8.at(-1).b < porPct8.at(-1).a
+                        ? `; mayor caída: ${porPct8.at(-1).nombre} (−${H(Math.abs((100 * (porPct8.at(-1).b - porPct8.at(-1).a)) / porPct8.at(-1).a))})`
+                        : "",
+                      ".",
+                    ],
+                  })
+                : null,
             ],
           })
         : l.jsx("p", { children: "Hay pocos ítems para comparar con esta selección." }),
@@ -39289,14 +39558,14 @@ function AS(e) {
 }
 const TB = (e, t) => (e.nodo.nivel === "area" ? e.nodo.color : X_[t % X_.length]);
 const TIPOS_PINV8 = ["Todas las publicaciones", "Artículos arbitrados", "Otros artículos", "Libros y capítulos", "Trabajos en eventos", "Documentos de trabajo", "Producción técnica", "Proyectos iniciados"];
-function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf }) {
+function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf, fija8 }) {
   const c = Ze(),
     [u, f] = B.useState("Artículos arbitrados"),
     [m, g] = B.useState("tasa"),
     filas = (t ?? []).filter((r) => r && (r.area ?? r.g) != null),
     per = (filas.find((r) => r.periodo) || {}).periodo,
     perTxt = per ? String(per).replace("-", "–") : "la ventana reciente",
-    titulo = "Producción por investigador, por área";
+    titulo = m === "tasa" ? "Ítems por cada 100 investigadores del área" : "Ítems de producción por área";
   if (!filas.length)
     return l.jsx(Me, {
       numero: e,
@@ -39330,8 +39599,17 @@ function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf }) {
     numero: e,
     id: idf,
     titulo,
-    bajada: `${m === "tasa" ? "Ítems por cada 100 investigadores del área" : "Cantidad de ítems"} (${tl}, ${perTxt}), ${a}`,
+    bajada: `${m === "tasa" ? "Ítems por cada 100 investigadores del área" : "Cantidad de ítems"} (${tl}, ${perTxt}), ${a}${fija8 ? ". Base fija: no sigue los filtros de la barra superior" : ""}`,
     amplia: !1,
+    ficha: fija8
+      ? [
+          l.jsx("b", { children: "SNI y fuera del SNI (todas las autorías)" }, "u"),
+          " · ",
+          l.jsx("b", { children: per ? rangoParcial8(...String(per).split("-").map(Number)) : perTxt }, "p"),
+          " · base fija, no sigue la barra superior",
+          m === "tasa" ? " · ítems por cada 100 investigadores del área" : "",
+        ]
+      : void 0,
     controles: l.jsxs(l.Fragment, {
       children: [
         l.jsx(it, { etiqueta: "Tipo de producción", valor: tp, onCambio: f, opciones: tipos }),
@@ -39360,7 +39638,7 @@ function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf }) {
         por_100_investigadores: le(r, "por_100_investigadores"),
       })),
     },
-    nota: `Ítems de ${perTxt} de cada tipo, divididos entre los investigadores del área (${i}) y multiplicados por 100. Cada ítem cuenta una vez en su área; «Todas las publicaciones» suma los tipos de publicación, sin proyectos. Las áreas con menos de 5 investigadores no se publican.`,
+    nota: `Ítems de ${perTxt} de cada tipo, divididos entre los investigadores del área (${i}) y multiplicados por 100. Cada ítem cuenta una vez en su área; «Todas las publicaciones» suma los tipos de publicación, sin proyectos. El numerador usa el área temática de los ítems y el denominador el área principal de los investigadores: las diferencias muestran una relación agregada con el tamaño del área y están influidas por las prácticas de publicación y la cobertura de cada campo. Las áreas con menos de 5 investigadores no se publican.`,
     muestra: l.jsx("p", {
       children:
         "Cuánto produce cada área en relación con la cantidad de personas que investigan en ella. Así se comparan áreas grandes y chicas en pie de igualdad.",
@@ -39370,7 +39648,23 @@ function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf }) {
         "Cada barra es un área; la primera es el total. Con «Por 100 investigadores», el largo es la cantidad de ítems del tipo elegido por cada 100 investigadores del área; con «Cantidad», el total de ítems. El tipo de producción se elige arriba.",
     }),
     observamos:
-      Number.isFinite(t100) && alto
+      m === "items"
+        ? tot && orden[0]
+          ? l.jsxs("p", {
+              children: [
+                "En ",
+                l.jsx("strong", { children: tl }),
+                ", se registran ",
+                l.jsx("strong", { children: k(le(tot, "items")) }),
+                ` ítems en ${perTxt}. `,
+                nm8(orden[0]),
+                ` es el área con más ítems (${k(val(orden[0]))})`,
+                orden.length > 1 ? `; ${nm8(orden.at(-1))}, la de menos (${k(val(orden.at(-1)))}).` : ".",
+                " La cantidad depende también del tamaño de cada área: «Por 100 investigadores» la relativiza.",
+              ],
+            })
+          : null
+        : Number.isFinite(t100) && alto
         ? l.jsxs("p", {
             children: [
               "En ",
@@ -39405,7 +39699,7 @@ function ProdPorInvArchivo8() {
       v = !1;
     };
   }, []);
-  return d ? l.jsx(ProdPorInv8, { filas: d.filas, universo: "SNI y no SNI", quien: "personas del SNI y no SNI, por su área principal", id: "prod-por-investigador" }) : null;
+  return d ? l.jsx(ProdPorInv8, { filas: d.filas, universo: "SNI y no SNI", quien: "personas del SNI y no SNI, por su área principal", id: "prod-por-investigador", fija8: !0 }) : null;
 }
 
 function wB() {
@@ -39422,23 +39716,35 @@ function wB() {
       .filter((x) => g(x) >= 5)
       .map((x) => ({ s: x, r: m(x) / g(x) }))
       .sort((x, _) => _.r - x.r),
-    y = t ? `Cómo evolucionan los ${i} de ${t.nombre}` : "Cómo evoluciona cada área";
+    y = t ? `Cómo evolucionan ${art8(i)} ${i} de ${t.nombre}` : "Cómo evoluciona cada área",
+    modo8 = "rio",
+    parcial8 = anioParcial8(),
+    ultC8 = Math.min(c.at(-1) ?? 0, parcial8 ? parcial8 - 1 : (c.at(-1) ?? 0)),
+    ventana8 = (x, a0, b0) => c.reduce((z, yy, ii) => (yy >= a0 && yy <= b0 ? z + x.valores[ii] : z), 0),
+    puede8 = c.length && ultC8 - 9 >= c[0],
+    h8 = puede8
+      ? f
+          .filter((x) => ventana8(x, ultC8 - 9, ultC8 - 5) >= 5)
+          .map((x) => ({ s: x, r: ventana8(x, ultC8 - 4, ultC8) / ventana8(x, ultC8 - 9, ultC8 - 5) }))
+          .sort((x, _) => _.r - x.r)
+      : [];
   return l.jsx(
     Me,
     {
       id: "evolucion",
       metodo: bj.evolucion,
       titulo: y,
-      bajada: `Ítems por año de los ${s.length} ${i} con más producción`,
+      bajada: `Ítems por año de ${art8(i)} ${s.length} ${i} con más producción (${s.length} de ${a.length}); el grosor total suma sus ítems`,
+      ficha: fichaProd8(e),
       fuente: MS(e.datos),
       tabla: {
         columnas: [{ clave: "anio", titulo: "Año" }, ...f.map((x) => ({ clave: x.nombre, titulo: x.nombre, num: !0, formato: k }))],
         filas: c.map((x, _) => ({ anio: x, ...Object.fromEntries(f.map((j) => [j.nombre, j.valores[_]])) })),
       },
-      nota: "Un ítem con varios conceptos aporta a cada uno de ellos. El último año puede estar incompleto.",
+      nota: `Un ítem con varios conceptos aporta a cada uno de ellos: el grosor puede sumar el mismo ítem más de una vez.${parcial8 && c.includes(parcial8) ? ` ${parcial8} es parcial (hasta la fecha de corte).` : ""}`,
       muestra: l.jsxs("p", {
         children: [
-          "La cantidad de ítems por año de cada uno de los ",
+          `La cantidad de ítems por año de ${art8(i) === "las" ? "cada una de las" : "cada uno de los"} `,
           i,
           " ",
           t ? `de ${t.nombre}` : "del mapa",
@@ -39447,28 +39753,34 @@ function wB() {
       }),
       leer: l.jsx("p", {
         children:
-          "El grosor de cada corriente es la cantidad de ítems de ese año; el grosor total, el volumen del nivel. Al elegir otro nodo en la cascada, el río se rearma con sus hijos.",
+          "El grosor de cada corriente es la cantidad de ítems de ese año y el grosor total, el volumen de las categorías mostradas. Al elegir otro nodo en la cascada, el río se rearma con sus hijos.",
       }),
-      observamos: h.length
+      observamos: h8.length
         ? l.jsxs("p", {
             children: [
               "Comparando ",
-              p - 5,
+              ultC8 - 4,
               "–",
-              p - 1,
-              " con el quinquenio anterior, ",
-              l.jsx("strong", { children: h[0].s.nombre }),
+              ultC8,
+              " con ",
+              ultC8 - 9,
+              "–",
+              ultC8 - 5,
+              " (dos quinquenios completos), ",
+              l.jsx("strong", { children: h8[0].s.nombre }),
               " es el que más creció (×",
-              h[0].r.toFixed(1).replace(".", ","),
+              h8[0].r.toFixed(1).replace(".", ","),
               ")",
-              h.length > 1 ? ` y ${h.at(-1).s.nombre}, el que menos (×${h.at(-1).r.toFixed(1).replace(".", ",")})` : "",
+              h8.length > 1 ? ` y ${h8.at(-1).s.nombre}, el que menos (×${h8.at(-1).r.toFixed(1).replace(".", ",")})` : "",
               ".",
             ],
           })
-        : l.jsx("p", { children: "Hay pocos ítems para comparar quinquenios en esta selección." }),
+        : l.jsx("p", { children: puede8 ? "Hay pocos ítems para comparar quinquenios en esta selección." : "El período elegido no abarca dos quinquenios completos para comparar." }),
       children:
         f.length > 0
-          ? l.jsx(Dj, { anios: c, series: f }, `${c[0]}-${c.at(-1)}`)
+          ? modo8 === "lineas"
+            ? l.jsx(Wg, { series: f.map((x) => ({ nombre: x.nombre, color: x.color, puntos: c.map((yy, ii) => ({ x: yy, y: x.valores[ii] })) })), etiquetaFinal: !1 }, `l-${c[0]}-${c.at(-1)}`)
+            : l.jsx(Dj, { anios: c, series: f }, `${c[0]}-${c.at(-1)}`)
           : l.jsx("p", { className: "mp-vacio", children: "Sin ítems con estos filtros." }),
     },
     `evo-${(t == null ? void 0 : t.clave) ?? "raiz"}`,
@@ -39508,9 +39820,10 @@ function IB() {
       id: "composicion",
       metodo: bj.composicion,
       titulo: `Cómo se produce en cada ${E}`,
+      ficha: fichaProd8(e, { base: `% sobre los ítems de cada ${E}` }),
       bajada: p
         ? `${p.nombre}: qué tipos los componen en cada ${E}${i ? ` de ${i.nombre}` : ""} (% de los ${p.nombre.toLowerCase()})`
-        : `Tipo de producción de los ${c}${i ? ` de ${i.nombre}` : ""}, en cinco grupos. El valor de la derecha es el porcentaje de ${_ == null ? void 0 : _.toLowerCase()}.`,
+        : `Tipo de producción de ${art8(c)} ${c}${i ? ` de ${i.nombre}` : ""}, en cinco grupos. El valor de la derecha es el porcentaje de ${_ == null ? void 0 : _.toLowerCase()}.`,
       fuente: MS(e.datos),
       controles: l.jsx("div", {
         className: "niveles-controles",
@@ -39557,7 +39870,7 @@ function IB() {
             })
           : null,
       children: j.length
-        ? l.jsx(fu, { filas: N, series: y }, `${i == null ? void 0 : i.clave}-${t}`)
+        ? l.jsx(fu, { filas: N, series: y, total8: !0 }, `${i == null ? void 0 : i.clave}-${t}`)
         : l.jsx("p", { className: "mp-vacio", children: "Sin ítems con estos filtros." }),
     },
     `comp-${(i == null ? void 0 : i.clave) ?? "raiz"}`,
@@ -39595,13 +39908,17 @@ function DB() {
   return t.totalPais
     ? l.jsxs("p", {
         children: [
-          "Las personas del SNI y las no SNI declaran ",
+          "Con autoría «",
+          autoriaTexto8(e),
+          "», se declaran ",
           l.jsx("strong", { children: k(t.totalPais) }),
           " patentes y modelos de utilidad entre ",
           e.filtro.desde,
           " y ",
           e.filtro.hasta,
-          ". Aquí se ven por área en el tiempo y por tipo de protección.",
+          ", en todas las áreas",
+          e.area ? l.jsxs(l.Fragment, { children: ["; ", l.jsx("strong", { children: k(t.total) }), " en ", e.area.nombre] }) : null,
+          ". Una sola pieza las muestra por año o por tipo de protección.",
         ],
       })
     : l.jsx("p", {
@@ -39639,8 +39956,10 @@ function LB() {
     x = s.map((_) => ({ a: _, n: t.filas.filter((j) => j.area === _.id).reduce((j, S) => j + S.n, 0) })).sort((_, j) => j.n - _.n);
   return l.jsx(Me, {
     id: "patentes-anio",
-    titulo: "Patentes por área en el tiempo",
-    bajada: `Patentes de invención y modelos de utilidad por año${e.area ? ` en ${e.area.nombre}` : ", por área del conocimiento"}`,
+    titulo: "Patentes de invención y modelos de utilidad declarados en CVUy",
+    bajada: `Por año${e.area ? ` en ${e.area.nombre}` : ", por área del conocimiento"}. Total de la selección: ${k(t.total)}`,
+    ficha: fichaProd8(e, { conTipos: !1, base: e.area ? e.area.nombre : "todas las áreas" }),
+    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado.",
     fuente: TS(e.datos),
     metodo: xj.anio,
     tabla: {
@@ -39676,7 +39995,7 @@ function LB() {
         h[0]
           ? l.jsxs(l.Fragment, { children: ["El año con más patentes es ", l.jsx("strong", { children: h[0] }), " (", k(h[1]), "). "] })
           : null,
-        "En los últimos cinco años se declararon ",
+        `Entre ${e.filtro.hasta - 4} y ${e.filtro.hasta} se declararon `,
         k(y),
         ", el ",
         H((100 * y) / (t.total || 1)),
@@ -39714,8 +40033,10 @@ function zB() {
     u = Math.max(...i.map((f) => f.tot), 1);
   return l.jsxs(Me, {
     id: "patentes-tipo",
-    titulo: "Tipo de protección",
-    bajada: `Patentes y modelos de utilidad${e.area ? ` en ${e.area.nombre}` : ", por área del conocimiento"}`,
+    titulo: "Patentes de invención y modelos de utilidad, por tipo de protección",
+    bajada: `Por tipo y área${e.area ? ` (${e.area.nombre})` : ""}. Total de la selección: ${k(c)}`,
+    ficha: fichaProd8(e, { conTipos: !1, base: e.area ? e.area.nombre : "todas las áreas" }),
+    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado.",
     fuente: TS(e.datos),
     metodo: xj.tipo,
     tabla: {
@@ -39814,12 +40135,12 @@ function VB() {
       l.jsxs("div", {
         className: "sitio-contenedor mp-pegado__fila",
         children: [
-          l.jsx(cB, {}),
+          l.jsxs("div", { className: "mp-pegado__sel8", children: [l.jsx("span", { className: "mp-pegado__rotulo8", children: "Selección actual" }), l.jsx(cB, {})] }),
           l.jsxs("div", {
             className: "mp-pegado__filtros",
             children: [
               l.jsx(SB, {}),
-              l.jsxs("strong", { className: "mp-pegado__n", children: [k(e.n(e.actual)), " ítems"] }),
+              l.jsxs("strong", { className: "mp-pegado__n", children: [k(e.n(e.actual)), e.actual ? " ítems · selección actual" : " ítems clasificados por área"] }),
               l.jsxs("button", {
                 type: "button",
                 className: "mpf-boton",
@@ -39861,7 +40182,7 @@ function $B() {
     }),
     leer: l.jsx("p", {
       children:
-        "En el círculo, el anillo interior son las áreas y el exterior sus subáreas: cuanto más ancho el sector, más ítems. Seleccione un área (en el círculo o en la columna) para ver sus subáreas, y una subárea para abrir su ficha: las disciplinas funcionan como filtro y debajo aparecen los conceptos más mencionados. La ficha de la derecha resume lo elegido: ítems por año, tipo de producción, autoría, lo que hay debajo e instituciones. Las migas de arriba permiten volver; el período, el tipo y la autoría cambian toda la página.",
+        "En el círculo, el anillo interior son las áreas y el exterior sus subáreas: cuanto más ancho el sector, más ítems. Seleccione un área (en el círculo o en la columna) para ver sus subáreas, y una subárea para abrir su ficha: las disciplinas funcionan como filtro y debajo aparecen los conceptos más mencionados. La ficha resume lo elegido: ítems por año, el cambio entre los dos últimos quinquenios completos, el peso de los artículos arbitrados, tipo de producción, autoría, lo que hay debajo e instituciones. Las migas de arriba permiten volver. El período, el tipo y la autoría de la barra se aplican a la ficha y a los gráficos, salvo donde se indica otro alcance: el cambio entre quinquenios y «Tendencias» usan sus propios períodos, «Ítems por cada 100 investigadores» tiene una base fija y las instituciones asociadas cubren toda la serie. Cada gráfico lo indica en su ficha. El enlace de la página guarda la selección y los filtros.",
     }),
     observamos: t.length
       ? e.area
@@ -39985,7 +40306,13 @@ const wS = [
     titulo: "Patentes",
     corto: "Patentes",
     Intro: DB,
-    Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(LB, {}), l.jsx(zB, {})] }),
+    Cuerpo: () =>
+      l.jsx(PiezaConVistas8, {
+        vistas: [
+          { nombre: "Por año", C: LB, anclas: ["patentes-anio"] },
+          { nombre: "Por tipo de protección", C: zB, anclas: ["patentes-tipo"] },
+        ],
+      }),
   },
 ];
 function PB({ meta: e }) {
@@ -40016,7 +40343,7 @@ function UB({ datos: e }) {
         aviso: l.jsx(PB, { meta: t }),
         acciones: [
           { href: "#cascada", texto: "Explorar la producción" },
-          { href: "#patentes", texto: "Ver las patentes" },
+          { href: "#tendencias", texto: "Comparar tendencias" },
         ],
         cifras: [
           [t.items, "ítems de producción", !1],
@@ -40043,7 +40370,7 @@ function UB({ datos: e }) {
               ],
               [
                 "Áreas, subáreas, disciplinas y conceptos",
-                `La navegación tiene dos niveles: el área y la subárea, que son los declarados en cada ítem o, si faltan, los principales de sus autores (clasificación de la OCDE que usa CVUy). La disciplina declarada no es un nivel: funciona como filtro dentro de la ficha de cada subárea. Los conceptos muestran de qué trata la producción: son las palabras clave declaradas o, cuando no las hay, las expresiones que más caracterizan los títulos. Se muestran hasta ${t.max_por_disciplina ?? 8} conceptos por disciplina, con al menos ${t.min_n} ítems cada uno.`,
+                `La navegación tiene dos niveles: el área y la subárea, que son los declarados en cada ítem o, si faltan, los principales de sus autores (clasificación de la OCDE que usa CVUy). La disciplina declarada no es un nivel: funciona como filtro dentro de la ficha de cada subárea. Los conceptos muestran de qué trata la producción: son las palabras clave declaradas o, cuando no las hay, las expresiones que más caracterizan los títulos. Se muestran hasta ${t.max_por_disciplina ?? 15} conceptos por disciplina, con al menos ${t.min_n} ítems cada uno. Cada concepto aparece una sola vez en cada subárea (en la disciplina donde tiene más ítems) y reúne todos los ítems de la subárea que lo mencionan; el singular y el plural, las tildes y las traducciones se unifican.`,
               ],
               [
                 "Patentes",
@@ -44233,7 +44560,7 @@ function OF({ datos: e }) {
             "Personas del SNI y personas fuera del SNI con evidencia de actividad investigadora en CVUy, a la fecha de corte ",
             fechaDMA8(Yt && Yt.meta ? Yt.meta.fecha_corte : ""),
             ". Una persona puede estar vinculada a más de una institución. ",
-            l.jsx("a", { href: an("ecosistema", "notas"), children: "Ver la definición" }),
+            l.jsx("a", { href: an("no-categorizados", "notas"), children: "Ver la definición" }),
           ],
         }),
         bajada:
@@ -44258,42 +44585,6 @@ function OF({ datos: e }) {
           l.jsx(Hallazgos8, { ruta: "ecosistema" }),
           zS.map((s, c) => l.jsx(Gm, { cap: s, n: c + 1 }, s.id)),
           l.jsx(ep, { actual: "ecosistema" }),
-          l.jsx(km, {
-            bloques: [
-              [
-                "Fuente",
-                `Elaborado por UNE-CTI con base en datos de CVUy. CV de las ${k(a.personas_SNI ?? a.personas_sni)} personas del SNI${e.meta.fuentes.length > 1 ? " y de las no SNI con CV vigente" : ""}. Instituciones: las de los vínculos laborales activos, la institución principal y las instituciones de referencia declaradas.`,
-              ],
-              [
-                "Instituciones",
-                "Se agrupan bajo una misma clave los nombres con que aparece cada institución en CVUy. Los organismos públicos menores, las empresas, las organizaciones sin fines de lucro y las instituciones del exterior se muestran como grupos. El PEDECIBA y la ANII no se cuentan como instituciones de personas ni de producción: el 99 % de las personas del SNI que declaran el PEDECIBA tiene además un vínculo activo con otra institución, casi siempre como colaborador y con pocas horas, y el vínculo con la ANII corresponde a la categorización en el SNI o al financiamiento de proyectos. Contarlos duplicaría personas y producción. Ambos se mantienen como fuentes de financiamiento.",
-              ],
-              [
-                "Personas",
-                "Personas del SNI y no SNI con vínculo laboral activo en cada institución. Una persona con vínculos en varias instituciones cuenta en cada una.",
-              ],
-              [
-                "Capacidades humanas",
-                "Nivel del SNI, máxima formación concluida, género y tramo de edad de las personas con vínculo laboral activo o con la institución como principal. Cada persona cuenta una vez por tipo de institución; si trabaja en instituciones de tipos distintos, cuenta en cada tipo. El nivel del SNI solo existe para las personas del SNI.",
-              ],
-              [
-                "Tipo de producción",
-                "Reparto de la producción de los investigadores de cada institución entre artículos arbitrados, otros artículos, libros y capítulos, trabajos en eventos, documentos y producción técnica, proyectos y líneas de investigación. Un ítem con investigadores de varias instituciones cuenta en cada una. Las patentes no se asignan a instituciones.",
-              ],
-              [
-                "Funciones",
-                "Índice de cada función = participación de la institución en el total nacional ÷ su participación en la base de investigadores del SNI. Formación: doctores del SNI que obtuvieron su título en la institución. Producción: artículos arbitrados de los últimos cinco años. Proyectos: ejecutados por la institución.",
-              ],
-              [
-                "Áreas y conexiones",
-                "Las áreas y subáreas de cada institución y el trabajo conjunto entre instituciones se calculan sobre los ítems únicos de producción (publicaciones, proyectos y líneas) del SNI y de los no SNI con CV vigente. Cada publicación, línea o patente se asigna a la institución principal que tenía cada autor en el año del ítem (según sus vínculos laborales de ese año), no a la de hoy. Cada proyecto se asigna a su unidad ejecutora declarada (y, si no la declara, a la institución principal de sus autores en el año de inicio). Por eso la producción de una institución es la de los investigadores vinculados a ella: refleja las capacidades presentes en la institución más que lo que la institución hace, ya que un trabajo pudo hacerse para otra. Trabajo conjunto: publicaciones y líneas con autores de las dos instituciones (los proyectos, al contar solo en su unidad ejecutora, no suman aquí).",
-              ],
-              [
-                "Agregación",
-                `Solo se publican conteos agregados y se omiten los grupos con menos de ${e.meta.minimo} personas o ítems. Los conteos de producción y proyectos no son exclusivos: un ítem con varias instituciones suma en cada una.`,
-              ],
-            ],
-          }),
         ],
       }),
     ],
@@ -44330,7 +44621,7 @@ function d8(e, t) {
   const a = decodeURIComponent(e.replace(/^#/, ""));
   if (!a || a === zr || a === "portal") return { analisis: null, seccion: null };
   const [i, ...s] = a.split("/"),
-    c = { "ecosistema/eco-tendencias": ["produccion", "tendencias"], "produccion/instituciones": ["ecosistema", "eco-perfil"] };
+    c = { "ecosistema/eco-tendencias": ["produccion", "tendencias"], "produccion/instituciones": ["ecosistema", "eco-perfil"], "ecosistema/notas": ["no-categorizados", "notas"] };
   if (c[a]) return { analisis: c[a][0], seccion: c[a][1], reescribir: !0 };
   if (du[i]) return { analisis: i, seccion: s.join("/") || null };
   const u = (m) => [...$S[m], VS].some((g) => g.id === a),
@@ -44385,7 +44676,7 @@ function zF() {
     a = e.analisis,
     i = B.useRef(a),
     s = a ? $S[a] : u8,
-    c = B.useMemo(() => (a ? [...s, VS] : u8), [a, s]),
+    c = B.useMemo(() => (a ? (a === "ecosistema" ? s : [...s, VS]) : u8), [a, s]),
     u = iD(c),
     [f, p] = B.useState(null);
   B.useEffect(() => {

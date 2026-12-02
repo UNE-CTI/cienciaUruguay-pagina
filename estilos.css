@@ -17225,3 +17225,234 @@ table {
 .buscador8--cabecera { transition: opacity 0.25s ease, visibility 0.25s; }
 body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: hidden; }
 @media (max-width: 900px) { body.buscador8-destacado-visible .buscador8--cabecera { display: none; } }
+
+/* ---- Producción: alcance e indicadores de la ficha (27/11/2026) ---- */
+.mp-pegado__sel8 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.mp-pegado__rotulo8 { color: var(--texto-3); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.mp-col__pct8 { margin-left: 6px; color: var(--texto-3); font-size: 0.78em; opacity: 0.85; }
+.mp-ficha__alcance8 { margin: 6px 0 0; color: var(--texto-3); font-size: 0.8rem; line-height: 1.45; }
+.mp-ficha__alcance8 a { color: var(--marca); font-weight: 600; }
+.mp-ind8 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.mp-ind8__item { padding: 10px 12px; border: 1px solid var(--linea, #e3e6ea); border-left: 3px solid var(--color, var(--marca)); border-radius: 6px; background: #fff; }
+.mp-ind8__rotulo { margin: 0; color: var(--texto-3); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.mp-ind8__valor { margin: 2px 0 0; color: var(--texto-1, #1c2733); font-family: var(--display); font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+.mp-ind8__valor--sube { color: #25408d; }
+.mp-ind8__valor--baja { color: #c0562b; }
+.mp-ind8__base { margin: 2px 0 0; color: var(--texto-2, #44505c); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.mp-ind8__nota { margin: 6px 0 0; color: var(--texto-3); font-size: 0.74rem; line-height: 1.4; }
+.mp-ind8__nota a { color: var(--marca); font-weight: 600; white-space: nowrap; }
+.barras__total8 { display: block; color: var(--texto-3); font-size: 0.72em; font-weight: 400; }
+
+/* ---- Buscador de Producción: cápsula clara con brillo interno animado (02/12/2026) ---- */
+.mp-buscar label {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  gap: 12px;
+  height: 54px;
+  padding: 0 22px 0 20px;
+  border: 1px solid color-mix(in srgb, var(--marca) 28%, #e4e7ec);
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--marca) 7%, #fff) 0%, #fff 55%) padding-box;
+  box-shadow: 0 1px 0 #fff inset, 0 10px 28px -14px color-mix(in srgb, var(--marca) 55%, transparent), 0 2px 6px -2px #0f172a1f;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+/* Brillo que recorre el interior de la cápsula */
+.mp-buscar label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40% auto -40% -35%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--marca) 16%, transparent) 45%, #ffffffcc 50%, color-mix(in srgb, var(--marca) 16%, transparent) 55%, transparent 100%);
+  transform: skewX(-18deg);
+  animation: mp-buscar-brillo8 5.5s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite;
+  pointer-events: none;
+}
+/* Halo suave que respira detrás del ícono */
+.mp-buscar label::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--marca) 22%, transparent) 0%, transparent 70%);
+  animation: mp-buscar-halo8 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.mp-buscar label:hover { border-color: color-mix(in srgb, var(--marca) 45%, #e4e7ec); transform: translateY(-1px); }
+.mp-buscar label:focus-within {
+  border-color: var(--marca);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--marca) 16%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--marca) 60%, transparent);
+}
+.mp-buscar label:focus-within::before { animation-duration: 2.8s; }
+.mp-buscar svg { width: 20px; height: 20px; stroke: var(--marca); flex-shrink: 0; }
+.mp-buscar input {
+  height: 100%;
+  background: transparent;
+  color: var(--texto-1, #1d2733);
+  font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mp-buscar input::placeholder { color: #6f7a86; opacity: 1; }
+.mp-buscar__lista { top: 62px; border-radius: 16px; padding: 6px; border-color: color-mix(in srgb, var(--marca) 18%, #e4e7ec); }
+.mp-buscar__lista button { border-radius: 10px; }
+@keyframes mp-buscar-brillo8 {
+  0% { left: -35%; opacity: 0; }
+  12% { opacity: 1; }
+  60% { left: 110%; opacity: 1; }
+  61%, 100% { left: 110%; opacity: 0; }
+}
+@keyframes mp-buscar-halo8 {
+  0%, 100% { transform: scale(0.85); opacity: 0.55; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-buscar label::before, .mp-buscar label::after { animation: none; }
+  .mp-buscar label::before { display: none; }
+}
+/* Campos de búsqueda con fondo y color propios: sin esto, algunos navegadores en modo oscuro los pintan negros. */
+.buscador8__campo { background: transparent; color: var(--texto-1, #1d2733); -webkit-appearance: none; appearance: none; color-scheme: light; }
+.jardin-buscar8__campo { background: #fff; color: var(--texto-1, #1d2733); color-scheme: light; }
+.mp-buscar input { color-scheme: light; }
+
+
+
+/* ==== Pie institucional (02/12/2026) ==== */
+.sitio-pie.pie8 {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-top: 0 !important;
+  color: #ffffffd9;
+  background:
+    radial-gradient(1px 1px at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #0b1b4d 0%, #091640 55%, #07112f 100%) !important;
+}
+/* Malla de luz amplia: tres focos que se desplazan muy despacio por todo el pie. */
+.pie8__malla {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: -60% -20%;
+  background:
+    radial-gradient(28% 45% at 18% 35%, rgba(70, 118, 232, 0.42) 0%, transparent 70%),
+    radial-gradient(32% 50% at 78% 62%, rgba(37, 64, 141, 0.75) 0%, transparent 72%),
+    radial-gradient(22% 32% at 52% 18%, rgba(255, 205, 0, 0.10) 0%, transparent 70%),
+    radial-gradient(26% 40% at 38% 85%, rgba(0, 119, 168, 0.28) 0%, transparent 70%);
+  animation: pie8-malla 28s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+/* Línea dorada superior con un destello que la recorre. */
+.sitio-pie.pie8::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 205, 0, 0.75) 20%, rgba(255, 205, 0, 0.75) 80%, transparent);
+  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 var(--p8, 0%), transparent calc(var(--p8, 0%) + 30%));
+}
+.pie8__cuerpo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px 64px;
+  padding-top: clamp(40px, 6vw, 64px);
+  padding-bottom: clamp(28px, 4vw, 40px);
+}
+.pie8__principal { display: grid; gap: 20px; }
+.pie8__logo {
+  position: relative;
+  display: inline-block;
+  width: clamp(200px, 26vw, 300px);
+  line-height: 0;
+}
+.pie8__logo img { width: 100%; height: auto; display: block; }
+/* Brillo que recorre solo las letras del logo (la imagen hace de máscara). */
+.pie8__logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 0%, transparent 38%, rgba(255, 236, 160, 0.95) 48%, #fff 50%, rgba(255, 236, 160, 0.95) 52%, transparent 62%, transparent 100%);
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  -webkit-mask: url("./marca/une-horizontal-blanco.png") center / 100% 100% no-repeat;
+  mask: url("./marca/une-horizontal-blanco.png") center / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.pie8__texto {
+  max-width: 68ch !important;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #ffffffd0;
+}
+.pie8__texto strong, .pie8__texto b { color: #fff; }
+.pie8__lado { justify-self: end; }
+.pie8__lado img { width: clamp(110px, 12vw, 150px); height: auto; display: block; opacity: 0.95; }
+.pie8__base {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(4, 10, 30, 0.25), rgba(4, 10, 30, 0.45));
+}
+.pie8__datos {
+  max-width: none !important;
+  margin: 0;
+  padding: 16px 0 18px;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: #ffffff8c;
+}
+/* Entrada: los textos llegan «desde atrás» (más chicos, desenfocados) y se asientan en orden. */
+.pie8 .pie8__entra {
+  opacity: 0;
+  transform: perspective(600px) translate3d(0, 10px, -60px);
+  filter: blur(6px);
+}
+.pie8--visible .pie8__entra {
+  animation: pie8-entra 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.18s);
+}
+.pie8--visible .pie8__logo img { animation: pie8-revela 1.3s cubic-bezier(0.6, 0, 0.2, 1) 0.15s both; }
+.pie8--visible .pie8__logo::after { animation: pie8-brillo 7s ease-in-out 1.6s infinite; }
+.pie8--visible::before { animation: pie8-linea 7s ease-in-out 1.2s infinite; }
+@keyframes pie8-entra { to { opacity: 1; transform: none; filter: none; } }
+@keyframes pie8-revela {
+  from { clip-path: inset(0 100% 0 0); filter: drop-shadow(0 0 0 rgba(255, 205, 0, 0)); }
+  70% { filter: drop-shadow(0 0 10px rgba(255, 220, 120, 0.55)); }
+  to { clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(255, 205, 0, 0)); }
+}
+@keyframes pie8-brillo {
+  0% { opacity: 0; background-position: 120% 0; }
+  8% { opacity: 1; }
+  30% { opacity: 1; background-position: -20% 0; }
+  34%, 100% { opacity: 0; background-position: -20% 0; }
+}
+@keyframes pie8-malla {
+  0% { transform: translate3d(-4%, 2%, 0) rotate(-2deg) scale(1); }
+  50% { transform: translate3d(3%, -3%, 0) rotate(1deg) scale(1.06); }
+  100% { transform: translate3d(6%, 1%, 0) rotate(3deg) scale(1.02); }
+}
+@property --p8 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@keyframes pie8-linea { 0% { --p8: -30%; } 45%, 100% { --p8: 100%; } }
+@media (max-width: 720px) {
+  .pie8__cuerpo { grid-template-columns: 1fr; }
+  .pie8__lado { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pie8 .pie8__entra { opacity: 1; transform: none; filter: none; animation: none !important; }
+  .pie8__malla, .pie8--visible .pie8__logo img, .pie8--visible .pie8__logo::after, .pie8--visible::before { animation: none !important; }
+  .sitio-pie.pie8::before { -webkit-mask: none; }
+}
