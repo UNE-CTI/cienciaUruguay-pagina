@@ -19159,7 +19159,7 @@ const pe = rO,
       nombre: "Sistema Nacional de Investigadores",
       universo: "Personas categorizadas en el SNI (el 99,8 % de los perfiles)",
       descripcion:
-        "Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué brechas de género persisten.",
+        "Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten.",
     },
     {
       id: "no-categorizados",
@@ -19259,6 +19259,8 @@ function WO({ children: e, cargando: t, error: a }) {
       }
     });
   nm = f;
+  // La selección de universo y grupo de los no SNI vuelve a dibujar el sitio igual que «Solo activos».
+  refrescarDatos8 = () => Yt && s({ ...Yt });
   const m = (h) => {
     nm = h;
     try {
@@ -19281,7 +19283,7 @@ function WO({ children: e, cargando: t, error: a }) {
             M = N != null && N.ok ? await N.text() : "";
           if (E + M === h || !y) return;
           h = E + M;
-          const A = eq(JSON.parse(E)),
+          const A = eq(unirSinRegistro8(sinActivo8(JSON.parse(E)))),
             T = M ? JSON.parse(M) : null;
           (YO(T),
             (Yt = {
@@ -19387,7 +19389,7 @@ const tq = {
     (e.startsWith("NC:")
       ? Yt == null
         ? void 0
-        : Yt.nocat
+        : vistaNC8()
       : nm === "activos" && Yt != null && Yt.diagnostico_activos
         ? Yt.diagnostico_activos
         : Yt == null
@@ -19482,6 +19484,8 @@ const yj = {
   of = "Ventana reciente: 2022–2026 según el año de publicación declarado.",
   sf =
     "Calidad de un artículo arbitrado: el índice de mayor nivel marcado en el CV, en este orden: WoS, Scopus, SciELO, Latindex o Redalyc; sin ninguno, «sin indexación declarada».",
+  Df8 = "Formación (criterio general del sitio): se toma el máximo nivel concluido. Un título de grado llamado «Doctor» (Medicina, Derecho, Odontología) cuenta como grado.",
+  Sx8 = "La identidad de género no se releva en el CVUy; por eso los indicadores de esta sección se presentan según el sexo registrado.",
   Er = "Edad: años cumplidos entre la fecha de nacimiento declarada y la fecha de corte; se descartan valores fuera de 18 a 100 años.",
   Ar =
     "Vínculo activo: vínculo laboral sin fecha de fin o con fin posterior a la fecha de corte. Dedicación total: al menos un vínculo activo marcado como tal. Los vínculos declarados con el PEDECIBA o la ANII (afiliación, incentivo del SNI o beca) no cuentan como vínculos de trabajo.",
@@ -19504,6 +19508,60 @@ const yj = {
   uq =
     "Protección de datos: no se publica ninguna fila por persona y las celdas con 1 a 4 personas se muestran en blanco; por eso algunas sumas pueden no coincidir exactamente con el total.",
   dq = {
+    // Población fuera del SNI: bosque y perfiles (03/12/2026).
+    bosque_poblacion: Se(
+      [
+        "Candidatos: perfiles únicos de CVUy fuera del padrón del SNI (sin duplicados ni CV que declaran categoría del SNI).",
+        "Cada candidato va a una sola situación, asignada en este orden: 1) con actividad en el año de corte; 2) con actividad en los cuatro años anteriores, no en el año de corte; 3) sin actividad, 65 años o más; 4) sin actividad, CV sin actualizar hace más de tres años o sin fecha; 5) sin actividad registrada, con el CV al día (investigó antes de la ventana o nunca registró investigación); 6) CV no evaluable.",
+        "Con actividad en los últimos cinco años = situaciones 1 y 2: son las personas «no SNI» del análisis. Porcentaje = personas de la situación ÷ candidatos.",
+      ],
+      [
+        "Actividad en un año: producción científica propia publicada ese año, una línea o un proyecto de investigación propio vigente ese año (como responsable, integrante o colaborador), o producción, línea o proyecto de ese año en el CV de otra persona que la identifica por documento, pasaporte, ORCID o nombre completo único confirmado.",
+        "Entre quienes no registran actividad se separa primero la edad (65 años o más: posible retiro), luego el CV sin actualizar (no se sabe si dejó de investigar o de registrar); el resto, con el CV al día, queda como «sin actividad registrada».",
+      ],
+      [ut, "Quien investiga pero no registró su actividad del año queda como «con actividad en años anteriores»: la cifra del año de corte es un piso."],
+    ),
+    ultimo_anio_actividad: Se(
+      ["Personas con actividad en los últimos cinco años según el último año con actividad registrada (producción, línea o proyecto vigente, o actividad en el CV de otra persona)."],
+      ["Una línea o un proyecto sin fecha de fin cuenta como vigente hasta la última actualización del CV que lo declara."],
+      [ut],
+    ),
+    grupos_trayectoria: Se(
+      [
+        "Cada persona se ubica en el perfil que corresponde a su hito más alto: destacado = dirigió al menos una tesis de maestría o de doctorado concluida; afianzado = fue responsable o coordinador de al menos un proyecto de investigación; en desarrollo = publicó al menos un artículo arbitrado; inicial = ninguno de los anteriores. Se habla de «perfil» para no confundir estos niveles con los del SNI.",
+        "Inicial en formación: con maestría o doctorado en curso, o con una beca activa (becarios y tesistas). Porcentaje = personas del nivel ÷ personas del universo.",
+      ],
+      [
+        "Los hitos forman una escalera acumulativa (escala validada con los CV fuera del SNI: Mokken H = 0,54): quien dirigió tesis de posgrado casi siempre dirigió proyectos y publicó, por eso un solo hito ubica a la persona y los niveles no se superponen.",
+        "Dos universos: personas con actividad en los últimos cinco años y con actividad en el año de corte. El perfil describe los hitos acumulados, no la actividad del año.",
+      ],
+      [ut, "Una tesis dirigida o un proyecto no registrado en CVUy ubica a la persona en un nivel más bajo."],
+    ),
+    perfil_grupos: Se(
+      ["Para cada perfil y universo: porcentaje con doctorado y con posgrado en curso, mujeres, edad mediana, dedicación total, institución principal en la academia, con al menos un artículo arbitrado en los últimos cinco años y activos en el año de corte."],
+      [Df8, Er, Ar],
+      [ut, uq],
+    ),
+    grupos_formacion: Se(
+      ["Personas de la población elegida por perfil y máximo título terminado: doctorado, maestría, grado (incluye especialización y técnico) o sin título terminado registrado. Porcentaje = personas de la celda ÷ personas del nivel."],
+      ["Es la clasificación principal recomendada: perfil por ruta de formación. Las dos dimensiones se miden por separado porque no siempre coinciden.", Df8],
+      [ut, uq],
+    ),
+    posgrado_en_curso: Se(
+      ["Personas de la población elegida por perfil y situación del posgrado en curso: dentro del plazo, vencido (maestría abierta hace más de 5 años o doctorado hace más de 8) o sin año de inicio declarado."],
+      ["Si hay más de un posgrado en curso se toma el de mayor nivel. Los plazos se cuentan desde el año de inicio declarado hasta el año de corte."],
+      [ut, "Un posgrado abandonado y no actualizado en el CV figura como en curso: por eso se marca como vencido y no como activo."],
+    ),
+    grupos_edad_genero: Se(
+      ["Personas de la población elegida por perfil, tramo de edad a la fecha de corte y sexo."],
+      [Er],
+      [ut, uq],
+    ),
+    actividad_por_grupo: Se(
+      ["Todos los candidatos fuera del SNI por perfil y situación de actividad (las mismas situaciones del primer gráfico). Porcentaje = personas de la situación ÷ personas del nivel."],
+      ["El nivel se calcula también para quienes no registran actividad, con todo lo que declara su CV."],
+      [ut, un],
+    ),
     cifras_clave: Se(
       [
         "Cada cifra se calcula sobre todas las personas del universo: los porcentajes, sobre el total de personas (o de doctores, artículos o proyectos, según se indica); las medianas, sobre quienes informan el dato.",
@@ -19640,9 +19698,9 @@ const yj = {
     ),
     piramide: Se(
       [
-        "Personas por tramo de edad, género y nivel. En el gráfico de edad y nivel: porcentaje de cada tramo = personas del nivel en ese tramo ÷ personas del nivel con edad informada; la barra «Total del SNI» reúne todos los niveles.",
+        "Personas por tramo de edad, sexo y nivel. En el gráfico de edad y nivel: porcentaje de cada tramo = personas del nivel en ese tramo ÷ personas del nivel con edad informada; la barra «Total del SNI» reúne todos los niveles.",
       ],
-      [Er, "Género declarado en el CV."],
+      [Er, "Sexo registrado en CVUy.", Sx8],
       [un],
     ),
     matriz_especializacion: Se(
@@ -19664,57 +19722,58 @@ const yj = {
     ),
     tijera_sni: Se(
       [
-        "Porcentaje de mujeres y de varones dentro de cada nivel = personas de ese género en el nivel ÷ personas del nivel con género informado.",
+        "Porcentaje de mujeres y de varones dentro de cada nivel = personas de ese sexo en el nivel ÷ personas del nivel con sexo informado.",
       ],
-      ["Género declarado en el CV."],
+      ["Sexo registrado en CVUy.", Sx8],
       ["Compara niveles en un mismo momento: no sigue a una generación a lo largo del tiempo.", un],
     ),
     tijera_area: Se(
       ["Lo mismo que la curva tijera, dentro de cada área; el «Total» suma todas las áreas."],
-      [qt],
+      [qt, Sx8],
       ["En áreas pequeñas el Nivel III tiene pocas personas: los porcentajes cambian mucho con pocos casos."],
     ),
-    genero_edad: Se(["Porcentaje de mujeres y varones dentro de cada tramo de edad."], [Er], [un]),
+    genero_edad: Se(["Porcentaje de mujeres y varones dentro de cada tramo de edad."], [Er, Sx8], [un]),
     genero_area: Se(
       [
-        "Porcentaje de mujeres de cada subárea = mujeres ÷ personas de la subárea con género informado. Se muestran las subáreas con al menos 20 personas.",
+        "Porcentaje de mujeres de cada subárea = mujeres ÷ personas de la subárea con sexo informado. Se muestran las subáreas con al menos 20 personas.",
       ],
-      [qt],
+      [qt, Sx8],
       [un],
     ),
-    genero_area_subarea: Se(["Mujeres y varones por área y subárea."], [qt], [un]),
+    genero_area_subarea: Se(["Mujeres y varones por área y subárea."], [qt, Sx8], [un]),
     genero_condiciones: Se(
       ["Los indicadores del perfil, calculados por separado para mujeres y varones."],
-      [Er, Ar],
+      [Er, Ar, Sx8],
       [un, "Las diferencias del total pueden deberse a la distinta composición por área; por eso se ofrecen también por área."],
     ),
     genero_condiciones_area: Se(
       [
-        "Los mismos indicadores, para mujeres y varones dentro de cada área: así se compara sin que la diferencia entre áreas confunda la de género.",
+        "Los mismos indicadores, para mujeres y varones dentro de cada área: así se compara sin que la diferencia entre áreas confunda la de sexo.",
       ],
-      [qt],
+      [qt, Sx8],
       [un],
     ),
     genero_autoria_anual: Se(
       [
-        "Artículos arbitrados únicos de cada año según el género de sus autores del universo: solo mujeres, solo varones o mixta. Porcentaje = artículos de cada tipo ÷ artículos del año con algún autor identificado.",
+        "Artículos arbitrados únicos de cada año según el sexo de sus autores del universo: solo mujeres, solo varones o mixta. Porcentaje = artículos de cada tipo ÷ artículos del año con algún autor identificado.",
       ],
-      [ca, "Solo se consideran los autores que integran el universo; los coautores externos no se clasifican."],
+      [ca, "Solo se consideran los autores que integran el universo; los coautores externos no se clasifican.", Sx8],
       [Lt],
     ),
     genero_liderazgo_proyectos: Se(
       [
-        "Proyectos en marcha según el género de sus responsables del universo; porcentaje con responsable mujer = proyectos con responsable mujer ÷ proyectos con responsable identificado.",
+        "Proyectos en marcha según el sexo de sus responsables del universo; porcentaje con responsable mujer = proyectos con responsable mujer ÷ proyectos con responsable identificado.",
       ],
       [
         Ao,
-        "Responsable: quien declara la participación «coordinador» o «responsable». Con responsables de ambos géneros el proyecto es «mixto».",
+        "Responsable: quien declara la participación «coordinador» o «responsable». Con responsables de ambos sexos el proyecto es «mixto».",
+        Sx8,
       ],
       [un],
     ),
     genero_proyectos: Se(
-      ["Proyectos según el género de las personas del universo que integran el equipo: solo mujeres, solo varones o mixto."],
-      [Ao],
+      ["Proyectos según el sexo de las personas del universo que integran el equipo: solo mujeres, solo varones o mixto."],
+      [Ao, Sx8],
       [un],
     ),
     tutorias_area: Se(
@@ -19775,7 +19834,7 @@ const yj = {
       [
         "Por área: % de mujeres en el total y entre los responsables de proyectos en marcha. Total del SNI = los mismos indicadores sobre todo el sistema.",
       ],
-      [qt, "Responsable: quien declara la participación «coordinador» o «responsable»."],
+      [qt, "Responsable: quien declara la participación «coordinador» o «responsable».", Sx8],
       [un],
     ),
     vinculacion_productiva_area: Se(
@@ -19846,8 +19905,8 @@ const yj = {
     departamento_area: Se(["Personas por departamento de la filiación principal y área."], [qt], [ut]),
     departamento_institucion: Se(["Personas por departamento de la filiación principal e institución principal."], [Zi], [ut]),
     departamento_produccion: Se(["Publicaciones 2022–2026 por departamento de sus autores."], [ca], [kt]),
-    genero_institucion: Se(["Mujeres y varones por institución principal."], [Zi], [un]),
-    genero_reconocimiento: Se(["Indicadores de reconocimiento y evaluación por género (promedios por persona)."], [], [un]),
+    genero_institucion: Se(["Mujeres y varones por institución principal."], [Zi, Sx8], [un]),
+    genero_reconocimiento: Se(["Indicadores de reconocimiento y evaluación por sexo (promedios por persona)."], [Sx8], [un]),
     tutorias_institucion: Se(
       ["Tutorías de tesis por institución principal."],
       [Zi],
@@ -19866,16 +19925,20 @@ const yj = {
       [Lt],
     ),
     primer_vinculo_vs_actual: Se(["Sector del primer vínculo laboral frente al sector principal en el año de corte."], [Ka, To], [Lt]),
-    movilidad_cohorte: Se(["Indicadores de movilidad por cohorte (quinquenio del primer vínculo) y género."], [Ka, To], [Lt]),
-    movilidad_area_genero: Se(["Indicadores de movilidad por área y género."], [qt, Ka, To], [Lt]),
+    movilidad_cohorte: Se(["Indicadores de movilidad por cohorte (quinquenio del primer vínculo) y sexo."], [Ka, To], [Lt]),
+    movilidad_area_genero: Se(["Indicadores de movilidad por área y sexo."], [qt, Ka, To], [Lt]),
     retornos_exterior: Se(["Transiciones del exterior a un sector uruguayo, por quinquenio, sector de llegada y área."], [Ka, To], [Lt]),
   };
+// Hojas que comparten la metodología de otra (bosque por área y grupos por área).
+function aliasMetodo8(k) {
+  return { bosque_area: "bosque_poblacion", bosque_genero_edad: "bosque_poblacion", grupos_area: "grupos_trayectoria" }[k] ?? k;
+}
 function fq(e, t) {
   const a = { universos: [], calculo: [], decisiones: [], limites: [] };
   for (const i of e) {
     const s = i.startsWith("NC:") ? "nc" : "sni";
     a.universos.includes(s) || a.universos.push(s);
-    const c = dq[String(t(i) ?? "").replace(/^[A-Z][0-9]{2}b?_/i, "")];
+    const c = dq[aliasMetodo8(String(t(i) ?? "").replace(/^[A-Z][0-9]{2}b?_/i, ""))];
     if (c) for (const u of ["calculo", "decisiones", "limites"]) for (const f of c[u]) a[u].includes(f) || a[u].push(f);
   }
   return a.calculo.length ? a : null;
@@ -20037,7 +20100,7 @@ const xi =
       universo: gi,
       calculo: [
         "Investigadores: personas del SNI y no SNI con vínculo laboral en el tipo de institución; porcentaje = personas del grupo ÷ personas de todas las instituciones. Una persona con vínculos en tipos distintos cuenta en cada uno, por eso los porcentajes de los tipos suman más de 100 %.",
-        "Para cada tipo de institución (y para la institución elegida): personas del SNI o no SNI con vínculo laboral activo o con la institución como principal, según nivel del SNI, máxima formación concluida, género y tramo de edad.",
+        "Para cada tipo de institución (y para la institución elegida): personas del SNI o no SNI con vínculo laboral activo o con la institución como principal, según nivel del SNI, máxima formación concluida, sexo y tramo de edad.",
         "Porcentaje = personas de la categoría ÷ personas con dato informado del grupo.",
       ],
       decisiones: [
@@ -20633,6 +20696,8 @@ function ws({ series: e }) {
 }
 const _j = B.createContext(0),
   qq = "Fuente: Elaborado por UNE-CTI con base en datos de CVUy.";
+// Prototipo de diseño (10/12/2026): «clave» = gráfico principal del capítulo; «apoyo» = gráficos de apoyo.
+const ProtoCtx8 = B.createContext(null);
 function Me({
   titulo: e,
   bajada: t,
@@ -20656,6 +20721,7 @@ function Me({
 }) {
   var At;
   const E = B.useContext(_j),
+    proto8 = B.useContext(ProtoCtx8),
     vista8 = B.useContext(VistaCtx8),
     M = h ? h + E : void 0,
     A = m ?? (M ? `grafico-${M}` : vj(e)),
@@ -20681,7 +20747,7 @@ function Me({
     $ =
       se === "activos" &&
       (!!((At = F == null ? void 0 : F.universos) != null && At.includes("sni")) || a.some((we) => !String(we).startsWith("NC:"))),
-    W = $ ? "Universo: solo investigadores del SNI en categoría Activo (sin asociados ni eméritos), según el filtro de la portada." : null,
+    W = $ ? "Universo: solo investigadores del SNI en categoría Activo (sin asociados ni eméritos), según el filtro de la portada." : notaCorteNC8(a),
     Y = [
       ["Qué muestra", Z],
       ["Cómo leerlo", L],
@@ -20816,7 +20882,9 @@ function Me({
     "data-toc": D,
     "aria-labelledby": `${A}-titulo`,
     "aria-describedby": pasoIds8.length ? pasoIds8.join(" ") : void 0,
-    className: `figura ${Y.length ? "figura--relato" : ""} ${N ? "figura--amplia" : ""} ${X ? "" : "figura--esperando"}`,
+    className: proto8
+      ? `figura figura--proto8 figura--${proto8}8 ${X ? "" : "figura--esperando"}`
+      : `figura ${Y.length ? "figura--relato" : ""} ${N ? "figura--amplia" : ""} ${X ? "" : "figura--esperando"}`,
     children: [
       l.jsxs(pe.figcaption, {
         className: "figura__cabecera",
@@ -20832,10 +20900,38 @@ function Me({
             }),
           l.jsx("h3", { className: "figura__titulo", id: `${A}-titulo`, children: D }),
           O && l.jsx("p", { className: "figura__bajada", children: O }),
-          ficha8 && ficha8.length ? l.jsx("p", { className: "figura__ficha", children: ficha8 }) : null,
+          ficha8 && ficha8.length
+            ? proto8
+              ? l.jsx("p", {
+                  className: "figura__ficha figura__ficha--proto8",
+                  children: ficha8.filter((x) => x !== " · ").map((x, i) => l.jsx("span", { children: x }, i)),
+                })
+              : l.jsx("p", { className: "figura__ficha", children: ficha8 })
+            : null,
+          proto8 && _ ? l.jsx("div", { className: "figura__lectura8", children: _ }) : null,
         ],
       }),
-      Y.length
+      proto8
+        ? l.jsxs(l.Fragment, {
+            children: [
+              l.jsx("div", { className: "figura__cuerpo8", ref: K, children: ft }),
+              Y.some(([we]) => we !== "Qué se observa") &&
+                l.jsxs("details", {
+                  className: "figura__detalle8",
+                  children: [
+                    l.jsx("summary", { children: "Cómo leer este gráfico y metodología" }),
+                    l.jsx("div", {
+                      className: "figura__detalle8-cuerpo",
+                      ref: ue,
+                      children: Y.filter(([we]) => we !== "Qué se observa").map(([we, qe]) =>
+                        l.jsxs("section", { children: [l.jsx("h4", { children: we }), qe] }, we),
+                      ),
+                    }),
+                  ],
+                }),
+            ],
+          })
+        : Y.length
         ? l.jsxs("div", {
             className: "lado",
             children: [
@@ -20902,13 +20998,13 @@ const FICHAS = {
   "sni|Formación máxima": { base: "los investigadores del área con formación informada" },
   "sni|La formación doctoral se realiza": { periodo: "por quinquenio de obtención del doctorado", base: "los doctores de cada quinquenio" },
   "sni|Dónde obtuvieron el doctorado": { base: "los doctores del SNI" },
-  "sni|La dirección de tesis": { base: "tesis por cada 100 investigadores del área" },
+  "sni|La dirección de tesis": { base: "tesis de doctorado dirigidas por año" },
   "sni|La evolución de la producción": { base: "los artículos arbitrados de cada año (indicadores en %)" },
   "sni|Visibilidad internacional": { base: "los artículos arbitrados del área" },
   "sni|Fuentes de financiamiento": { universo: "SNI", base: "los proyectos del área" },
   "sni|Cuántos investigadores trabajaron en el exterior": { base: "los investigadores de cada nivel" },
   "sni|Vínculos simultáneos": { base: "los investigadores con algún vínculo laboral ese año" },
-  "sni|La participación de las mujeres": { base: "los investigadores del nivel con género informado" },
+  "sni|La participación de las mujeres": { base: "los investigadores del nivel con sexo informado" },
   "sni|Condiciones de trabajo y producción": { comp: "mujeres frente a varones" },
   "sni|Mujeres investigadoras y responsables": { base: "los investigadores y los responsables de proyectos del área" },
   "sni|Aumentan los artículos arbitrados": { base: "los artículos del año con algún autor del SNI" },
@@ -20931,9 +21027,9 @@ const FICHAS = {
   "no-categorizados|Indexación y acceso abierto": { base: "los artículos arbitrados del área" },
   "no-categorizados|Fuentes de financiamiento": { base: "los proyectos en marcha del área" },
   "no-categorizados|Condiciones de trabajo y producción": { comp: "mujeres frente a varones" },
-  "no-categorizados|La brecha de género": { comp: "mujeres frente a varones" },
-  "no-categorizados|Subáreas feminizadas": { base: "las personas de la subárea con género informado" },
-  "no-categorizados|Composición por género": { base: "los artículos del año con algún autor identificado" },
+  "no-categorizados|Las diferencias entre mujeres": { comp: "mujeres frente a varones" },
+  "no-categorizados|Subáreas feminizadas": { base: "las personas de la subárea con sexo informado" },
+  "no-categorizados|Publicaciones según la composición": { base: "los artículos del año con algún autor identificado" },
   "produccion|Cómo evoluciona": { periodo: P_ELEGIDO },
   "produccion|Cómo evolucionan": { periodo: P_ELEGIDO },
   "produccion|Cómo se produce": { periodo: P_ELEGIDO, base: "los ítems del área, tema o concepto" },
@@ -21342,9 +21438,24 @@ function Nj({ indice: e, activo: t, alEntrar: a, titulo: i, children: s, idTexto
       const u = new IntersectionObserver(([f]) => f.isIntersecting && a(e), { rootMargin: "-45% 0px -45% 0px" });
       return (u.observe(c.current), () => u.disconnect());
     }, [e, a]),
+    // «Qué se observa»: las cifras clave se marcan como con resaltador al entrar en pantalla.
+    B.useLayoutEffect(() => {
+      const g = gsap8(),
+        el = c.current;
+      if (i !== "Qué se observa" || !el) return;
+      const marcas = el.querySelectorAll(".lado-paso__texto strong");
+      if (!marcas.length) return;
+      if (!g || menosMovimiento8()) return;
+      g.set(marcas, { backgroundSize: "0% 100%" });
+      const fin = alEntrar8(el, () => g.to(marcas, { backgroundSize: "100% 100%", duration: 0.7, ease: "power2.out", stagger: 0.25, delay: 0.2 }), "0px 0px -20% 0px");
+      return () => {
+        fin();
+        g.set(marcas, { backgroundSize: "100% 100%" });
+      };
+    }, [i]),
     l.jsxs("div", {
       ref: c,
-      className: `lado-paso ${t ? "lado-paso--activo" : ""}`,
+      className: `lado-paso ${t ? "lado-paso--activo" : ""}${i === "Qué se observa" ? " lado-paso--observa" : ""}`,
       children: [
         l.jsxs("p", { className: "lado-paso__titulo", children: [l.jsx("span", { children: String(e + 1).padStart(2, "0") }), i] }),
         l.jsx("div", { className: "lado-paso__texto", id: idt8, children: s }),
@@ -21452,16 +21563,127 @@ function $q({ columnas: e, filas: t }) {
     }),
   });
 }
+// ── Animación de gráficos con GSAP (vendor/gsap.min.js); la entrada se dispara con IntersectionObserver ──
+// Si GSAP no cargó o el sistema pide menos movimiento, los gráficos se muestran sin animar.
+function gsap8() {
+  const g = typeof window != "undefined" ? window.gsap : null;
+  return g || null;
+}
+// Dispara fn una sola vez cuando el elemento entra en pantalla (robusto a cambios de altura de la página).
+function alEntrar8(el, fn, margen = "0px 0px -12% 0px") {
+  if (typeof IntersectionObserver == "undefined") return (fn(), () => {});
+  const io = new IntersectionObserver(
+    (es) => {
+      es.some((x) => x.isIntersecting) && (io.disconnect(), fn());
+    },
+    { rootMargin: margen },
+  );
+  io.observe(el);
+  return () => io.disconnect();
+}
+function menosMovimiento8() {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return !1;
+  }
+}
+// Hace contar las cifras de un elemento desde 0 hasta su valor, sin reemplazar los nodos de React.
+function contar8(g, tl, el, pos) {
+  return; // Prototipo de diseño: las cifras no cuentan; aparecen con su valor final.
+  const nodos = [],
+    w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) nodos.push(n);
+  for (const n of nodos) {
+    const orig = n.nodeValue,
+      partes = orig.split(/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/);
+    if (partes.length < 2) continue;
+    const fmt = (t) =>
+      partes
+        .map((x, i) => {
+          if (i % 2 === 0) return x;
+          const dec = (x.split(",")[1] || "").length,
+            v = parseFloat(x.replace(/\./g, "").replace(",", ".")) * t,
+            [ent, fr] = v.toFixed(dec).split("."),
+            entF = /\./.test(x) || ent.length > 4 ? ent.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : ent;
+          return fr ? `${entF},${fr}` : entF;
+        })
+        .join("");
+    const o = { t: 0 };
+    let ultimo = null;
+    tl.to(
+      o,
+      {
+        t: 1,
+        duration: 0.9,
+        ease: "power2.out",
+        onStart: () => {
+          ultimo = fmt(0);
+          n.nodeValue = ultimo;
+        },
+        onUpdate: () => {
+          if (n.nodeValue !== ultimo) return; // React ya cambió el texto: no tocar.
+          ultimo = fmt(o.t);
+          n.nodeValue = ultimo;
+        },
+        onComplete: () => {
+          n.nodeValue === ultimo && (n.nodeValue = orig);
+        },
+      },
+      pos,
+    );
+  }
+}
+// Entrada al hacer scroll (barras que crecen y cifras que cuentan) y transición suave cuando cambian los datos.
+// Marcas: data-crece8 (escala desde 0 al entrar), data-ancho8 (anima su ancho cuando cambia), data-cuenta8 (cuenta).
+function useAnimarBarras8(ref) {
+  B.useLayoutEffect(() => {
+    const g = gsap8(),
+      raiz = ref.current;
+    if (!raiz) return;
+    const anchos = () => raiz.querySelectorAll("[data-ancho8]").forEach((b) => (b.dataset.w8 = b.style.width));
+    if (!g || menosMovimiento8()) return void anchos();
+    const crecen = [...raiz.querySelectorAll("[data-crece8]")],
+      cuentan = [...raiz.querySelectorAll("[data-cuenta8]")];
+    anchos();
+    g.set(crecen, { scaleX: 0, transformOrigin: "0% 50%" });
+    const tl = g.timeline({ paused: !0 });
+    tl.to(crecen, { scaleX: 1, duration: 0.9, ease: "power3.out", stagger: Math.min(0.06, 0.6 / (crecen.length || 1)) }, 0);
+    cuentan.forEach((v, i) => contar8(g, tl, v, Math.min(i * 0.06, 0.6)));
+    const fin = alEntrar8(raiz, () => tl.play());
+    return () => {
+      fin();
+      tl.progress(1).kill();
+      g.set(crecen, { clearProps: "transform" });
+    };
+  }, []);
+  B.useLayoutEffect(() => {
+    const g = gsap8(),
+      raiz = ref.current;
+    if (!raiz) return;
+    raiz.querySelectorAll("[data-ancho8]").forEach((b) => {
+      const ant = b.dataset.w8,
+        nuevo = b.style.width;
+      if (ant === nuevo) return;
+      b.dataset.w8 = nuevo;
+      if (!g || menosMovimiento8() || ant == null) return;
+      g.fromTo(b, { width: ant }, { width: nuevo, duration: 0.7, ease: "power2.inOut", overwrite: "auto" });
+    });
+  });
+}
 function Jg({ datos: e, color: t, formato: a = k, max: i, resaltar: s, detalle: c }) {
   const { caja: u, mostrar: f, ocultar: p, nodo: m } = bt(),
     g = e.filter((y) => Number.isFinite(y.valor)),
     h = i ?? Math.max(...g.map((y) => y.valor), 0);
+  const r8 = B.useRef(null);
+  useAnimarBarras8(r8);
   return l.jsxs("div", {
     className: "grafico",
     ref: u,
     children: [
       l.jsx("ul", {
         className: "barras",
+        ref: r8,
         children: g.map((y, x) => {
           const _ = s && !s(y);
           return l.jsxs(
@@ -21475,16 +21697,14 @@ function Jg({ datos: e, color: t, formato: a = k, max: i, resaltar: s, detalle: 
                 l.jsx("span", { className: "barras__etiqueta", children: y.etiqueta }),
                 l.jsx("span", {
                   className: "barras__pista",
-                  children: l.jsx(pe.span, {
+                  children: l.jsx("span", {
                     className: "barras__barra",
-                    style: { width: `${h ? (100 * y.valor) / h : 0}%`, background: _ ? "var(--gris-marca)" : (y.color ?? t), originX: 0 },
-                    initial: { scaleX: 0 },
-                    whileInView: { scaleX: 1 },
-                    viewport: { once: !0 },
-                    transition: { duration: 0.9, delay: x * 0.04, ease: ds },
+                    "data-crece8": "",
+                    "data-ancho8": "",
+                    style: { width: `${h ? (100 * y.valor) / h : 0}%`, background: _ ? "var(--gris-marca)" : (y.color ?? t) },
                   }),
                 }),
-                l.jsx("span", { className: "barras__valor", children: a(y.valor) }),
+                l.jsx("span", { className: "barras__valor", "data-cuenta8": "", children: a(y.valor) }),
               ],
             },
             y.etiqueta,
@@ -21495,38 +21715,49 @@ function Jg({ datos: e, color: t, formato: a = k, max: i, resaltar: s, detalle: 
     ],
   });
 }
-function fu({ filas: e, series: t, formato: a = H, cien: i = !0, valor: s, total8 }) {
+function fu({ filas: e, series: t0, formato: a = H, cien: i = !0, valor: s, total8, referencia8, nota8 }) {
   const { caja: c, mostrar: u, ocultar: f, nodo: p } = bt(),
-    m = i ? 100 : Math.max(...e.map((g) => t.reduce((h, y) => h + (g.valores[y.nombre] || 0), 0)));
+    r8 = B.useRef(null),
+    // Con línea de referencia, la serie que se mide va primero para que la línea marque su borde.
+    t = referencia8 && s && s.length === 1 ? [...t0.filter((x) => x.nombre === s[0]), ...t0.filter((x) => x.nombre !== s[0])] : t0,
+    m = i ? 100 : Math.max(...e.map((g) => t.reduce((h, y) => h + (g.valores[y.nombre] || 0), 0))),
+    filaTot = referencia8 && i ? e.find((g) => /^Total/.test(g.etiqueta)) : null,
+    sumaDe = (g) => t.reduce((x, _) => x + (g.valores[_.nombre] || 0), 0),
+    refPct = filaTot ? (100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (filaTot.valores[_] || 0), 0)) / (sumaDe(filaTot) || 1) : null;
+  useAnimarBarras8(r8);
+  let primeraRef = !0;
   return l.jsxs("div", {
     className: "grafico",
     ref: c,
     children: [
       l.jsx(ws, { series: t }),
       l.jsx("ul", {
-        className: "barras",
+        className: `barras${refPct != null ? " barras--ref8" : ""}`,
+        ref: r8,
         children: e.map((g, h) => {
-          const y = t.reduce((x, _) => x + (g.valores[_.nombre] || 0), 0);
+          const y = t.reduce((x, _) => x + (g.valores[_.nombre] || 0), 0),
+            esTot = /^Total/.test(g.etiqueta),
+            conRef = refPct != null && !esTot,
+            rotulo = conRef && primeraRef;
+          conRef && (primeraRef = !1);
           return l.jsxs(
             "li",
             {
-              className: `barras__fila${/^Total/.test(g.etiqueta) ? " barras__fila--total" : ""}`,
+              className: `barras__fila${esTot ? " barras__fila--total" : ""}`,
               children: [
                 l.jsx("span", { className: "barras__etiqueta", children: g.etiqueta }),
-                l.jsx(pe.span, {
+                l.jsxs("span", {
                   className: "barras__pista barras__pista--apilada",
-                  style: { originX: 0 },
-                  initial: { scaleX: 0 },
-                  whileInView: { scaleX: 1 },
-                  viewport: { once: !0 },
-                  transition: { duration: 0.9, delay: h * 0.04, ease: ds },
-                  children: t.map((x) => {
+                  "data-crece8": "",
+                  children: [
+                  ...t.map((x) => {
                     const _ = g.valores[x.nombre] || 0,
                       j = i ? (100 * _) / (y || 1) : (100 * _) / m;
                     return l.jsx(
                       "span",
                       {
                         className: "barras__segmento",
+                        "data-ancho8": "",
                         style: { width: `${j}%`, background: x.color },
                         onPointerMove: (S) =>
                           u(
@@ -21546,12 +21777,32 @@ function fu({ filas: e, series: t, formato: a = H, cien: i = !0, valor: s, total
                       x.nombre,
                     );
                   }),
+                  conRef
+                    ? l.jsx(
+                        "span",
+                        {
+                          className: "ref8",
+                          "data-ancho8": "",
+                          style: { width: `${refPct}%` },
+                          title: `Total: ${a(refPct)}`,
+                          children: rotulo ? l.jsx("span", { className: "ref8__txt", children: `Total ${a(refPct)}` }) : null,
+                        },
+                        "ref8",
+                      )
+                    : null,
+                  ],
                 }),
                 l.jsx("span", {
                   className: "barras__valor",
+                  "data-cuenta8": "",
                   children: i
-                    ? total8
-                      ? l.jsxs(l.Fragment, { children: [a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1)), l.jsxs("small", { className: "barras__total8", children: [k(y), " ítems"] })] })
+                    ? total8 || nota8
+                      ? l.jsxs(l.Fragment, {
+                          children: [
+                            a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1)),
+                            l.jsx("small", { className: "barras__total8", children: nota8 ? nota8(g) : `${k(y)} ítems` }),
+                          ],
+                        })
                       : a((100 * (s ?? [t[0].nombre]).reduce((x, _) => x + (g.valores[_] || 0), 0)) / (y || 1))
                     : k(y),
                 }),
@@ -21639,7 +21890,7 @@ function Fm(e, t = 4) {
     s = (i <= 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map((c) => c * i).find((c) => c >= a) ?? a;
   return Array.from({ length: Math.floor(e / s) + 1 }, (c, u) => u * s);
 }
-function Wg({ series: e, formato: t = k, alto: a = 300, anotaciones: i = [], categorias: s, yMax: c, etiquetaFinal: u = !0 }) {
+function Wg({ series: e, formato: t = k, alto: a = 300, anotaciones: i = [], categorias: s, yMax: c, etiquetaFinal: u = !0, referencia8: ref8, brecha8: br8 }) {
   const f = B.useRef(null),
     p = za(f),
     { caja: m, mostrar: g, ocultar: h, nodo: y } = bt(),
@@ -21723,6 +21974,26 @@ function Wg({ series: e, formato: t = k, alto: a = 300, anotaciones: i = [], cat
               ),
             ),
             z.map((w) => l.jsx("text", { x: A(w), y: a - 10, textAnchor: "middle", className: "eje", children: s ? s[w] : w }, w)),
+            ref8 &&
+              l.jsxs("g", {
+                className: "referencia8",
+                children: [
+                  l.jsx("line", { x1: j.l, x2: p - j.r, y1: T(ref8.y), y2: T(ref8.y) }),
+                  l.jsx("text", { x: p - j.r + 8, y: T(ref8.y), dy: "0.32em", textAnchor: "start", children: ref8.texto }),
+                ],
+              }),
+            br8 &&
+              Number.isFinite(br8.y1) &&
+              Number.isFinite(br8.y2) &&
+              l.jsxs("g", {
+                className: "brecha8",
+                children: [
+                  l.jsx("line", { x1: A(br8.x) - 18, x2: A(br8.x) - 18, y1: T(br8.y1), y2: T(br8.y2) }),
+                  l.jsx("line", { x1: A(br8.x) - 22, x2: A(br8.x) - 14, y1: T(br8.y1), y2: T(br8.y1) }),
+                  l.jsx("line", { x1: A(br8.x) - 22, x2: A(br8.x) - 14, y1: T(br8.y2), y2: T(br8.y2) }),
+                  l.jsx("text", { x: A(br8.x) - 28, y: T(br8.y1) + (T(br8.y2) - T(br8.y1)) * 0.3, dy: "0.32em", textAnchor: "end", children: br8.texto }),
+                ],
+              }),
             i.map((w) =>
               l.jsxs(
                 "g",
@@ -22632,10 +22903,30 @@ function dD({ secciones: e = [], activo: t, analisis: a }) {
     B.useEffect(() => {
       const h = g.current;
       if (!h) return;
-      const y = () => document.documentElement.style.setProperty("--cabecera", `${h.offsetHeight}px`);
-      y();
+      // Prototipo: al bajar queda fija solo la barra de secciones (escritorio) o la fila del análisis (celular).
+      const y = () => {
+        const barra = h.querySelector(".sitio-barra"),
+          fila = h.querySelector(".sitio-cabecera__fila"),
+          nav = h.querySelector(".sitio-subnav"),
+          hb = barra ? barra.offsetHeight : 0,
+          hf = fila ? fila.offsetHeight : 0,
+          ancha = window.innerWidth > 900 && nav,
+          raiz = document.documentElement.style;
+        (raiz.setProperty("--barra-une", `${hb}px`),
+          raiz.setProperty("--fila-cabecera", `${hf}px`),
+          raiz.setProperty("--cabecera", `${ancha ? nav.offsetHeight : h.offsetHeight - hb}px`));
+      },
+        plegar = () => document.body.classList.toggle("cabecera-plegada8", window.scrollY > (h.offsetHeight || 120));
+      (y(), plegar());
       const x = new ResizeObserver(y);
-      return (x.observe(h), () => x.disconnect());
+      return (
+        x.observe(h),
+        window.addEventListener("scroll", plegar, { passive: !0 }),
+        window.addEventListener("resize", y),
+        () => {
+          (x.disconnect(), window.removeEventListener("scroll", plegar), window.removeEventListener("resize", y));
+        }
+      );
     }, []),
     l.jsxs("header", {
       className: "sitio-cabecera",
@@ -22799,6 +23090,7 @@ function dD({ secciones: e = [], activo: t, analisis: a }) {
                   ],
                 }),
             l.jsx(Buscador8, {}),
+            l.jsx(BuscarBoton8, {}),
             e.length > 0 &&
               l.jsxs("button", {
                 type: "button",
@@ -22824,7 +23116,7 @@ function dD({ secciones: e = [], activo: t, analisis: a }) {
               "aria-label": `Secciones de ${a.nombre}`,
               className: "sitio-contenedor sitio-nav",
               children: [
-                l.jsx("span", { className: "sitio-nav__rotulo", "aria-hidden": "true", children: "Secciones" }),
+                l.jsx("a", { href: an(a.id), className: "sitio-nav__analisis", children: a.nombre }),
                 l.jsx("ul", {
                   children: e.map((h) =>
                     l.jsx(
@@ -22848,6 +23140,7 @@ function dD({ secciones: e = [], activo: t, analisis: a }) {
                     ),
                   ),
                 }),
+                l.jsx(BuscarBoton8, {}),
               ],
             }),
           }),
@@ -22891,12 +23184,8 @@ function fD({ valor: e, decimales: t = 0 }) {
     i = dj(a, { once: !0 }),
     s = new Intl.NumberFormat("es-UY", { minimumFractionDigits: t, maximumFractionDigits: t });
   return (
-    B.useEffect(() => {
-      if (!i || !Number.isFinite(e)) return;
-      const c = uj(0, e, { duration: 1.6, ease: Qe, onUpdate: (u) => a.current && (a.current.textContent = s.format(u)) });
-      return () => c.stop();
-    }, [i, e]),
-    l.jsx("span", { ref: a, className: "sitio-cifra__numero", children: s.format(0) })
+    // Prototipo de diseño: la cifra se muestra con su valor final (contar desde 0 mostraba valores falsos).
+    l.jsx("span", { ref: a, className: "sitio-cifra__numero", children: Number.isFinite(e) ? s.format(e) : "–" })
   );
 }
 function Hm({ antetitulo: e, titulo: t, subtitulo: a, bajada: i, acciones: s, cifras: c, aviso: u }) {
@@ -22915,24 +23204,14 @@ function Hm({ antetitulo: e, titulo: t, subtitulo: a, bajada: i, acciones: s, ci
       l.jsxs("div", {
         className: "sitio-contenedor sitio-portada__cuerpo",
         children: [
-          y &&
-            l.jsx("nav", {
-              className: "sitio-migas",
-              "aria-label": "Ubicación",
-              children: l.jsxs("ol", {
-                children: [
-                  l.jsx("li", { children: l.jsx("a", { href: an(null), children: "Inicio" }) }),
-                  l.jsx("li", { "aria-current": "page", children: y.nombre }),
-                ],
-              }),
+          !y &&
+            l.jsx(pe.p, {
+              className: "sitio-portada__antetitulo sitio-rotulo",
+              initial: { opacity: 0, y: 12 },
+              animate: { opacity: 1, y: 0 },
+              transition: { duration: 0.6, ease: Qe },
+              children: e,
             }),
-          l.jsx(pe.p, {
-            className: "sitio-portada__antetitulo sitio-rotulo",
-            initial: { opacity: 0, y: 12 },
-            animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.6, ease: Qe },
-            children: e,
-          }),
           l.jsx(pe.h1, {
             id: "titulo-pagina",
             tabIndex: -1,
@@ -22948,6 +23227,7 @@ function Hm({ antetitulo: e, titulo: t, subtitulo: a, bajada: i, acciones: s, ci
             transition: { duration: 0.7, delay: 0.12, ease: Qe },
             children: g,
           }),
+          y && e && l.jsx("p", { className: "sitio-portada__fecha8", children: `${String(e).replace(/ · /g, ". ")}.` }),
           !g &&
             h &&
             l.jsx(pe.p, {
@@ -23032,7 +23312,82 @@ function Hm({ antetitulo: e, titulo: t, subtitulo: a, bajada: i, acciones: s, ci
     ],
   });
 }
+function GmProto8({ cap: e, n: t }) {
+  const a = e.base ?? 0,
+    s = QO(B.useContext(Kr), e.id),
+    cifras = (e.cifras8 ? e.cifras8() : []).filter((x) => Number.isFinite(x.valor));
+  return l.jsxs("section", {
+    id: e.id,
+    "aria-labelledby": `t-${e.id}`,
+    className: "capitulo sitio-capitulo capitulo-proto8",
+    children: [
+      l.jsx("div", {
+        className: "proto8__banda",
+        children: l.jsxs("div", {
+          className: "sitio-contenedor proto8__cabeza",
+          children: [
+            l.jsx("p", { className: "proto8__numero", children: `Capítulo ${t}` }),
+            l.jsx("h2", { id: `t-${e.id}`, className: "proto8__titulo", children: s.titulo ?? e.titulo }),
+            cifras.length > 0 &&
+              l.jsx("dl", {
+                className: "proto8__cifras",
+                children: cifras.map((x) =>
+                  l.jsxs("div", { className: "proto8__cifra", children: [l.jsx("dt", { children: H(x.valor) }), l.jsx("dd", { children: x.texto })] }, x.texto),
+                ),
+              }),
+            l.jsxs("div", {
+              className: "proto8__texto",
+              children: [
+                s.intro
+                  ? String(s.intro)
+                      .split(/\n\s*\n/)
+                      .map((u, f) => l.jsx("p", { children: u }, f))
+                  : l.jsx(e.Intro, {}),
+                e.aviso && l.jsx("p", { className: "sitio-aviso-variable", children: e.aviso }),
+              ],
+            }),
+          ],
+        }),
+      }),
+      l.jsx("div", {
+        className: "sitio-contenedor capitulo__figuras proto8__figuras",
+        children: l.jsxs(_j.Provider, {
+          value: a,
+          children: [
+            l.jsx(ProtoCtx8.Provider, { value: "clave", children: l.jsx(e.Clave, {}) }),
+            l.jsxs("div", {
+              className: "proto8__apoyo",
+              children: [
+                l.jsx("h3", { className: "proto8__apoyo-titulo", children: "Más datos de este capítulo" }),
+                l.jsx(ProtoCtx8.Provider, { value: "apoyo", children: l.jsx(e.Apoyo, {}) }),
+              ],
+            }),
+          ],
+        }),
+      }),
+    ],
+  });
+}
+function BuscarBoton8() {
+  return l.jsx("button", {
+    type: "button",
+    className: "sitio-buscar8",
+    "aria-label": "Buscar en el sitio",
+    title: "Buscar en el sitio",
+    onClick: () => {
+      const campo = document.querySelector(".buscador8--destacado input") || document.querySelector(".buscador8 input");
+      (window.scrollTo({ top: 0, behavior: menosMovimiento8() ? "auto" : "smooth" }),
+        setTimeout(() => campo && campo.focus({ preventScroll: !0 }), menosMovimiento8() ? 0 : 450));
+    },
+    children: l.jsxs("svg", {
+      "aria-hidden": "true",
+      viewBox: "0 0 24 24",
+      children: [l.jsx("circle", { cx: 11, cy: 11, r: 6.5 }), l.jsx("path", { d: "m16 16 4.5 4.5" })],
+    }),
+  });
+}
 function Gm({ cap: e, n: t }) {
+  if (e.proto8) return l.jsx(GmProto8, { cap: e, n: t });
   var c;
   const a = e.base ?? 0,
     i = wj(),
@@ -23067,6 +23422,7 @@ function Gm({ cap: e, n: t }) {
               viewport: { once: !0 },
               transition: { duration: 0.6, delay: 0.08, ease: Qe },
               children: [
+                e.aviso && l.jsx("p", { className: "sitio-aviso-variable", children: e.aviso }),
                 s.intro
                   ? String(s.intro)
                       .split(/\n\s*\n/)
@@ -23312,6 +23668,1865 @@ function CriterioNoSni8() {
         }),
       ],
     }),
+  });
+}
+
+// ---- Fuera del SNI: selección de población y nivel de recorrido (03/12/2026) ----
+// Misma lógica que «Producción científica»: una barra fija «Selección actual» arriba y gráficos que sirven para
+// elegir (el bosque elige la población; los grupos, el grupo). La elección cambia todos los gráficos de los no SNI.
+// El script R publica en sitio.json el índice «nocat_cortes» y, en datos/fuera_sni/<población>__<grupo>.json,
+// la vista completa de cada selección; se lee solo cuando se elige.
+let corteNC8 = (() => {
+    try {
+      localStorage.removeItem("cu-seleccion-nc");
+      return { u: "cinco", g: "todos" };
+    } catch {
+      return { u: "cinco", g: "todos" };
+    }
+  })(),
+  cacheNC8 = {},
+  estadoNC8 = {},
+  refrescarDatos8 = () => {},
+  vistaNC8Cache = { clave: "", base: null, v: null };
+const COLORES_RAMA8 = ["#25408d", "#00a3e0", "#e87722", "#f4b27b", "#8a97a6", "#c5d0db", "#e8edf2"];
+const COLORES_GRUPO8 = { Destacado: "#1a2d66", Afianzado: "#25408d", "En desarrollo": "#0072bc", Inicial: "#00a3e0", "Inicial en formación (beca o posgrado en curso)": "#00a3e0", "Inicial sin beca ni posgrado en curso": "#9fd8f0" };
+const ORDEN_GRUPOS8 = ["Destacado", "Afianzado", "En desarrollo", "Inicial"];
+const HOJAS_FIJAS8 = /^A(0[7-9]|1[0-7])_/;
+// «Activo» ya nombra una categoría del SNI: las poblaciones fuera del SNI se nombran «con actividad».
+// Perfiles: «perfil», «afianzado» y «destacado» evitan mezclarse con los niveles del SNI.
+const RECORRIDO8 = {
+  Expertos: "Destacado",
+  Consolidados: "Afianzado",
+  Iniciales: "Inicial",
+  "Iniciales en formación (beca o posgrado en curso)": "Inicial en formación (beca o posgrado en curso)",
+  "Otros iniciales": "Inicial sin beca ni posgrado en curso",
+  "Todos los grupos": "Todos los perfiles",
+};
+function sinActivo8(x) {
+  if (typeof x === "string") {
+    if (RECORRIDO8[x]) return RECORRIDO8[x];
+    if (!/^Activas? /.test(x)) return x;
+    const r = x.replace(/^Activas? /, "");
+    return "Con actividad " + (/^en /.test(r) ? r : "en " + r);
+  }
+  if (Array.isArray(x)) return x.map(sinActivo8);
+  if (x && typeof x === "object") {
+    for (const k of Object.keys(x)) x[k] = sinActivo8(x[k]);
+    return x;
+  }
+  return x;
+}
+// 04/12/2026: «investigó antes» y «sin investigación registrada» pasan a ser una sola razón, «sin actividad
+// registrada». Con datos de corridas anteriores se unen al cargar (la población unida se puede elegir
+// desde la próxima corrida del script R, que ya la genera).
+const RAMA_SIN_REGISTRO8 = "Sin actividad registrada (CV al día)",
+  RAMAS_VIEJAS8 = ["Sin actividad: investigó antes de la ventana", "Sin actividad: sin investigación registrada"];
+function unirFilas8(filas, campo) {
+  if (!Array.isArray(filas) || !filas.some((r) => r && RAMAS_VIEJAS8.includes(r[campo]))) return filas;
+  const out = [],
+    idx = new Map();
+  for (const r0 of filas) {
+    const r = RAMAS_VIEJAS8.includes(r0[campo]) ? { ...r0, [campo]: RAMA_SIN_REGISTRO8 } : r0;
+    if (r === r0) {
+      out.push(r);
+      continue;
+    }
+    if (r.poblacion !== void 0) r.poblacion = "sin_registro";
+    const clave = JSON.stringify(Object.entries(r).filter(([, v]) => typeof v !== "number" && v !== null));
+    const prev = idx.get(clave);
+    if (!prev) {
+      idx.set(clave, r);
+      out.push(r);
+      continue;
+    }
+    // Suma conteos y porcentajes (comparten denominador); si alguno está suprimido, queda suprimido.
+    for (const [k, v] of Object.entries(r)) if (typeof v === "number" && k !== "orden" && k !== "anio") prev[k] = typeof prev[k] === "number" ? Math.round((prev[k] + v) * 10) / 10 : null;
+  }
+  return out;
+}
+function unirSinRegistro8(d) {
+  const nc = d && d.nocat;
+  if (nc) {
+    for (const k of Object.keys(nc)) if (/^A0[789]_/.test(k)) nc[k] = unirFilas8(nc[k], "rama");
+    const b = nc.A07_bosque_poblacion;
+    if (Array.isArray(b)) {
+      // La rama unida conserva el orden de la primera; la siguiente sube un lugar.
+      let vista = !1;
+      nc.A07_bosque_poblacion = b.map((r) => {
+        if (r.poblacion === "sin_registro") vista = !0;
+        return vista && r.poblacion !== "sin_registro" && r.orden > 5 ? { ...r, orden: r.orden - 1 } : r;
+      });
+    }
+  }
+  const c = d && d.nocat_cortes;
+  if (c && Array.isArray(c.poblaciones) && c.poblaciones.some((p) => p.clave === "sin_antes" || p.clave === "sin_nunca")) {
+    const viejas = c.poblaciones.filter((p) => p.clave === "sin_antes" || p.clave === "sin_nunca"),
+      i = c.poblaciones.indexOf(viejas[0]);
+    const nueva = {
+      ...viejas[0],
+      clave: "sin_registro",
+      nombre: "Sin actividad registrada",
+      corto: "Sin actividad registrada",
+      definicion: "Sin actividad en cinco años, menores de 65 y con el CV al día: investigaron antes de la ventana o nunca registraron investigación.",
+      n: viejas.reduce((a, p) => a + (Number(p.n) || 0), 0),
+    };
+    c.poblaciones = c.poblaciones.filter((p) => !viejas.includes(p));
+    c.poblaciones.splice(i, 0, nueva);
+    if (c.disponibles) (delete c.disponibles.sin_antes, delete c.disponibles.sin_nunca);
+  }
+  return d;
+}
+function infoNC8() {
+  return (typeof Yt != "undefined" && Yt && Yt.nocat_cortes && Array.isArray(Yt.nocat_cortes.poblaciones) && Yt.nocat_cortes) || null;
+}
+function poblacionNC8(u) {
+  const i = infoNC8();
+  return (i && i.poblaciones.find((p) => p.clave === u)) || null;
+}
+function disponibleNC8(u, g) {
+  const i = infoNC8();
+  if (!i) return u === "cinco" && g === "todos";
+  const d = (i.disponibles && i.disponibles[u]) || [];
+  return (Array.isArray(d) ? d : [d]).includes(g);
+}
+function esDefectoNC8(c) {
+  return c.u === "cinco" && c.g === "todos";
+}
+// Selección vigente (si la guardada ya no existe en los datos, vuelve a la de defecto).
+// Sin filtros: la página describe siempre la población del informe.
+function seleccionNC8() {
+  return { u: "cinco", g: "todos" };
+}
+function corteActivo8() {
+  const c = seleccionNC8();
+  return esDefectoNC8(c) ? null : c;
+}
+function leerCorteNC8(c) {
+  const i = infoNC8(),
+    clave = `${c.u}__${c.g}`;
+  if (!i || cacheNC8[clave] || estadoNC8[clave] === "leyendo") return;
+  estadoNC8[clave] = "leyendo";
+  fetch(new URL(`datos/${i.carpeta || "fuera_sni"}/${clave}.json`, document.baseURI), { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((j) => {
+      cacheNC8[clave] = sinActivo8(j);
+      estadoNC8[clave] = "listo";
+      refrescarDatos8();
+    })
+    .catch(() => {
+      estadoNC8[clave] = "error";
+      refrescarDatos8();
+    });
+}
+// Hojas No SNI de la selección; el bosque y los grupos (A07..A17) siempre salen de la vista completa.
+function vistaNC8() {
+  const base = Yt == null ? void 0 : Yt.nocat,
+    c = corteActivo8();
+  if (!c || !base) return base;
+  const clave = `${c.u}__${c.g}`,
+    t = cacheNC8[clave];
+  if (!t) return base;
+  if (vistaNC8Cache.clave !== clave || vistaNC8Cache.base !== base) {
+    vistaNC8Cache.clave = clave;
+    vistaNC8Cache.base = base;
+    vistaNC8Cache.v = { ...t, ...Object.fromEntries(Object.entries(base).filter(([k]) => HOJAS_FIJAS8.test(k))) };
+  }
+  return vistaNC8Cache.v;
+}
+function cargandoNC8() {
+  const c = corteActivo8();
+  return !!c && !cacheNC8[`${c.u}__${c.g}`] && estadoNC8[`${c.u}__${c.g}`] !== "error";
+}
+function elegirNC8(u, g) {
+  const p = poblacionNC8(u),
+    g2 = p && !p.grupos ? "todos" : g;
+  corteNC8 = { u: "cinco", g: "todos" };
+  vistaNC8Cache.clave = "";
+  esDefectoNC8(corteNC8) || leerCorteNC8(corteNC8);
+  refrescarDatos8();
+}
+function nombreGrupoNC8(g) {
+  const i = infoNC8(),
+    x = i && (i.grupos || []).find((z) => z.clave === g);
+  return x ? x.nombre : "Todos los perfiles";
+}
+function textoSeleccionNC8() {
+  const c = seleccionNC8(),
+    p = poblacionNC8(c.u);
+  return `${p ? p.nombre : "Con actividad en los últimos cinco años"}${c.g === "todos" ? "" : ` · ${nombreGrupoNC8(c.g)}`}`;
+}
+// Población de los gráficos de grupos: la elegida o, si no tiene grupos, la de su familia.
+function poblacionGruposNC8() {
+  const c = seleccionNC8(),
+    p = poblacionNC8(c.u);
+  return p && p.grupos ? p : poblacionNC8(p && p.familia === "sin" ? "sin" : "cinco") || p;
+}
+function notaCorteNC8(hojas) {
+  const c = corteActivo8();
+  if (!c) return null;
+  const nc = (hojas || []).filter((h) => String(h).startsWith("NC:"));
+  if (!nc.length || nc.every((h) => /^NC:A(0[7-9]|1[0-7])/i.test(h))) return null;
+  return `Selección: ${textoSeleccionNC8()}.`;
+}
+
+// Barra fija «Selección actual» (como en Producción científica).
+function PegadoNC8() {
+  Ze();
+  const [abierto, setAbierto] = B.useState(!1);
+  B.useEffect(() => {
+    const c = corteActivo8();
+    c && leerCorteNC8(c);
+  }, []);
+  const i = infoNC8();
+  if (!i) return null;
+  const c = seleccionNC8(),
+    p = poblacionNC8(c.u),
+    nPers = personasNC8(),
+    chips = [
+      { k: "u", t: p ? p.nombre : "", c: p && p.familia === "sin" ? "#e87722" : "#25408d", quitar: null },
+      c.g !== "todos" ? { k: "g", t: nombreGrupoNC8(c.g), c: COLORES_GRUPO8[nombreGrupoNC8(c.g)], quitar: null } : { k: "g", t: "Todos los perfiles" },
+    ];
+  const chipPob = (q) =>
+    l.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "mpf-chip mpf-chip--grupo",
+        "data-estado": c.u === q.clave ? "si" : "todos",
+        "aria-pressed": c.u === q.clave,
+        disabled: !disponibleNC8(q.clave, "todos"),
+        title: disponibleNC8(q.clave, "todos") ? q.definicion : q.n >= 20 ? "Esta selección no está disponible en la versión publicada de los datos." : "Menos de 20 personas: no se publica su análisis.",
+        style: { "--c": q.familia === "sin" ? "#e87722" : "#25408d" },
+        onClick: () => elegirNC8(q.clave, c.g),
+        children: [l.jsx("i", {}), q.corto || q.nombre, l.jsx("small", { className: "mpf-chip__n8", children: ` ${k(q.n)}` })],
+      },
+      q.clave,
+    );
+  return l.jsxs("div", {
+    className: "mp-pegado pegado-nc8",
+    children: [
+      l.jsxs("div", {
+        className: "sitio-contenedor mp-pegado__fila",
+        children: [
+          l.jsxs("div", {
+            className: "mp-pegado__filtros",
+            children: [
+              l.jsx("ul", {
+                className: "mpf-activos",
+                "aria-label": "Población del informe",
+                children: chips.map((x) =>
+                  l.jsx(
+                    "li",
+                    {
+                      children: l.jsxs("span", {
+                        className: "mpf-activo",
+                        style: x.c ? { "--c": x.c } : void 0,
+                        children: [x.c && l.jsx("i", {}), x.t, x.quitar && l.jsx("button", { type: "button", onClick: x.quitar, "aria-label": `Quitar ${x.t}`, children: "×" })],
+                      }),
+                    },
+                    x.k,
+                  ),
+                ),
+              }),
+              l.jsx("strong", {
+                className: "mp-pegado__n",
+                "aria-live": "polite",
+                children: cargandoNC8() ? "Cargando…" : Number.isFinite(nPers) ? `${k(nPers)} personas` : "",
+              }),
+            ],
+          }),
+        ],
+      }),
+      l.jsx(ln, {
+        initial: !1,
+        children:
+          !1 &&
+          l.jsx(pe.div, {
+            className: "mp-pegado__panel",
+            initial: { height: 0, opacity: 0 },
+            animate: { height: "auto", opacity: 1 },
+            exit: { height: 0, opacity: 0 },
+            transition: { duration: 0.3 },
+            children: l.jsx("div", {
+              className: "sitio-contenedor",
+              children: l.jsxs("div", {
+                className: "mpf-panel",
+                children: [
+                  l.jsxs("div", {
+                    className: "mpf-tipos",
+                    role: "group",
+                    "aria-label": "Población",
+                    children: [
+                      l.jsx("span", { className: "selector__rotulo", children: "Población con actividad" }),
+                      l.jsx("div", { className: "mpf-tipos__fila", children: i.poblaciones.filter((q) => q.familia !== "sin" && q.n > 0).map(chipPob) }),
+                      l.jsx("span", { className: "selector__rotulo pegado-nc8__rotulo2", children: "Población sin actividad en cinco años" }),
+                      l.jsx("div", { className: "mpf-tipos__fila", children: i.poblaciones.filter((q) => q.familia === "sin" && q.n > 0).map(chipPob) }),
+                    ],
+                  }),
+                  l.jsxs("div", {
+                    className: "mpf-tipos",
+                    role: "group",
+                    "aria-label": "Perfil",
+                    children: [
+                      l.jsx("span", { className: "selector__rotulo", children: "Perfil" }),
+                      l.jsx("div", {
+                        className: "mpf-tipos__fila",
+                        children: (i.grupos || []).map((g) => {
+                          const ok = disponibleNC8(c.u, g.clave);
+                          return l.jsxs(
+                            "button",
+                            {
+                              type: "button",
+                              className: "mpf-chip mpf-chip--grupo",
+                              "data-estado": c.g === g.clave ? "si" : ok ? "todos" : "no",
+                              "aria-pressed": c.g === g.clave,
+                              disabled: !ok,
+                              title: ok ? g.definicion : p && !p.grupos ? "Esta población no se divide por perfil." : "Menos de 20 personas en esta población: no se publica su análisis.",
+                              style: { "--c": COLORES_GRUPO8[g.nombre] ?? "#5b6770" },
+                              onClick: () => elegirNC8(c.u, g.clave),
+                              children: [l.jsx("i", {}), g.clave === "todos" ? "Todos" : g.nombre],
+                            },
+                            g.clave,
+                          );
+                        }),
+                      }),
+                    ],
+                  }),
+                  l.jsxs("p", {
+                    className: "mpf-panel__total",
+                    children: [
+                      p ? p.definicion : "",
+                      c.g !== "todos" ? ` ${nombreGrupoNC8(c.g)}: ${String(((i.grupos || []).find((z) => z.clave === c.g) || {}).definicion || "").replace(/^./, (x) => x.toLowerCase())}` : "",
+                      " También puede elegir un perfil con el primer gráfico del capítulo «Perfiles de investigación».",
+                    ],
+                  }),
+                ],
+              }),
+            }),
+          }),
+      }),
+    ],
+  });
+}
+
+// Barras que sirven para elegir (mismo dibujo que las barras del sitio; la fila elegida queda resaltada).
+function BarrasEleccion8({ filas, formato = k, alElegir, elegida }) {
+  const { caja: u, mostrar: f, ocultar: p, nodo: m } = bt(),
+    r8 = B.useRef(null),
+    max = Math.max(...filas.filter((y) => Number.isFinite(y.valor)).map((y) => y.valor), 0);
+  useAnimarBarras8(r8);
+  return l.jsxs("div", {
+    className: "grafico",
+    ref: u,
+    children: [
+      l.jsx("ul", {
+        className: "barras barras--eleccion8",
+        ref: r8,
+        children: filas.map((y, x) => {
+          const puede = !!y.clave && y.disponible !== !1,
+            sel = puede && y.clave === elegida;
+          return l.jsxs(
+            "li",
+            {
+              className: `barras__fila${y.cabeza ? " barras__fila--total" : ""}${y.sub ? " barras__fila--sub8" : ""}${puede ? " barras__fila--elegible8" : ""}${sel ? " barras__fila--elegida8" : ""}`,
+              role: puede ? "button" : void 0,
+              tabIndex: puede ? 0 : void 0,
+              "aria-pressed": puede ? sel : void 0,
+              title: puede ? `Ver el análisis de: ${y.etiqueta}` : y.clave && y.disponible === !1 ? (y.valor >= 20 ? "Esta selección no está disponible en la versión publicada de los datos." : "Menos de 20 personas: no se publica su análisis.") : void 0,
+              onClick: puede ? () => alElegir(y.clave) : void 0,
+              onKeyDown: puede ? (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), alElegir(y.clave)) : void 0,
+              onPointerMove: (j) => f(j, l.jsxs(l.Fragment, { children: [l.jsx("b", { children: y.etiqueta }), l.jsx("br", {}), formato(y.valor), y.pct != null ? ` · ${H(y.pct)}` : ""] })),
+              onPointerLeave: p,
+              children: [
+                l.jsx("span", { className: "barras__etiqueta", children: y.etiqueta }),
+                l.jsx("span", {
+                  className: "barras__pista",
+                  children: l.jsx("span", {
+                    className: "barras__barra",
+                    "data-crece8": "",
+                    "data-ancho8": "",
+                    style: { width: `${max ? (100 * (y.valor || 0)) / max : 0}%`, background: y.color },
+                  }),
+                }),
+                l.jsx("span", { className: "barras__valor", "data-cuenta8": "", children: `${formato(y.valor)}${y.pct != null ? ` · ${H(y.pct)}` : ""}` }),
+              ],
+            },
+            y.etiqueta,
+          );
+        }),
+      }),
+      m,
+    ],
+  });
+}
+
+// Compatibilidad con los nombres anteriores.
+const infoCortes8 = infoNC8,
+  corteDisponible8 = disponibleNC8,
+  elegirCorte8 = elegirNC8,
+  nombreGrupo8 = nombreGrupoNC8,
+  textoCorte8 = textoSeleccionNC8;
+function nombreUniverso8(u) {
+  const p = poblacionNC8(u);
+  return p ? p.nombre : "Con actividad en los últimos cinco años";
+}
+function claveGrupoNC8(nombre) {
+  const i = infoNC8(),
+    x = i && (i.grupos || []).find((z) => z.nombre === nombre);
+  return x ? x.clave : null;
+}
+// Personas de la selección (sin esperar a leer su archivo): de la población o de la tabla de grupos.
+function personasNC8() {
+  const c = seleccionNC8(),
+    p = poblacionNC8(c.u);
+  if (!p) return NaN;
+  if (c.g === "todos") return p.n;
+  const nombre = nombreGrupoNC8(c.g);
+  return ge("NC:A11")
+    .filter((r) => r.poblacion === c.u && r.grupo === nombre)
+    .reduce((a, r) => a + (le(r, "n") || 0), 0);
+}
+// Camino de la selección: candidatos → población → grupo, como una barra de proporciones.
+function CaminoNC8() {
+  const N = totalBosque8(),
+    c = seleccionNC8(),
+    p = poblacionNC8(c.u),
+    np = p ? p.n : 0,
+    ng = c.g === "todos" ? null : personasNC8();
+  if (!N || !p) return null;
+  const tramo = (n, color, titulo) => l.jsx("span", { className: "camino8__tramo", style: { width: `${(100 * n) / N}%`, background: color }, title: titulo });
+  return l.jsxs("span", {
+    className: "camino8",
+    "aria-hidden": !0,
+    title: `${k(np)} de ${k(N)} candidatos fuera del SNI`,
+    children: [
+      l.jsxs("span", {
+        className: "camino8__pista",
+        children: [ng != null ? tramo(ng, "var(--marca)", nombreGrupoNC8(c.g)) : null, tramo(ng != null ? np - ng : np, p.familia === "sin" ? "#f4b27b" : "#00a3e0", p.nombre)],
+      }),
+      l.jsx("span", { className: "camino8__txt", children: `${H((100 * (ng ?? np)) / N)} de los candidatos` }),
+    ],
+  });
+}
+
+// Gráfico 1: el bosque, que además elige la población del análisis.
+const VISTAS_BOSQUE8 = [
+  { valor: "elegir", texto: "Elegir población" },
+  { valor: "puntos", texto: "Un punto por persona" },
+];
+function BosqueNC8({ numero: e }) {
+  Ze();
+  const [vista, setVista] = B.useState("elegir"),
+    ramas = ramasBosque8(),
+    N = totalBosque8(),
+    anio = (infoNC8() || {}).anio,
+    c = seleccionNC8(),
+    porPunto = N > 6e3 ? 10 : N > 1500 ? 5 : 1,
+    niveles = NIVELES_BOSQUE8.map(([n, color]) => ({ etiqueta: n, n: ramas.filter((r) => r.nivel === n).reduce((a, r) => a + r.n, 0), color })).filter((g) => g.n > 0),
+    act = niveles.find((g) => /^(Activas|Con actividad)/.test(g.etiqueta)),
+    sin = niveles.find((g) => /^Sin actividad/.test(g.etiqueta)),
+    r1 = ramas[0],
+    r3 = ramas.find((r) => /65 años/.test(r.etiqueta)),
+    r4 = ramas.find((r) => /sin actualizar/.test(r.etiqueta)),
+    pc = (n) => H((100 * (n || 0)) / (N || 1)),
+    fila = (etiqueta, n, color, clave, extra = {}) => ({ etiqueta, valor: n, pct: (100 * (n || 0)) / (N || 1), color, clave, disponible: clave ? disponibleNC8(clave, "todos") : void 0, ...extra }),
+    filas = [fila("Candidatos fuera del SNI", N, Ms, null, { cabeza: !0 })];
+  for (const [nv, color, clave] of [
+    ["Con actividad en los últimos cinco años", "#25408d", "cinco"],
+    ["Sin actividad en los últimos cinco años", "#e87722", "sin"],
+    ["CV no evaluable", "#c5d0db", null],
+  ]) {
+    const rs = ramas.filter((r) => r.nivel === nv && r.n > 0);
+    if (!rs.length) continue;
+    filas.push(fila(nv, rs.reduce((a, r) => a + r.n, 0), color, clave));
+    if (clave) for (const r of rs) filas.push(fila(r.etiqueta.replace(/^Sin actividad: (.)/, (_, x) => x.toUpperCase()), r.n, r.color, r.poblacion || null, { sub: !0 }));
+  }
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "De todos los CV fuera del SNI a quienes investigan",
+    bajada: `Candidatos fuera del SNI según su actividad de investigación${anio ? ` en ${anio} y en ${anio - 4}–${anio}` : ""}. Seleccione una barra para ver el resto del análisis solo para esa población.`,
+    hojas: ["NC:A07"],
+    esqueleto: "barras",
+    ancha: !0,
+    controles: l.jsx(it, { etiqueta: "Vista", valor: vista, onCambio: setVista, opciones: VISTAS_BOSQUE8 }),
+    tabla: {
+      columnas: [
+        { clave: "nivel", titulo: "Nivel" },
+        { clave: "etiqueta", titulo: "Situación" },
+        { clave: "n", titulo: "Personas", num: !0, formato: k },
+        { clave: "pct", titulo: "% de los candidatos", num: !0, formato: H },
+      ],
+      filas: [{ nivel: "Total", etiqueta: "Candidatos fuera del SNI", n: N, pct: 100 }, ...ramas],
+    },
+    nota: "Las situaciones no se superponen: cada persona está en una sola. La edad y la fecha de actualización del CV solo se usan para describir a quienes no registran actividad; no incluyen ni excluyen a nadie. Las poblaciones con menos de 20 personas no se pueden elegir.",
+    muestra: l.jsxs("p", {
+      children: [
+        "Los ",
+        k(N),
+        " perfiles únicos de CVUy fuera del SNI, antes de cualquier filtro, según registren o no actividad de investigación y, si no la registran, la razón más probable.",
+      ],
+    }),
+    leer: l.jsx("p", {
+      children:
+        vista === "elegir"
+          ? "Cada barra es una población; las barras con sangría la dividen. La barra elegida queda marcada y su nombre aparece en la barra «Selección actual», arriba: todos los gráficos siguientes se recalculan para ella. «Un punto por persona» muestra el mismo reparto como puntos."
+          : "Seleccione «Nivel» para ver la primera división (con actividad, sin actividad, no evaluables) y «Situación» para el detalle. El color indica la situación.",
+    }),
+    observamos:
+      act &&
+      l.jsxs("p", {
+        children: [
+          l.jsx("strong", { children: pc(act.n) }),
+          " de los candidatos registra actividad de investigación en los últimos cinco años",
+          r1 && r1.n > 0 ? l.jsxs(l.Fragment, { children: [" y ", H(r1.pct), ` en ${anio ?? "el año de corte"}`] }) : null,
+          ". ",
+          sin
+            ? l.jsxs(l.Fragment, {
+                children: [
+                  "Entre quienes no registran actividad (",
+                  pc(sin.n),
+                  ")",
+                  r4 && r4.n > 0 ? l.jsxs(l.Fragment, { children: [", ", k(r4.n), " tienen el CV sin actualizar hace más de tres años"] }) : null,
+                  r3 && r3.n > 0 ? l.jsxs(l.Fragment, { children: [r4 && r4.n > 0 ? " y " : ", ", k(r3.n), " tienen 65 años o más"] }) : null,
+                  ".",
+                ],
+              })
+            : null,
+        ],
+      }),
+    children:
+      vista === "elegir"
+        ? l.jsx(BarrasEleccion8, { filas, elegida: c.u, alElegir: (u) => elegirNC8(u, c.g) })
+        : l.jsx(Ij, {
+            agrupaciones: [
+              { clave: "nivel", nombre: "Nivel", grupos: niveles },
+              { clave: "situacion", nombre: "Situación", grupos: ramas.filter((r) => r.n > 0) },
+            ],
+            porPunto,
+          }),
+  });
+}
+
+// Gráfico 1 (v9): una sola vista anidada —candidatos → con o sin actividad → año o razón— y un punto cada N personas.
+// Cada tramo elige la población del análisis. Tonos de una misma familia: azules con actividad, naranjas sin actividad.
+const TONOS_BOSQUE9 = {
+  cinco: "#2f5bb7",
+  anio: "#1a2d66",
+  previas: "#7ea6e6",
+  sin: "#e87722",
+  sin_retiro: "#a94d0c",
+  sin_cv: "#e87722",
+  sin_registro: "#f3a462",
+};
+const OSCUROS_BOSQUE9 = new Set(["cinco", "anio", "sin_retiro", "sin"]);
+function enSeleccion9(sel, clave) {
+  if (!sel || !clave) return !1;
+  if (sel === clave) return !0;
+  if (sel === "cinco") return clave === "anio" || clave === "previas";
+  if (sel === "sin") return /^sin_/.test(clave);
+  return !1;
+}
+// Pasos del gráfico 1: los mismos puntos se reagrupan (todos → con o sin actividad → año o razón).
+const PASOS_BOSQUE10 = [
+  { valor: 0, texto: "Todos" },
+  { valor: 1, texto: "Con o sin actividad" },
+  { valor: 2, texto: "Año o razón" },
+];
+// Coloca los puntos de cada grupo en filas de C puntos. Escritorio: rótulo a la izquierda; celular: arriba.
+function disponerBosque10(paso, grupos2, familias, total, C, lado) {
+  const P = 10,
+    IZQ = lado ? 225 : 0,
+    pos = new Array(total),
+    rotulos = [],
+    zonas = [];
+  let y = 4;
+  const bloque = (g, inicio, nivel) => {
+    const lineas = Math.max(1, Math.ceil(g.m / C)),
+      altoPuntos = lineas * P,
+      altoRot = lado ? 0 : nivel === "fam" ? 40 : 34,
+      y0 = y,
+      yp = y + altoRot;
+    for (let k = 0; k < g.m; k++) pos[inicio + k] = [IZQ + (k % C) * P + P / 2, yp + Math.floor(k / C) * P + P / 2];
+    const alto = lado ? Math.max(altoPuntos, nivel === "fam" ? 44 : 36) : altoRot + altoPuntos;
+    rotulos.push({ ...g, nivel, x: 0, y: y0, alto });
+    zonas.push({ ...g, y: y0 - 3, alto: alto + 6 });
+    y += alto + (nivel === "sub" ? 10 : 18);
+  };
+  if (paso === 0) bloque({ clave: "todo", titulo: "Candidatos fuera del SNI", n: total * 0, m: total, inicio: 0, todo: !0 }, 0, "fam");
+  else if (paso === 1) for (const f of familias) bloque(f, f.inicio, "fam");
+  else
+    for (const f of familias) {
+      const subs = grupos2.filter((g) => g.familia === f.clave);
+      if (subs.length > 1) {
+        rotulos.push({ ...f, nivel: "cabeza", x: 0, y, alto: 22 });
+        zonas.push({ ...f, y: y - 3, alto: 26 });
+        y += 26;
+        for (const g of subs) bloque(g, g.inicio, "sub");
+        y += 8;
+      } else for (const g of subs) bloque({ ...g, titulo: f.titulo }, g.inicio, "fam");
+    }
+  return { pos, rotulos, zonas, alto: y, ancho: IZQ + C * P };
+}
+// ---- v42: el universo fuera del SNI, explicado paso a paso (fuera de la numeración de gráficos) ----
+function repartir11(ns, total) {
+  const s = ns.reduce((a, b) => a + b, 0) || 1,
+    raw = ns.map((n) => (n * total) / s),
+    base = raw.map(Math.floor);
+  let r = total - base.reduce((a, b) => a + b, 0);
+  raw
+    .map((x, i) => [x - base[i], i])
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, Math.max(0, r))
+    .forEach(([, i]) => base[i]++);
+  return base;
+}
+function mezclar11(a, b, t) {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)),
+    x = h(a),
+    y = h(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+const SUBS_UNIV11 = [
+  { clave: "sin_antes", texto: "Investigó antes de 2022", frase: (n) => `${k(n)} investigaron antes de 2022`, color: "#7c3a0a" },
+  { clave: "sin_retiro", texto: "65 años o más", frase: (n) => `${k(n)} tienen 65 años o más (posible retiro)`, color: "#b45309" },
+  { clave: "sin_cv", texto: "CV sin actualizar (+3 años)", frase: (n) => `${k(n)} tienen el CV sin actualizar hace más de tres años`, color: "#e87722" },
+  { clave: "sin_nunca", texto: "Nunca registró investigación", frase: (n) => `${k(n)} nunca registraron investigación`, color: "#f5b47c" },
+];
+function datosUniv11() {
+  const t = Ze(),
+    filas = ge("NC:A07"),
+    rama = (p) => {
+      const f = filas.find((r) => String(r.poblacion ?? "") === p);
+      // Las poblaciones del corte traen las razones más desagregadas que algunas tablas por población.
+      return (poblacionNC8(p) || {}).n || (f ? le(f, "n") || 0 : 0);
+    },
+    P = Number(t.perfiles_cvuy) || null,
+    A = totalBosque8(),
+    anios = ge("NC:A10")
+      .map((r) => ({ anio: Number(r.ultimo_anio_con_actividad), n: le(r, "n") || 0 }))
+      .filter((r) => Number.isFinite(r.anio) && r.n > 0)
+      .sort((a, b) => a.anio - b.anio),
+    act = anios.reduce((a, r) => a + r.n, 0),
+    subs = SUBS_UNIV11.map((s) => ({ ...s, n: rama(s.clave) })).filter((s) => s.n > 0);
+  // Si la tabla no separa «investigó antes» y «nunca», se usa la rama conjunta.
+  !subs.some((s) => s.clave === "sin_antes" || s.clave === "sin_nunca") &&
+    rama("sin_registro") > 0 &&
+    subs.push({ clave: "sin_registro", texto: "CV al día, sin registro", frase: (n) => `${k(n)} tienen el CV al día pero no registran actividad reciente (investigaron antes o nunca registraron investigación)`, color: "#f5b47c", n: rama("sin_registro") });
+  const inact = subs.reduce((a, s) => a + s.n, 0);
+  return { P, A, R: P ? P - A : 0, act, inact, anios, subs };
+}
+// Cifra que cuenta hasta su valor cuando aparece (texto SVG).
+function Cifra12({ valor, x, y, className, anchor = "start", demora = 0 }) {
+  const [v, setV] = B.useState(menosMovimiento8() ? valor : 0);
+  B.useEffect(() => {
+    if (menosMovimiento8()) return setV(valor);
+    let raf,
+      t0 = null;
+    const dur = 1100,
+      paso = (t) => {
+        t0 == null && (t0 = t);
+        const p = Math.min(1, Math.max(0, (t - t0 - demora) / dur)),
+          e = 1 - Math.pow(1 - p, 3);
+        setV(Math.round(valor * e));
+        p < 1 && (raf = requestAnimationFrame(paso));
+      };
+    raf = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(raf);
+  }, [valor, demora]);
+  return l.jsx("text", { x, y, className, textAnchor: anchor, children: k(v) });
+}
+// Rótulo: antetítulo en versalitas, cifra en serif y, si corresponde, una guía curva que se dibuja hasta el grupo.
+function Rotulo12({ x, y, ante, valor, tono = "tinta", anchor = "start", tam = "m", guia, demora = 0, extra }) {
+  const sty = { animationDelay: `${demora}ms` };
+  return l.jsxs("g", {
+    className: `rot12 rot12--${tono} rot12--${tam}`,
+    style: sty,
+    children: [
+      guia && l.jsx("path", { d: guia, pathLength: 1, className: "rot12__guia", style: { animationDelay: `${demora + 250}ms` } }),
+      guia && l.jsx("circle", { cx: Number(guia.split(" ").at(-2)), cy: Number(guia.split(" ").at(-1)), r: 2.6, className: "rot12__punta", style: { animationDelay: `${demora + 900}ms` } }),
+      ante && l.jsx("text", { x, y, className: "rot12__ante", textAnchor: anchor, children: ante }),
+      valor != null && l.jsx(Cifra12, { valor, x, y: y + (tam === "xl" ? 40 : tam === "l" ? 30 : tam === "s" ? 17 : 24), className: "rot12__cifra", anchor, demora }),
+      extra,
+    ],
+  });
+}
+function UniversoNC11() {
+  const d = datosUniv11(),
+    U = 20,
+    marcoRef = B.useRef(null),
+    escenaRef = B.useRef(null),
+    menos = menosMovimiento8(),
+    [W, setW] = B.useState(760),
+    [paso, setPaso] = B.useState(-1),
+    [jugando, setJugando] = B.useState(!menos),
+    [encima, setEncima] = B.useState(!1),
+    [foco, setFoco] = B.useState(!1),
+    [visible, setVisible] = B.useState(!1),
+    [fin, setFin] = B.useState(!1);
+  B.useEffect(() => {
+    const el = marcoRef.current;
+    if (!el) return;
+    const medir = () => setW(Math.max(300, Math.round(el.getBoundingClientRect().width)));
+    medir();
+    const ro = typeof ResizeObserver != "undefined" ? new ResizeObserver(medir) : null;
+    ro && ro.observe(el);
+    return () => ro && ro.disconnect();
+  }, []);
+  // Empieza sola cuando la escena entra en pantalla; se detiene si sale.
+  B.useEffect(() => {
+    const el = escenaRef.current;
+    if (!el || typeof IntersectionObserver == "undefined") return (setVisible(!0), void 0);
+    const io = new IntersectionObserver((es) => es.forEach((x) => setVisible(x.isIntersecting && (x.intersectionRatio > 0.3 || x.intersectionRect.height > 280))), { threshold: [0, 0.1, 0.2, 0.3, 0.5, 0.8] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  B.useEffect(() => {
+    visible && paso < 0 && setPaso(0);
+  }, [visible, paso]);
+  if (!d.A || !d.act) return null;
+  const hayP = !!d.P && d.P > d.A,
+    pasosVis = hayP ? [0, 1, 2, 3, 4, 5] : [2, 3, 4, 5],
+    st = paso < 0 ? -1 : hayP ? paso : Math.max(2, paso),
+    corre = jugando && !encima && !foco && visible && !fin && st >= 0,
+    DUR = [4200, 5200, 6000, 6400, 7000, 7000],
+    nA = Math.round(d.A / U),
+    nP = hayP ? Math.round(d.P / U) : nA,
+    nAct = Math.round(d.act / U),
+    nIn = nA - nAct,
+    dY = repartir11(d.anios.map((a) => a.n), nAct),
+    dS = repartir11(d.subs.map((s) => s.n), nIn),
+    nY = d.anios.length,
+    colorAnio = (j) => mezclar11("#a9c0ea", "#1a2d66", nY > 1 ? j / (nY - 1) : 1),
+    puntos = [];
+  d.subs.forEach((s, j) => {
+    for (let q = 0; q < dS[j]; q++) puntos.push({ g: "in", sub: j });
+  });
+  d.anios.forEach((a, j) => {
+    for (let q = 0; q < dY[j]; q++) puntos.push({ g: "act", y: j });
+  });
+  for (let q = nA; q < nP; q++) puntos.push({ g: "res" });
+  let kin = 0,
+    kact = 0;
+  const ky = new Array(nY).fill(0),
+    act = [];
+  for (const p of puntos) p.g === "in" ? (p.k = kin++) : p.g === "act" && ((p.k = ky[p.y]++), act.push(p));
+  [...act].sort((a, b) => b.y - a.y || a.k - b.k).forEach((p) => (p.kf = kact++));
+  // Pseudoazar estable para dar textura orgánica a las demoras.
+  const az = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1,
+    lado = W >= 560,
+    s = lado ? 8 : 6,
+    r = s * 0.37,
+    ML = lado ? 200 : 0,
+    gIn = lado ? 56 : 24,
+    gy = lado ? 10 : 5,
+    unidad = (W - ML - gIn - (nY - 1) * gy) / (nY + 2),
+    cIn = Math.max(4, Math.floor((2 * unidad) / s)),
+    cY = Math.max(3, Math.floor(unidad / s)),
+    xIn = ML,
+    xY = (j) => ML + cIn * s + gIn + j * (cY * s + gy),
+    xCorte = ML + cIn * s + gIn / 2,
+    eje = lado ? 118 : 104,
+    top = eje + 14,
+    xReg = xY(0),
+    finY = xY(nY - 1) + cY * s,
+    cReg = Math.max(10, Math.floor((finY - xReg) / s)),
+    celda = (x0, cols, k, y0) => [x0 + (k % cols) * s + s / 2, y0 + Math.floor(k / cols) * s + s / 2],
+    yG = lado ? 74 : 66,
+    cG = Math.min(Math.floor(W / s), lado ? 96 : 60),
+    x0G = 0,
+    cB = lado ? Math.floor((W - 64) / 2 / s) : Math.floor(W / s),
+    filasAcc = Math.ceil(nA / cB),
+    yRes = lado ? yG : yG + filasAcc * s + 84,
+    xRes = lado ? W / 2 + 32 : 0,
+    pos = (p, i, e) => {
+      if (e <= 0) {
+        const [x, y] = celda(x0G, cG, i, yG);
+        return e < 0 ? [x, y - 90 - az(i) * 120] : [x, y];
+      }
+      if (p.g === "res") {
+        const [x, y] = e === 1 ? celda(xRes, cB, i - nA, yRes) : celda(xRes, cB, i - nA, yRes);
+        return e === 1 ? [x, y] : [x + (az(i) - 0.5) * 40, y - 60 - az(i + 7) * 80];
+      }
+      if (e === 1) return celda(0, cB, i, yG);
+      if (e === 5 && p.g === "act") return celda(xReg, cReg, p.kf, top);
+      return p.g === "in" ? celda(xIn, cIn, p.k, top) : celda(xY(p.y), cY, p.k, top);
+    },
+    estilo = (p, e) => {
+      if (e < 0) return ["#5b6770", 0];
+      if (p.g === "res") return e === 0 ? ["#5b6770", 1] : e === 1 ? ["#c9d2dc", 1] : ["#c9d2dc", 0];
+      if (e === 0) return ["#5b6770", 1];
+      if (e <= 2) return ["#25408d", 1];
+      if (p.g === "in") return e === 3 ? ["#f0b07a", 0.85] : e === 4 ? [d.subs[p.sub].color, 1] : ["#f0b07a", 0.16];
+      return [colorAnio(p.y), e === 4 ? 0.22 : 1];
+    },
+    // Coreografía: cada paso mueve los puntos con un orden propio.
+    demora = (p, i, e) => {
+      const [x, y] = pos(p, i, e);
+      if (e === 0) return (x / W) * 500 + az(i) * 700;
+      if (e === 1) return p.g === "res" ? 200 + (x - xRes) * 0.6 + az(i) * 300 : (x / W) * 300 + az(i) * 250;
+      if (e === 2) return p.g === "res" ? az(i) * 500 : 250 + (y - top) * 3.2 + az(i) * 350;
+      if (e === 3) return 350 + Math.abs(x - xCorte) * 1.1 + az(i) * 120;
+      if (e === 4) return p.g === "in" ? 200 + (y - top) * 3 + az(i) * 150 : az(i) * 200;
+      return p.g === "act" ? 150 + p.kf * 1.6 + az(i) * 200 : az(i) * 300;
+    },
+    alturaDe = (e) => Math.max(...puntos.map((p, i) => (e >= 2 && p.g === "res" ? 0 : pos(p, i, e)[1]))) + s + 40,
+    Halto = Math.max(...pasosVis.map(alturaDe)),
+    pct = (a, b) => H((100 * a) / (b || 1)),
+    ult = d.anios.at(-1),
+    a0 = d.anios[0],
+    per = a0 && ult ? `${a0.anio}–${ult.anio}` : "los últimos cinco años",
+    cv = d.subs.find((x) => x.clave === "sin_cv"),
+    accP = (100 * d.A) / (d.P || 1),
+    TXT = [
+      { corto: "Perfiles", texto: "Todo empieza con los perfiles creados en CVUy por personas que no integran el SNI." },
+      { corto: "Acceso", texto: `Se pudo acceder a ${accP < 50 ? "menos de la mitad" : "la mayoría"} (${pct(d.A, d.P)}); el resto tiene el perfil restringido.` },
+      { corto: "Último año activo", texto: "Cada persona se ubica en el último año en que registró investigación: una publicación, una línea, un proyecto o su presencia en otro CV." },
+      { corto: "Corte de cinco años", texto: `La ventana ${per} separa a quienes registran actividad reciente de quienes no.` },
+      { corto: "Quiénes quedan afuera", texto: `No registrar actividad no siempre significa no investigar${cv ? ": la razón más frecuente es un CV sin actualizar" : ""}.` },
+      { corto: "Población del informe", texto: `Quienes registran actividad en ${per} son la población no SNI de este informe: ${Math.abs(d.act / d.A - 0.5) < 0.02 ? "la mitad" : pct(d.act, d.A)} de los perfiles accesibles.` },
+    ],
+    avanzar = () => {
+      const i = pasosVis.indexOf(st);
+      i >= pasosVis.length - 1 ? setFin(!0) : setPaso(pasosVis[i + 1]);
+    },
+    ir = (q) => (setFin(!1), setPaso(q)),
+    deNuevo = () => (setFin(!1), setJugando(!0), setPaso(-1), requestAnimationFrame(() => requestAnimationFrame(() => setPaso(pasosVis[0])))),
+    E = [];
+  // Rótulos de cada paso (todos dentro del dibujo).
+  if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: lado ? "Perfiles creados en CVUy fuera del SNI" : "Perfiles en CVUy fuera del SNI", valor: d.P, tam: "l", demora: 300 }, "r0"));
+  if (st === 1) {
+    E.push(l.jsx(Rotulo12, { x: 0, y: 18, ante: "Con acceso", valor: d.A, tam: "l", tono: "azul", demora: 200 }, "r1a"));
+    E.push(l.jsx(Rotulo12, { x: xRes, y: lado ? 18 : yRes - 58, ante: "Perfil restringido", valor: d.R, tam: "l", tono: "gris", demora: 700 }, "r1b"));
+  }
+  if (st >= 2) {
+    E.push(l.jsx("line", { x1: xIn, x2: W, y1: eje, y2: eje, className: "univ12__eje" }, "eje"));
+    E.push(l.jsx("text", { x: xIn, y: eje - 10, className: "univ12__anio univ12__anio--sin", children: lado ? "sin actividad en la ventana" : "sin actividad" }, "tsin"));
+    st !== 5 &&
+      d.anios.forEach((a, j) =>
+        E.push(
+          l.jsx(
+            "text",
+            { x: xY(j) + (cY * s) / 2, y: eje - 10, className: `univ12__anio${st >= 3 ? " univ12__anio--on" : ""}`, textAnchor: "middle", style: { animationDelay: `${200 + j * 90}ms` }, children: lado ? a.anio : `’${String(a.anio).slice(2)}` },
+            "a" + j,
+          ),
+        ),
+      );
+    st === 2 &&
+      E.push(
+        l.jsx(
+          Rotulo12,
+          { x: finY, y: 20, ante: lado ? "Último año con actividad registrada" : "Último año con actividad", anchor: "end", tam: "s", tono: "azul", demora: 600, guia: `M ${finY - 6} 30 C ${finY - 30} 60, ${xY(nY - 1) + (cY * s) / 2} 64, ${xY(nY - 1) + (cY * s) / 2} ${eje - 26}` },
+          "r2",
+        ),
+      );
+  }
+  if (st >= 3) {
+    E.push(l.jsx("line", { x1: xCorte, x2: xCorte, y1: 6, y2: Halto - 10, className: "univ12__corte" }, "corte"));
+    E.push(
+      l.jsxs(
+        "g",
+        {
+          className: "univ12__sello",
+          transform: `translate(${xCorte} ${Halto - 18})`,
+          children: [l.jsx("rect", { x: lado ? -62 : -40, y: -12, width: lado ? 124 : 80, height: 22, rx: 11 }), l.jsx("text", { y: 3, textAnchor: "middle", children: lado ? "corte · cinco años" : "5 años" })],
+        },
+        "sello",
+      ),
+    );
+    E.push(l.jsx("path", { d: `M${xReg} ${eje - 34}v-6H${finY}v6`, pathLength: 1, className: "univ12__llave" }, "llave"));
+    st === 5
+      ? E.push(l.jsx(Rotulo12, { x: xReg, y: 12, ante: "Población no SNI del informe", valor: d.act, tam: lado ? "xl" : "l", tono: "azul", demora: 900 }, "r5"))
+      : E.push(l.jsx(Rotulo12, { x: xReg, y: lado ? 22 : 16, ante: "Con actividad", valor: d.act, tono: "azul", demora: 500 }, "r3a"));
+    st === 3 && E.push(l.jsx(Rotulo12, { x: xCorte - 14, y: lado ? 22 : 16, ante: "Sin actividad", valor: d.inact, tono: "naranja", anchor: "end", demora: 900 }, "r3b"));
+  }
+  if (st === 3)
+    d.anios.forEach((a, j) =>
+      E.push(l.jsx(Cifra12, { valor: a.n, x: xY(j) + (cY * s) / 2, y: top + Math.ceil(dY[j] / cY) * s + 16, className: "univ12__n", anchor: "middle", demora: 700 + j * 120 }, "n" + j)),
+    );
+  if (st === 4 && lado) {
+    let ac = 0,
+      ultY = top - 30;
+    d.subs.forEach((x, j) => {
+      const y1 = top + Math.floor(ac / cIn) * s,
+        y2 = top + Math.ceil((ac + dS[j]) / cIn) * s,
+        ym = (y1 + y2) / 2;
+      ac += dS[j];
+      const y = Math.max(ym - 14, ultY + 46);
+      ultY = y;
+      E.push(
+        l.jsx(
+          Rotulo12,
+          { x: ML - 22, y, ante: x.texto, valor: x.n, anchor: "end", tam: "s", tono: "naranja", demora: 300 + j * 350, guia: `M ${ML - 16} ${y + 12} C ${ML - 6} ${y + 12}, ${ML - 8} ${ym}, ${ML + 4} ${ym}` },
+          "s" + j,
+        ),
+      );
+    });
+  }
+  if (st === 5 && lado && ult) {
+    const yb = top + Math.ceil(nAct / cReg) * s;
+    E.push(
+      l.jsx(
+        Rotulo12,
+        {
+          x: finY,
+          y: yb + 34,
+          ante: `${Math.round((10 * ult.n) / d.act)} de cada 10 registran actividad en ${ult.anio}`,
+          anchor: "end",
+          tam: "s",
+          tono: "azul",
+          demora: 1600,
+          guia: `M ${finY - 8} ${yb + 22} C ${finY + 10} ${yb + 6}, ${finY + 10} ${top + 14}, ${finY - 3} ${top + 4}`,
+        },
+        "r5b",
+      ),
+    );
+  }
+  const sigText = TXT[Math.max(0, st)];
+  return l.jsxs("section", {
+    className: "univ12",
+    "aria-label": "Cómo se delimita la población no SNI",
+    ref: escenaRef,
+    onPointerEnter: () => setEncima(!0),
+    onPointerLeave: () => setEncima(!1),
+    onFocus: () => setFoco(!0),
+    onBlur: (ev) => !ev.currentTarget.contains(ev.relatedTarget) && setFoco(!1),
+    children: [
+      l.jsxs("div", {
+        className: "univ12__cabeza",
+        children: [
+          l.jsx("div", {
+            className: "univ12__leyenda-texto",
+            "aria-live": "polite",
+            children: l.jsx(ln, {
+              mode: "wait",
+              children: l.jsxs(
+                pe.div,
+                {
+                  initial: { opacity: 0, y: 14, filter: "blur(4px)" },
+                  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+                  exit: { opacity: 0, y: -10, filter: "blur(3px)" },
+                  transition: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] },
+                  children: [
+                    l.jsx("p", { className: "univ12__kicker", children: `Paso ${Math.max(0, pasosVis.indexOf(st)) + 1} de ${pasosVis.length} · ${sigText.corto}` }),
+                    l.jsx("p", { className: "univ12__frase", children: sigText.texto }),
+                  ],
+                },
+                st,
+              ),
+            }),
+          }),
+          l.jsxs("div", {
+            className: "univ12__mando",
+            children: [
+              l.jsxs("span", { className: "univ12__unidad", children: [l.jsx("i", { "aria-hidden": !0 }), `= ${U} perfiles`] }),
+              fin
+                ? l.jsx("button", { type: "button", className: "univ12__boton", onClick: deNuevo, children: "↺ Volver a ver" })
+                : l.jsx("button", {
+                    type: "button",
+                    className: "univ12__boton",
+                    "aria-pressed": !jugando,
+                    onClick: () => setJugando((q) => !q),
+                    children: jugando ? "❚❚ Pausar" : "▶ Reproducir",
+                  }),
+              l.jsx("span", { className: `univ12__pausa${jugando && (encima || foco) && !fin ? " univ12__pausa--on" : ""}`, children: "En pausa mientras el cursor está encima" }),
+            ],
+          }),
+        ],
+      }),
+      l.jsx("ol", {
+        className: `univ12__riel${corre ? "" : " univ12__riel--quieto"}`,
+        children: pasosVis.map((q, j) =>
+          l.jsx(
+            "li",
+            {
+              className: q < st || (q === st && fin) ? "hecho" : q === st ? "actual" : "",
+              children: l.jsxs("button", {
+                type: "button",
+                onClick: () => ir(q),
+                "aria-current": q === st ? "step" : void 0,
+                children: [
+                  l.jsx("span", {
+                    className: "univ12__pista",
+                    children: q === st && !fin && l.jsx("span", { className: "univ12__llenado", style: { animationDuration: `${DUR[q]}ms` }, onAnimationEnd: avanzar }, `${q}-${st}`),
+                  }),
+                  l.jsx("span", { className: "univ12__etq", children: TXT[q].corto }),
+                ],
+              }),
+            },
+            q,
+          ),
+        ),
+      }),
+      l.jsx("div", {
+        className: "univ12__lienzo",
+        ref: marcoRef,
+        children: l.jsxs("svg", {
+          className: "univ12__svg",
+          "data-paso": st,
+          width: W,
+          height: Halto,
+          viewBox: `0 0 ${W} ${Halto}`,
+          role: "img",
+          "aria-label": `${sigText.corto}. ${sigText.texto}`,
+          children: [
+            puntos.map((p, i) => {
+              const [x, y] = pos(p, i, st),
+                [f, o] = estilo(p, st);
+              return l.jsx("circle", { r, className: "univ12__p", style: { transform: `translate(${x}px, ${y}px)`, fill: f, opacity: o, transitionDelay: `${Math.round(demora(p, i, st))}ms` } }, i);
+            }),
+            l.jsx("g", { children: E }, "e" + st),
+          ],
+        }),
+      }),
+      st === 4 &&
+        !lado &&
+        l.jsx("ul", {
+          className: "univ12__razones",
+          children: d.subs.map((x) =>
+            l.jsxs("li", { children: [l.jsx("span", { className: "leyenda__marca", style: { background: x.color } }), x.texto, l.jsx("strong", { children: k(x.n) })] }, x.clave),
+          ),
+        }),
+      l.jsx("p", {
+        className: "univ12__nota",
+        children: "Cada gráfico que sigue describe a esta población.",
+      }),
+    ],
+  });
+}
+function BosqueNC9({ numero: e }) {
+  Ze();
+  const { caja: cajaTip, mostrar: tip, ocultar: sinTip, nodo: nodoTip } = bt(),
+    svgRef = B.useRef(null),
+    marcoRef = B.useRef(null),
+    mov = !menosMovimiento8() && !!gsap8(),
+    [paso, setPaso] = B.useState(mov ? 0 : 2),
+    [tocado, setTocado] = B.useState(!mov),
+    [hov, setHov] = B.useState(null),
+    [ancho, setAncho] = B.useState(760),
+    N = totalBosque8(),
+    ramas = ramasBosque8().filter((r) => r.n > 0),
+    anio = (infoNC8() || {}).anio,
+    c = seleccionNC8(),
+    per = anio ? `${anio - 4}–${anio}` : "en cinco años",
+    corto = {
+      anio: anio ? `En ${anio}` : "En el año de corte",
+      previas: anio ? `Solo en ${anio - 4}–${anio - 1}` : "Solo en años anteriores",
+      sin_retiro: "Tienen 65 años o más",
+      sin_cv: "CV sin actualizar (+3 años)",
+      sin_registro: "Sin actividad registrada",
+    },
+    lado = ancho >= 620,
+    // En pantallas angostas cada punto vale el doble, para que el gráfico no sea demasiado alto.
+    porPunto = (N > 6e3 ? 10 : N > 1500 ? 5 : 1) * (lado ? 1 : 2),
+    pc = (n) => (100 * (n || 0)) / (N || 1),
+    C = lado ? 60 : 34;
+  // Grupos de detalle (paso 2) en orden; cada uno sabe a qué familia pertenece y qué puntos ocupa.
+  const grupos2 = [];
+  let ini = 0;
+  for (const r of ramas) {
+    const familia = /^(Activas|Con actividad)/.test(r.nivel) ? "cinco" : /^Sin actividad/.test(r.nivel) ? "sin" : "otro",
+      m = Math.round(r.n / porPunto);
+    grupos2.push({ clave: r.poblacion || null, familia, titulo: corto[r.poblacion] || r.etiqueta, largo: r.etiqueta, n: r.n, m, inicio: ini });
+    ini += m;
+  }
+  const total = ini,
+    familias = ["cinco", "sin", "otro"]
+      .map((f) => {
+        const gs = grupos2.filter((g) => g.familia === f);
+        if (!gs.length) return null;
+        return {
+          clave: f === "otro" ? null : f,
+          familia: f,
+          titulo: f === "cinco" ? `Con actividad ${per}` : f === "sin" ? `Sin actividad ${per}` : "CV no evaluable",
+          largo: f === "cinco" ? `Con actividad de investigación en ${per}` : f === "sin" ? `Sin actividad de investigación en ${per}` : "CV no evaluable",
+          n: gs.reduce((a, g) => a + g.n, 0),
+          m: gs.reduce((a, g) => a + g.m, 0),
+          inicio: gs[0].inicio,
+        };
+      })
+      .filter(Boolean),
+    color2 = (g) => TONOS_BOSQUE9[g.clave] || "#c5d0db",
+    colorFam = (f) => (f === "cinco" ? TONOS_BOSQUE9.cinco : f === "sin" ? TONOS_BOSQUE9.sin : "#c5d0db"),
+    catDe = new Array(total);
+  for (const g of grupos2) for (let k = 0; k < g.m; k++) catDe[g.inicio + k] = g;
+  const lay = disponerBosque10(paso, grupos2, familias, total, C, lado),
+    alto = Math.max(...[0, 1, 2].map((q) => disponerBosque10(q, grupos2, familias, total, C, lado).alto)),
+    esc = lay.ancho / (ancho || 1),
+    foco = paso === 0 ? null : hov || c.u,
+    puede = (g) => !!g.clave && disponibleNC8(g.clave, "todos"),
+    elegir = (g) => (setTocado(!0), puede(g) && elegirNC8(g.clave, c.g));
+  // Ancho real del gráfico: decide la disposición y el tamaño de la letra.
+  B.useLayoutEffect(() => {
+    const el = marcoRef.current;
+    if (!el) return;
+    const medir = () => setAncho(Math.round(el.getBoundingClientRect().width) || 760);
+    medir();
+    if (typeof ResizeObserver == "undefined") return;
+    const ro = new ResizeObserver(medir);
+    return (ro.observe(el), () => ro.disconnect());
+  }, []);
+  // Al entrar en pantalla, el gráfico se arma solo: todos → con o sin actividad → año o razón.
+  B.useEffect(() => {
+    if (tocado || !marcoRef.current) return;
+    const ts = [];
+    const fin = alEntrar8(
+      marcoRef.current,
+      () => {
+        ts.push(setTimeout(() => setPaso((q) => Math.max(q, 1)), 1300));
+        ts.push(setTimeout(() => setPaso((q) => Math.max(q, 2)), 3100));
+      },
+      "0px 0px -25% 0px",
+    );
+    return () => (fin(), ts.forEach(clearTimeout));
+  }, [tocado]);
+  // Puntos: posición, color y opacidad según el paso y la selección (GSAP los lleva de un estado al otro).
+  const primera = B.useRef(!0);
+  B.useLayoutEffect(() => {
+    const g = gsap8(),
+      el = svgRef.current;
+    if (!el) return;
+    const dots = el.querySelectorAll(".bosque10__p"),
+      fill = (i) => (paso === 0 ? "#8796ab" : paso === 1 ? colorFam(catDe[i].familia) : color2(catDe[i])),
+      op = (i) => (foco && !enSeleccion9(foco, catDe[i].clave) && !(foco === catDe[i].familia) ? 0.26 : 1);
+    if (!g || menosMovimiento8() || primera.current) {
+      dots.forEach((d, i) => {
+        const [x, y] = lay.pos[i] || [0, 0];
+        d.setAttribute("cx", x);
+        d.setAttribute("cy", y);
+        d.setAttribute("fill", fill(i));
+        d.style.opacity = op(i);
+      });
+      if (g && !menosMovimiento8() && primera.current) {
+        g.from(dots, { attr: { r: 0 }, duration: 0.6, ease: "back.out(2)", stagger: { amount: 0.8, from: "random" } });
+      }
+      primera.current = !1;
+      return;
+    }
+    g.to(dots, {
+      attr: { cx: (i) => (lay.pos[i] || [0, 0])[0], cy: (i) => (lay.pos[i] || [0, 0])[1], fill: (i) => fill(i) },
+      duration: 0.9,
+      ease: "power3.inOut",
+      stagger: { amount: 0.35, from: "start" },
+      overwrite: "auto",
+    });
+    g.to(dots, { opacity: (i) => op(i), duration: 0.45, overwrite: !1 });
+    g.fromTo(el.querySelectorAll(".bosque10__rot"), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.55, stagger: 0.05 });
+  }, [paso, foco, C, lado, total]);
+  const fs = (px) => px * esc,
+    rotulo = (r, i) => {
+      const sel = r.clave && r.clave === c.u,
+        dentro = r.clave && !sel && enSeleccion9(c.u, r.clave),
+        ok = puede(r),
+        xT = lado ? 0 : 0,
+        titulo = r.nivel === "cabeza" ? ((lado && r.largo) || r.titulo).toUpperCase() : r.titulo,
+        cifra = r.todo ? `${k(N)} personas` : `${k(r.n)} · ${H(pc(r.n))}`;
+      return l.jsxs(
+        "g",
+        {
+          className: `bosque10__rot bosque10__rot--${r.nivel}${sel ? " es-elegido" : ""}${dentro ? " es-dentro" : ""}`,
+          children: [
+            r.nivel === "cabeza"
+              ? l.jsxs(l.Fragment, {
+                  children: [
+                    l.jsx("text", { x: xT, y: r.y + fs(13), fontSize: fs(11.5), className: "bosque10__cabeza", children: `${titulo} · ${cifra}${sel ? (lado ? "  ·  SELECCIÓN" : "  ·  ✓") : ""}` }),
+                    l.jsx("line", { x1: 0, x2: lay.ancho, y1: r.y + fs(19), y2: r.y + fs(19), className: "bosque10__llave", stroke: colorFam(r.familia) }),
+                  ],
+                })
+              : l.jsxs(l.Fragment, {
+                  children: [
+                    l.jsx("rect", { x: 0, y: r.y + 2, width: fs(4), height: lado ? Math.max(r.alto - 4, 10) : fs(30), rx: fs(2), fill: r.todo ? "#8796ab" : r.nivel === "fam" ? colorFam(r.familia) : color2(r) }),
+                    l.jsx("text", { x: fs(12), y: r.y + fs(14), fontSize: fs(r.nivel === "fam" ? 14.5 : 13.5), className: "bosque10__titulo", children: titulo }),
+                    l.jsx("text", { x: fs(12), y: r.y + fs(31), fontSize: fs(r.nivel === "fam" ? 13.5 : 12.5), className: "bosque10__cifra", children: cifra + (r.clave && !ok && paso > 0 ? " · no disponible" : "") }),
+                  ],
+                }),
+          ],
+        },
+        `${paso}-${r.nivel}-${r.clave || r.titulo}-${i}`,
+      );
+    };
+  const r1 = familias.find((f) => f.clave === "cinco"),
+    r2 = familias.find((f) => f.clave === "sin"),
+    rAnio = grupos2.find((g) => g.clave === "anio"),
+    rCv = grupos2.find((g) => g.clave === "sin_cv"),
+    rRet = grupos2.find((g) => g.clave === "sin_retiro");
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "De todos los CV fuera del SNI a quienes investigan",
+    bajada: `Candidatos fuera del SNI según registren actividad de investigación en ${per} y, si no la registran, la razón más probable. Seleccione un grupo para ver el resto del análisis solo para él.`,
+    hojas: ["NC:A07"],
+    esqueleto: "barras",
+    ancha: !0,
+    controles: l.jsx(it, { etiqueta: "Ver", valor: paso, onCambio: (v) => (setTocado(!0), setPaso(v)), opciones: PASOS_BOSQUE10 }),
+    tabla: {
+      columnas: [
+        { clave: "nivel", titulo: "Nivel" },
+        { clave: "etiqueta", titulo: "Situación" },
+        { clave: "n", titulo: "Personas", num: !0, formato: k },
+        { clave: "pct", titulo: "% de los candidatos", num: !0, formato: H },
+      ],
+      filas: [{ nivel: "Total", etiqueta: "Candidatos fuera del SNI", n: N, pct: 100 }, ...ramas],
+    },
+    nota: `Cada punto representa ${porPunto === 1 ? "una persona" : `${porPunto} personas`} (redondeado). Las situaciones no se superponen: cada persona está en una sola. La edad y la fecha de actualización del CV solo describen a quienes no registran actividad; no incluyen ni excluyen a nadie. Las poblaciones con menos de 20 personas no se pueden elegir.`,
+    muestra: l.jsxs("p", {
+      children: ["Los ", k(N), " perfiles únicos de CVUy fuera del SNI, antes de cualquier filtro: quiénes registran actividad de investigación, cuándo, y por qué el resto no la registra."],
+    }),
+    leer: l.jsx("p", {
+      children:
+        "Cada punto es un grupo de personas. Los puntos se reagrupan en tres pasos —todos, con o sin actividad, año o razón— y se puede volver a cualquiera con «Ver». Azules: con actividad; naranjas: sin actividad. Seleccione un grupo: sus puntos quedan a color y los gráficos siguientes se recalculan para él.",
+    }),
+    observamos:
+      r1 &&
+      l.jsxs("p", {
+        children: [
+          l.jsx("strong", { children: H(pc(r1.n)) }),
+          ` de los candidatos registra actividad de investigación en ${per}`,
+          rAnio ? l.jsxs(l.Fragment, { children: [" y ", l.jsx("strong", { children: H(pc(rAnio.n)) }), ` en ${anio ?? "el año de corte"}`] }) : null,
+          ". ",
+          r2
+            ? l.jsxs(l.Fragment, {
+                children: [
+                  "Entre quienes no la registran (",
+                  H(pc(r2.n)),
+                  ")",
+                  rCv ? l.jsxs(l.Fragment, { children: [", ", k(rCv.n), " tienen el CV sin actualizar hace más de tres años"] }) : null,
+                  rRet ? l.jsxs(l.Fragment, { children: [rCv ? " y " : ", ", k(rRet.n), " tienen 65 años o más"] }) : null,
+                  ".",
+                ],
+              })
+            : null,
+        ],
+      }),
+    children: l.jsxs("div", {
+      className: "grafico bosque10",
+      ref: cajaTip,
+      children: [
+        l.jsx("div", {
+          ref: marcoRef,
+          children: l.jsxs("svg", {
+            ref: svgRef,
+            viewBox: `0 0 ${lay.ancho} ${alto}`,
+            role: "img",
+            "aria-label": `Candidatos fuera del SNI: ${familias.map((f) => `${f.titulo} ${k(f.n)}`).join("; ")}`,
+            children: [
+              l.jsx("g", { children: Array.from({ length: total }, (_, i) => l.jsx("circle", { className: "bosque10__p", r: 3.7 }, i)) }),
+              l.jsx("g", { children: lay.rotulos.map(rotulo) }),
+              paso > 0 &&
+                l.jsx("g", {
+                  children: lay.zonas
+                    .filter((z) => z.clave)
+                    .map((z) =>
+                      l.jsx(
+                        "rect",
+                        {
+                          className: `bosque10__zona${puede(z) ? " es-elegible" : ""}${z.clave === c.u ? " es-elegido" : ""}`,
+                          x: -4,
+                          y: z.y,
+                          width: lay.ancho + 8,
+                          height: z.alto,
+                          rx: 6,
+                          role: puede(z) ? "button" : void 0,
+                          tabIndex: puede(z) ? 0 : void 0,
+                          "aria-pressed": puede(z) ? z.clave === c.u : void 0,
+                          "aria-label": `${z.titulo}: ${k(z.n)} personas, ${H(pc(z.n))} de los candidatos`,
+                          onClick: () => elegir(z),
+                          onKeyDown: (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), elegir(z)),
+                          onFocus: () => setHov(z.clave),
+                          onBlur: () => setHov(null),
+                          onPointerEnter: () => setHov(z.clave),
+                          onPointerLeave: () => (setHov(null), sinTip()),
+                          onPointerMove: (ev) =>
+                            tip(
+                              ev,
+                              l.jsxs(l.Fragment, {
+                                children: [
+                                  l.jsx("b", { children: z.largo || z.titulo }),
+                                  l.jsx("br", {}),
+                                  `${k(z.n)} personas · ${H(pc(z.n))} de los candidatos`,
+                                  l.jsx("br", {}),
+                                  puede(z) ? (z.clave === c.u ? "Es la selección actual" : "Seleccione para ver el análisis de este grupo") : z.n >= 20 ? "No disponible en la versión publicada de los datos" : "Menos de 20 personas: no se publica",
+                                ],
+                              }),
+                            ),
+                        },
+                        `z-${paso}-${z.clave}`,
+                      ),
+                    ),
+                }),
+            ],
+          }),
+        }),
+        nodoTip,
+      ],
+    }),
+  });
+}
+
+// Niveles de recorrido de la población elegida (NC:A11 a A16 traen la columna «poblacion»).
+function universoGrupos8() {
+  const p = poblacionGruposNC8();
+  return p ? p.nombre : "Con actividad en los últimos cinco años";
+}
+function filasPobNC8(hoja) {
+  const p = poblacionGruposNC8(),
+    rs = ge(hoja);
+  return rs.some((r) => r.poblacion != null) ? rs.filter((r) => r.poblacion === (p ? p.clave : "cinco")) : rs.filter((r) => r.universo === universoGrupos8());
+}
+function enMinuscula8(s) {
+  return String(s || "").replace(/^Activas/, "activas").replace(/^Con actividad/, "con actividad").replace(/^Sin actividad/, "sin actividad");
+}
+// Resalta el grupo elegido y deja en gris los demás (el total siempre a color).
+function resaltaGrupoNC8() {
+  const g = seleccionNC8().g;
+  if (g === "todos") return void 0;
+  const n = nombreGrupoNC8(g);
+  return (y) => y.etiqueta === Le || y.etiqueta === n || y.grupo === n;
+}
+// Filas «grupo × categoría» de una hoja con la columna «poblacion», con fila de total.
+function grupoPorCategoriaNC8(hoja, col, categorias, filtro = () => !0) {
+  const f = filasPobNC8(hoja).filter(filtro),
+    fila = (etq, rs) => ({ etiqueta: etq, valores: Object.fromEntries(categorias.map((x) => [x, rs.filter((r) => String(r[col]) === x).reduce((a, r) => a + (le(r, "n") || 0), 0)])) }),
+    gs = ORDEN_GRUPOS8.map((g) => fila(g, f.filter((r) => r.grupo === g))).filter((x) => Object.values(x.valores).some((v) => v > 0));
+  return [fila(Le, f), ...gs];
+}
+function pctFila8(x, claves) {
+  const t = Object.values(x.valores).reduce((a, b) => a + b, 0) || 1;
+  return (100 * claves.reduce((a, c) => a + (x.valores[c] || 0), 0)) / t;
+}
+function marcaGrupo8(filas) {
+  const g = seleccionNC8().g,
+    n = g === "todos" ? null : nombreGrupoNC8(g);
+  return n ? filas.map((x) => (x.etiqueta === n ? { ...x, etiqueta: `${x.etiqueta} (selección)` } : x)) : filas;
+}
+
+// Formación terminada por grupo (NC:A14).
+const RUTAS8 = [
+  ["Doctorado terminado", "#1a2d66"],
+  ["Maestría terminada", "#0072bc"],
+  ["Grado, especialización o técnico", "#00a3e0"],
+  ["Sin título terminado registrado", "#c5d0db"],
+];
+function FormacionGruposNC8({ numero: e }) {
+  Ze();
+  const u = universoGrupos8(),
+    cats = RUTAS8.map((x) => x[0]),
+    filas = grupoPorCategoriaNC8("NC:A14", "formacion_terminada", cats),
+    pos = (x) => pctFila8(x, cats.slice(0, 2)),
+    gs = filas.slice(1),
+    hi = [...gs].sort((a, b) => pos(b) - pos(a))[0],
+    lo = [...gs].sort((a, b) => pos(a) - pos(b))[0];
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Cada perfil llega con una formación distinta",
+    bajada: `Personas no SNI ${enMinuscula8(u).toLowerCase()} según su perfil y su máximo título terminado`,
+    hojas: ["NC:A14"],
+    esqueleto: "barras",
+    tabla: {
+      columnas: [{ clave: "etiqueta", titulo: "Grupo" }, ...cats.map((x) => ({ clave: x, titulo: x, num: !0, formato: k }))],
+      filas: filas.map((x) => ({ etiqueta: x.etiqueta, ...x.valores })),
+    },
+    nota: "Solo títulos concluidos. Los grupos con 1 a 4 personas no se publican.",
+    muestra: l.jsx("p", { children: "La combinación de dos ejes: qué hizo cada persona en investigación (su perfil) y qué formación terminó. Es la clasificación principal que recomienda el análisis estadístico: perfil por ruta de formación." }),
+    leer: l.jsx("p", { children: "Cada barra es un perfil y suma 100 %. Los tonos oscuros son posgrados terminados; el gris, quienes no registran un título terminado." }),
+    observamos:
+      hi &&
+      lo &&
+      hi !== lo &&
+      l.jsxs("p", {
+        children: [
+          "Entre los ",
+          l.jsx("strong", { children: hi.etiqueta.toLowerCase() }),
+          ", ",
+          H(pos(hi)),
+          " terminó una maestría o un doctorado; entre los ",
+          lo.etiqueta.toLowerCase(),
+          ", ",
+          H(pos(lo)),
+          ". La tabla muestra el cruce completo, incluidas las personas con posgrado que todavía no alcanzaron los hitos de su nivel.",
+        ],
+      }),
+    children: l.jsx(fu, { filas: marcaGrupo8(filas), series: RUTAS8.map(([nombre, color]) => ({ nombre, color })) }),
+  });
+}
+
+// Posgrado en curso: dentro del plazo o vencido (NC:A15).
+function colorPosgrado8(s) {
+  return /^Sin posgrado/.test(s) ? "#e8edf2" : /vencido/.test(s) ? (/^Doctorado/.test(s) ? "#c0562b" : "#e87722") : /sin año/.test(s) ? "#c5d0db" : /^Doctorado/.test(s) ? "#25408d" : "#00a3e0";
+}
+const ESTADOS_POSGRADO8 = [
+  "Doctorado en curso, dentro del plazo",
+  "Doctorado en curso, vencido (más de 8 años)",
+  "Doctorado en curso, sin año de inicio",
+  "Maestría en curso, dentro del plazo",
+  "Maestría en curso, vencido (más de 5 años)",
+  "Maestría en curso, sin año de inicio",
+  "Sin posgrado en curso",
+];
+function PosgradoCursoNC8({ numero: e }) {
+  Ze();
+  const u = universoGrupos8(),
+    filas = grupoPorCategoriaNC8("NC:A15", "posgrado_en_curso", ESTADOS_POSGRADO8),
+    usadas = ESTADOS_POSGRADO8.filter((s) => filas.some((x) => x.valores[s] > 0)),
+    curso = ESTADOS_POSGRADO8.filter((s) => !/^Sin posgrado/.test(s)),
+    venc = ESTADOS_POSGRADO8.filter((s) => /vencido/.test(s)),
+    t = filas[0],
+    enCurso = t ? curso.reduce((a, s) => a + (t.valores[s] || 0), 0) : 0,
+    vencidos = t ? venc.reduce((a, s) => a + (t.valores[s] || 0), 0) : 0;
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Posgrados en curso: dentro del plazo y vencidos",
+    bajada: `Personas no SNI ${enMinuscula8(u).toLowerCase()} según su perfil y la situación de su maestría o doctorado en curso`,
+    hojas: ["NC:A15"],
+    esqueleto: "barras",
+    tabla: {
+      columnas: [{ clave: "etiqueta", titulo: "Grupo" }, ...usadas.map((x) => ({ clave: x, titulo: x, num: !0, formato: k }))],
+      filas: filas.map((x) => ({ etiqueta: x.etiqueta, ...x.valores })),
+    },
+    nota: "Vencido: maestría abierta hace más de 5 años o doctorado abierto hace más de 8, según el año de inicio declarado. Si hay más de un posgrado en curso se toma el de mayor nivel.",
+    muestra: l.jsx("p", { children: "Quiénes están cursando un posgrado y si lo están haciendo dentro de un plazo razonable. Un posgrado abierto hace muchos años suele indicar un programa abandonado sin registrarlo, o una formación que se estancó." }),
+    leer: l.jsx("p", { children: "Cada barra es un perfil y suma 100 %. Los azules son posgrados dentro del plazo; los naranjas, vencidos; el gris claro, quienes no cursan un posgrado." }),
+    observamos:
+      enCurso > 0 &&
+      l.jsxs("p", {
+        children: [
+          l.jsx("strong", { children: k(enCurso) }),
+          " personas declaran un posgrado en curso",
+          vencidos > 0 ? l.jsxs(l.Fragment, { children: [" y ", k(vencidos), ` (${H((100 * vencidos) / enCurso)}) lo tienen abierto desde hace más tiempo que el habitual`] }) : null,
+          ". Para una política de formación, los vencidos son un grupo distinto de quienes avanzan dentro del plazo.",
+        ],
+      }),
+    children: l.jsx(fu, { filas: marcaGrupo8(filas), series: usadas.map((nombre) => ({ nombre, color: colorPosgrado8(nombre) })) }),
+  });
+}
+
+// Edad y género por grupo (NC:A16).
+const TRAMOS8 = [
+  ["Menos de 35", "#9fd8f0"],
+  ["35 a 44", "#00a3e0"],
+  ["45 a 54", "#0072bc"],
+  ["55 a 64", "#25408d"],
+  ["65 y más", "#1a2d66"],
+  ["No informado", "#e8edf2"],
+];
+const GENEROS8 = [
+  { valor: "todas", texto: "Todas las personas" },
+  { valor: "Mujeres", texto: "Mujeres" },
+  { valor: "Varones", texto: "Varones" },
+];
+function EdadGruposNC8({ numero: e }) {
+  Ze();
+  const [gen, setGen] = B.useState("todas"),
+    u = universoGrupos8(),
+    cats = TRAMOS8.map((x) => x[0]),
+    filas = grupoPorCategoriaNC8("NC:A16", "tramo_edad", cats, (r) => gen === "todas" || r.genero === gen),
+    todas = grupoPorCategoriaNC8("NC:A16", "tramo_edad", cats),
+    jov = (x) => pctFila8(x, ["Menos de 35"]),
+    muj = (g) => {
+      const f = filasPobNC8("NC:A16").filter((r) => g === Le || r.grupo === g),
+        t = f.reduce((a, r) => a + (le(r, "n") || 0), 0);
+      return (100 * f.filter((r) => r.genero === "Mujeres").reduce((a, r) => a + (le(r, "n") || 0), 0)) / (t || 1);
+    },
+    gs = todas.slice(1),
+    ini = gs.find((x) => x.etiqueta === "Inicial"),
+    top = gs[0];
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Edad y sexo en cada perfil",
+    bajada: `Personas no SNI ${enMinuscula8(u).toLowerCase()} según su perfil y su tramo de edad`,
+    hojas: ["NC:A16"],
+    esqueleto: "barras",
+    controles: l.jsx(it, { etiqueta: "Sexo", valor: gen, onCambio: setGen, opciones: GENEROS8 }),
+    tabla: {
+      columnas: [{ clave: "etiqueta", titulo: "Grupo" }, ...cats.map((x) => ({ clave: x, titulo: x, num: !0, formato: k })), { clave: "pct_mujeres", titulo: "% mujeres", num: !0, formato: H }],
+      filas: todas.map((x) => ({ etiqueta: x.etiqueta, ...x.valores, pct_mujeres: muj(x.etiqueta) })),
+    },
+    nota: "Edad a la fecha de corte. Los cruces con 1 a 4 personas no se publican.",
+    muestra: l.jsx("p", { children: "La edad en cada perfil, para mujeres, varones o ambos. Permite ver si los perfiles menos avanzados son generaciones jóvenes que avanzan o personas que se quedaron en una etapa." }),
+    leer: l.jsx("p", { children: "Cada barra es un perfil y suma 100 %; los tonos más oscuros son las edades mayores. Seleccione el sexo con las pestañas." }),
+    observamos:
+      ini &&
+      top &&
+      ini !== top &&
+      l.jsxs("p", {
+        children: [
+          "En el perfil inicial, ",
+          l.jsx("strong", { children: H(jov(ini)) }),
+          " tiene menos de 35 años, frente a ",
+          H(jov(top)),
+          " en el perfil ",
+          top.etiqueta.toLowerCase(),
+          ". Las mujeres son ",
+          H(muj("Inicial")),
+          " del perfil inicial y ",
+          H(muj(top.etiqueta)),
+          ` del perfil ${top.etiqueta.toLowerCase()}.`,
+        ],
+      }),
+    children: l.jsx(fu, { filas: marcaGrupo8(filas), series: TRAMOS8.map(([nombre, color]) => ({ nombre, color })) }, gen),
+  });
+}
+
+
+
+// Ramas del bosque (NC:A07) en el orden del script.
+function ramasBosque8() {
+  return ge("NC:A07")
+    .filter((r) => le(r, "orden") > 0)
+    .sort((a, b) => le(a, "orden") - le(b, "orden"))
+    .map((r, i) => ({ etiqueta: String(r.rama), nivel: String(r.nivel), poblacion: String(r.poblacion ?? ""), n: le(r, "n") || 0, pct: le(r, "pct"), color: COLORES_RAMA8[i] ?? "#c5d0db" }));
+}
+function totalBosque8() {
+  const t = ge("NC:A07").find((r) => le(r, "orden") === 0);
+  return t ? le(t, "n") : ramasBosque8().reduce((a, r) => a + r.n, 0);
+}
+const NIVELES_BOSQUE8 = [
+  ["Con actividad en los últimos cinco años", "#25408d"],
+  ["Sin actividad en los últimos cinco años", "#e87722"],
+  ["CV no evaluable", "#e8edf2"],
+];
+
+
+
+// ---- v38: perfiles en escalera (perfiles, con población y SNI como referencia) ----
+const COLOR_TOTAL10 = "#5b6770",
+  COLOR_SNI10 = "#c0562b";
+const VARIABLES_PERFIL10 = [
+  { bloque: "Sexo y edad", clave: "pct_mujeres", texto: "Mujeres", pct: !0, sni: () => ua("A01", "Mujeres") },
+  { bloque: "Sexo y edad", clave: "edad_mediana", texto: "Edad mediana", unidad: "años", rango: [25, 65], sni: () => ua("A01", "Edad mediana") },
+  { bloque: "Formación", clave: "pct_doctorado", texto: "Con doctorado", pct: !0, sni: () => ua("A01", "Con doctorado") },
+  { bloque: "Formación", clave: "pct_maestria", texto: "Maestría como título máximo", pct: !0, sni: () => Wa(ge("A03"), "pct_maestria") },
+  { bloque: "Formación", clave: "pct_posgrado_en_curso", texto: "Posgrado en curso", pct: !0 },
+  { bloque: "Inserción", clave: "pct_dedicacion_total", texto: "Dedicación total", pct: !0, sni: () => ua("A01", "Con dedicación total") },
+  { bloque: "Inserción", clave: "pct_academia", texto: "Trabaja en la academia", pct: !0 },
+  { bloque: "Inserción", clave: "pct_vinculo_empresas", texto: "Vínculo con empresas", pct: !0, sni: () => Wa(ge("A03"), "pct_vinculo_empresas") },
+  { bloque: "Producción 2022–2026", clave: "pct_con_articulo_ventana", texto: "Con algún artículo arbitrado", pct: !0, sni: () => 100 - Wa(ge("A03"), "pct_sin_articulos_ventana") },
+  { bloque: "Producción 2022–2026", clave: "articulos_ventana_media", texto: "Artículos por persona", sni: () => Wa(ge("A03"), "articulos_ventana_por_investigador") },
+  { bloque: "Producción 2022–2026", clave: "pct_responsable_proyecto_en_marcha", texto: "Responsable de un proyecto en marcha", pct: !0 },
+];
+const LEMA_GRUPO10 = {
+  Inicial: "Todavía sin artículo arbitrado",
+  "En desarrollo": "Publicaron artículos arbitrados",
+  Afianzado: "Dirigieron proyectos",
+  Destacado: "Dirigieron tesis de posgrado",
+};
+function perfilesNC10() {
+  const f = filasPobNC8("NC:A12"),
+    a11 = filasPobNC8("NC:A11"),
+    tot = f.find((r) => r.grupo === "Total"),
+    lista = [];
+  tot && lista.push({ id: "total", nombre: "Toda la población", lema: enMinuscula8(universoGrupos8()).replace(/^./, (x) => x.toUpperCase()), n: le(tot, "investigadores"), color: COLOR_TOTAL10, fila: tot });
+  for (const g of [...ORDEN_GRUPOS8].reverse()) {
+    const r = f.find((x) => x.grupo === g);
+    if (!r || !(le(r, "investigadores") > 0)) continue;
+    const form = g === "Inicial" ? a11.find((x) => /^Inicial en/.test(x.subgrupo)) : null;
+    lista.push({
+      id: g,
+      grupo: g,
+      clave: claveGrupoNC8(g),
+      nombre: g,
+      lema: LEMA_GRUPO10[g],
+      n: le(r, "investigadores"),
+      pct: le(r, "pct_del_universo"),
+      color: COLORES_GRUPO8[g],
+      fila: r,
+      extra: form && le(form, "n") > 0 ? `${k(le(form, "n"))} en formación` : null,
+    });
+  }
+  const nsni = ua("A01", "Investigadores SNI");
+  Number.isFinite(nsni) && lista.push({ id: "sni", nombre: "SNI", lema: "Referencia: todo el Sistema Nacional de Investigadores", n: nsni, color: COLOR_SNI10, sni: !0 });
+  return lista;
+}
+function valorPerfil10(p, v) {
+  if (!p) return NaN;
+  if (p.sni) return v.sni ? v.sni() : NaN;
+  return le(p.fila, v.clave);
+}
+function formatoPerfil10(v, x) {
+  return v.pct ? H(x) : Number.isFinite(x) ? `${ze(x)}${v.unidad ? ` ${v.unidad}` : ""}` : "—";
+}
+function difPerfil10(v, a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return "";
+  const d = a - b,
+    r = v.pct || v.unidad ? Math.round(d) : Math.round(d * 10) / 10;
+  if (!r) return "igual";
+  return `${r > 0 ? "+" : "−"}${ze(Math.abs(r))}${v.pct ? " pp" : v.unidad ? ` ${v.unidad}` : ""}`;
+}
+// v38: perfiles en escalera. Un deslizador recorre los niveles de inicial a destacado; el nivel elegido
+// se ve nítido y el anterior y el siguiente quedan marcados para comparar. Población y SNI son referencias.
+function escalaPerfil10(v, lista) {
+  if (v.pct) return [0, 100];
+  if (v.rango) return v.rango;
+  const xs = lista.map((p) => valorPerfil10(p, v)).filter(Number.isFinite);
+  return [0, Math.max(1, Math.ceil(Math.max(...xs) * 1.05))];
+}
+function posPerfil10(x, esc) {
+  return Math.max(0, Math.min(100, (100 * (x - esc[0])) / (esc[1] - esc[0])));
+}
+function PerfilesNC10({ numero: e }) {
+  Ze();
+  const lista = perfilesNC10(),
+    niveles = lista.filter((p) => p.grupo),
+    tot = lista.find((p) => p.id === "total"),
+    sni = lista.find((p) => p.sni),
+    c = seleccionNC8(),
+    pob = poblacionGruposNC8(),
+    gSel = c.g === "todos" ? null : nombreGrupoNC8(c.g),
+    iSel = niveles.findIndex((p) => p.id === gSel),
+    [i, setI] = B.useState(iSel >= 0 ? iSel : 0),
+    [visto, setVisto] = B.useState(!1),
+    ref = B.useRef(null);
+  B.useEffect(() => {
+    iSel >= 0 && setI(iSel);
+  }, [iSel]);
+  B.useEffect(() => (ref.current ? alEntrar8(ref.current, () => setVisto(!0)) : void 0), []);
+  if (!niveles.length) return null;
+  const j = Math.min(i, niveles.length - 1),
+    a = niveles[j],
+    ant = niveles[j - 1],
+    sig = niveles[j + 1],
+    vecino = ant || sig,
+    bloques = [...new Set(VARIABLES_PERFIL10.map((v) => v.bloque))],
+    nom = (p) => p.nombre.toLowerCase(),
+    // La variable que más cambia entre el nivel elegido y el anterior (o el siguiente, en el primero).
+    mayor = vecino
+      ? VARIABLES_PERFIL10.filter((v) => v.pct)
+          .map((v) => ({ v, x: valorPerfil10(vecino, v), y: valorPerfil10(a, v) }))
+          .filter((z) => Number.isFinite(z.x) && Number.isFinite(z.y))
+          .sort((p, q) => Math.abs(q.y - q.x) - Math.abs(p.y - p.x))[0]
+      : null,
+    puedeFiltrar = a.clave && disponibleNC8(pob ? pob.clave : "cinco", a.clave),
+    filtrado = a.clave && a.clave === c.g,
+    rol = (p) => (p === a ? "elegido" : p === ant ? "anterior" : p === sig ? "siguiente" : "lejano"),
+    ir = (n) => setI(Math.max(0, Math.min(niveles.length - 1, n)));
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Los cuatro perfiles de investigación, hito a hito",
+    amplia: !0,
+    bajada: `Personas no SNI ${enMinuscula8(universoGrupos8()).toLowerCase()} en cada perfil, frente a toda la población y al SNI, en ${VARIABLES_PERFIL10.length} variables de caracterización`,
+    hojas: ["NC:A11", "NC:A12", "A01", "A03"],
+    esqueleto: "barras",
+    tabla: {
+      columnas: [{ clave: "indicador", titulo: "Indicador" }, ...lista.map((p) => ({ clave: p.id, titulo: p.nombre, num: !0 }))],
+      filas: [
+        { indicador: "Personas", ...Object.fromEntries(lista.map((p) => [p.id, k(p.n)])) },
+        { indicador: "% de la población", ...Object.fromEntries(lista.map((p) => [p.id, Number.isFinite(p.pct) ? H(p.pct) : p.sni ? "—" : "100 %"])) },
+        ...VARIABLES_PERFIL10.map((v) => ({ indicador: v.texto, ...Object.fromEntries(lista.map((p) => [p.id, formatoPerfil10(v, valorPerfil10(p, v))])) })),
+      ],
+    },
+    nota: "Perfil inicial: todavía sin artículo arbitrado; «en formación», con maestría o doctorado en curso o beca activa. En desarrollo: publicó al menos un artículo arbitrado. Afianzado: fue responsable o coordinador de un proyecto de investigación. Destacado: dirigió al menos una tesis de maestría o de doctorado concluida. Cada persona queda en el nivel de su hito más alto. SNI: todos sus investigadores; algunos indicadores no se calculan para el SNI y los que no están en sus cifras clave se ponderan por área. Formación: máximo nivel concluido. Los grupos con menos de 5 personas no se publican. Todas las cifras están en «Ver tabla».",
+    muestra: l.jsx("p", {
+      children: "Cómo cambian las características de las personas de un perfil al siguiente —en sexo, edad, formación, inserción y producción— y a qué distancia queda cada perfil de toda la población y del SNI.",
+    }),
+    leer: l.jsx("p", {
+      children:
+        "Mueva el deslizador para pasar de un perfil a otro. En cada fila, el punto azul es el perfil elegido, con su cifra arriba; la raya gris marca el total no SNI y la ocre, el SNI, con sus cifras debajo. La línea fina une el perfil con el total no SNI y muestra cuánto se aparta de él.",
+    }),
+    observamos:
+      mayor &&
+      l.jsxs("p", {
+        children: [
+          ant ? `Del perfil ${nom(ant)} al ${nom(a)}` : `Del perfil ${nom(a)} al ${nom(sig)}`,
+          ", lo que más cambia es «",
+          mayor.v.texto.toLowerCase(),
+          "»: ",
+          ant ? H(mayor.x) : H(mayor.y),
+          " frente a ",
+          l.jsx("strong", { children: ant ? H(mayor.y) : H(mayor.x) }),
+          ".",
+        ],
+      }),
+    children: l.jsxs("div", {
+      className: `escalera11${visto ? " escalera11--vista" : ""}`,
+      ref,
+      children: [
+        l.jsxs("div", {
+          className: "escalera11__control",
+          children: [
+            l.jsx("input", {
+              type: "range",
+              className: "escalera11__rango",
+              min: 0,
+              max: niveles.length - 1,
+              step: 1,
+              value: j,
+              "aria-label": "Perfil",
+              "aria-valuetext": `Perfil ${nom(a)}`,
+              style: { "--avance11": `${(100 * j) / Math.max(1, niveles.length - 1)}%` },
+              onChange: (ev) => ir(Number(ev.target.value)),
+            }),
+            l.jsx("div", {
+              className: "escalera11__paradas",
+              children: niveles.map((p, n) =>
+                l.jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    tabIndex: -1,
+                    className: `escalera11__parada escalera11__parada--${rol(p)}`,
+                    style: { "--x11": `${(100 * n) / Math.max(1, niveles.length - 1)}%` },
+                    onClick: () => ir(n),
+                    children: [l.jsx("b", { children: p.nombre }), l.jsx("small", { children: p.lema })],
+                  },
+                  p.id,
+                ),
+              ),
+            }),
+          ],
+        }),
+        l.jsxs("div", {
+          className: "escalera11__ficha",
+          children: [
+            ant ? l.jsxs("button", { type: "button", className: "escalera11__vecino", onClick: () => ir(j - 1), children: [l.jsxs("span", { children: [l.jsx("span", { "aria-hidden": !0, children: "← " }), ant.nombre] }), l.jsx("small", { children: `Anterior · ${k(ant.n)} personas` })] }) : l.jsx("span", {}),
+            l.jsxs(
+              "div",
+              {
+                className: "escalera11__elegido",
+                "aria-live": "polite",
+                children: [
+                  l.jsx("h4", { children: `Perfil ${nom(a)}` }),
+                  l.jsx("p", { children: `${k(a.n)} personas · ${H(a.pct)} de la población · ${a.lema}${a.extra ? ` · ${a.extra}` : ""}` }),
+                ],
+              },
+              a.id,
+            ),
+            sig ? l.jsxs("button", { type: "button", className: "escalera11__vecino escalera11__vecino--sig", onClick: () => ir(j + 1), children: [l.jsxs("span", { children: [sig.nombre, l.jsx("span", { "aria-hidden": !0, children: " →" })] }), l.jsx("small", { children: `Siguiente · ${k(sig.n)} personas` })] }) : l.jsx("span", {}),
+          ],
+        }),
+        l.jsxs("p", {
+          className: "escalera11__clave",
+          children: [
+            l.jsxs("span", { children: [l.jsx("span", { className: "escalera11__mini escalera11__mini--elegido", style: { background: a.color }, "aria-hidden": !0 }), `Perfil ${nom(a)}`] }),
+            tot && l.jsxs("span", { children: [l.jsx("span", { className: "escalera11__raya", "aria-hidden": !0 }), "Total no SNI"] }),
+            sni && l.jsxs("span", { children: [l.jsx("span", { className: "escalera11__raya escalera11__raya--sni", "aria-hidden": !0 }), "SNI"] }),
+          ],
+        }),
+        ...bloques.map((bl) =>
+          l.jsxs(
+            "div",
+            {
+              className: "escalera11__bloque",
+              role: "group",
+              "aria-label": bl,
+              children: [
+                l.jsx("p", { className: "escalera11__titulo-bloque", children: bl }),
+                ...VARIABLES_PERFIL10.filter((v) => v.bloque === bl).map((v) => {
+                  const esc = escalaPerfil10(v, lista),
+                    xa = valorPerfil10(a, v),
+                    xt = tot ? valorPerfil10(tot, v) : NaN,
+                    xs = sni ? valorPerfil10(sni, v) : NaN,
+                    // Las cifras del anterior y del siguiente se abren hacia lados opuestos para no pisarse.
+                    lado = (p) => {
+                      const x = posPerfil10(valorPerfil10(p, v), esc);
+                      if (x < 10) return "der";
+                      if (x > 90) return "izq";
+                      const otro = p === ant ? sig : ant;
+                      if (!otro || !Number.isFinite(valorPerfil10(otro, v))) return "centro";
+                      return valorPerfil10(p, v) <= valorPerfil10(otro, v) ? "izq" : "der";
+                    },
+                    // Solo se compara el perfil elegido con el total no SNI y con el SNI.
+                    tramo = [xa, xt].filter(Number.isFinite).map((x) => posPerfil10(x, esc)),
+                    pT = Number.isFinite(xt) ? posPerfil10(xt, esc) : NaN,
+                    pS = Number.isFinite(xs) ? posPerfil10(xs, esc) : NaN,
+                    cerca = Number.isFinite(pT) && Number.isFinite(pS) && Math.abs(pT - pS) < 22,
+                    ladoRef = (p) => (p < 8 ? "der" : p > 92 ? "izq" : "centro");
+                  return l.jsxs(
+                    "div",
+                    {
+                      className: "escalera11__fila",
+                      children: [
+                        l.jsxs("p", {
+                          className: "escalera11__var",
+                          children: [v.texto, l.jsx("span", { className: "sr-only", children: `: perfil ${nom(a)} ${formatoPerfil10(v, xa)}${Number.isFinite(xt) ? `; total no SNI ${formatoPerfil10(v, xt)}` : ""}${Number.isFinite(xs) ? `; SNI ${formatoPerfil10(v, xs)}` : ""}` })],
+                        }),
+                        l.jsxs("div", {
+                          className: "escalera11__pista",
+                          "aria-hidden": !0,
+                          children: [
+                            tramo.length > 1 &&
+                              l.jsx("span", { className: "escalera11__tramo", style: { left: `${Math.min(...tramo)}%`, width: `${Math.max(...tramo) - Math.min(...tramo)}%` } }, `${a.id}-${v.clave}`),
+                            Number.isFinite(xt) &&
+                              l.jsx("span", { className: "escalera11__ref", style: { left: `${pT}%` }, children: l.jsx("small", { className: `escalera11__etq-ref escalera11__etq-ref--${ladoRef(pT)}`, children: `No SNI ${formatoPerfil10(v, xt)}` }) }),
+                            Number.isFinite(xs) &&
+                              l.jsx("span", { className: "escalera11__ref escalera11__ref--sni", style: { left: `${pS}%` }, children: l.jsx("small", { className: `escalera11__etq-ref escalera11__etq-ref--${ladoRef(pS)}${cerca ? " escalera11__etq-ref--bajo" : ""}`, children: `SNI ${formatoPerfil10(v, xs)}` }) }),
+                            ...niveles.map((p) => {
+                              const x = valorPerfil10(p, v);
+                              const r = rol(p);
+                              if (!Number.isFinite(x) || r !== "elegido") return null;
+                              return l.jsxs(
+                                "span",
+                                {
+                                  className: `escalera11__punto escalera11__punto--${r}`,
+                                  style: { left: `${posPerfil10(x, esc)}%`, "--color11": p.color },
+                                  children: [
+                                    l.jsx("i", {}),
+                                    l.jsx("span", { className: "escalera11__globo", children: `${p.nombre}: ${formatoPerfil10(v, x)}` }),
+                                    r === "elegido" && l.jsx("b", { children: formatoPerfil10(v, x) }),
+                                    (r === "anterior" || r === "siguiente") && l.jsx("em", { className: `escalera11__cifra--${lado(p)}`, children: formatoPerfil10(v, x) }),
+                                  ],
+                                },
+                                p.id,
+                              );
+                            }),
+                          ],
+                        }),
+                      ],
+                    },
+                    v.clave,
+                  );
+                }),
+              ],
+            },
+            bl,
+          ),
+        ),
+        !1 &&
+          l.jsx("div", {
+            className: "escalera11__pie",
+            children: filtrado
+              ? l.jsx("button", { type: "button", className: "escalera11__filtro", onClick: () => elegirNC8(pob ? pob.clave : "cinco", "todos"), children: `El resto de la página muestra solo el perfil ${nom(a)}. Ver toda la población` })
+              : l.jsx("button", { type: "button", className: "escalera11__filtro", onClick: () => elegirNC8(pob ? pob.clave : "cinco", a.clave), children: `Ver el resto de la página solo para el perfil ${nom(a)}` }),
+          }),
+      ],
+    }),
+  });
+}
+function GruposAreaNC8({ numero: e }) {
+  Ze();
+  const u = universoGrupos8(),
+    f = filasPobNC8("NC:A13").filter((r) => Ae(ie(r, "area"))),
+    fila = (area, rs) => ({ etiqueta: area, valores: Object.fromEntries(ORDEN_GRUPOS8.map((g) => [g, rs.filter((x) => x.grupo === g).reduce((a, x) => a + (le(x, "n") || 0), 0)])) }),
+    tot = fila(Le, f),
+    pe8 = (x) => (100 * ((x.valores.Destacado || 0) + (x.valores.Afianzado || 0))) / (Object.values(x.valores).reduce((a, b) => a + b, 0) || 1),
+    areas = yt(f, "area")
+      .map((a) => fila(a, f.filter((x) => ie(x, "area") === a)))
+      .sort((a, b) => pe8(b) - pe8(a));
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Los perfiles por área",
+    bajada: `Personas no SNI ${enMinuscula8(u).toLowerCase()} según su perfil, total y por área`,
+    hojas: ["NC:A13"],
+    esqueleto: "barras",
+    tabla: {
+      columnas: [{ clave: "etiqueta", titulo: "Área" }, ...ORDEN_GRUPOS8.map((g) => ({ clave: g, titulo: g, num: !0, formato: k }))],
+      filas: [tot, ...areas].map((x) => ({ etiqueta: x.etiqueta, ...x.valores })),
+    },
+    nota: "Las celdas con 1 a 4 personas no se publican y no suman en la barra de su área.",
+    muestra: l.jsx("p", { children: "Cómo se reparten los cuatro perfiles dentro de cada área del conocimiento." }),
+    leer: l.jsx("p", { children: "Cada barra es un área y suma 100 %. Las áreas se ordenan de mayor a menor proporción de perfiles destacados y afianzados." }),
+    observamos: areas.length > 0 && l.jsxs("p", {
+      children: [
+        l.jsx("strong", { children: areas[0].etiqueta }),
+        " tiene la mayor proporción de perfiles destacados y afianzados (",
+        H(pe8(areas[0])),
+        ") y ",
+        areas.at(-1).etiqueta,
+        " la menor (",
+        H(pe8(areas.at(-1))),
+        "), frente a ",
+        H(pe8(tot)),
+        " en el total.",
+      ],
+    }),
+    children: l.jsx(fu, { filas: [tot, ...areas], series: ORDEN_GRUPOS8.map((g) => ({ nombre: g, color: COLORES_GRUPO8[g] })) }),
   });
 }
 
@@ -24310,7 +26525,9 @@ function Oj({ datos: e, formato: t = ze, color: a = "var(--t)", onElegir: i }) {
 }
 function Ei({ grupos: e, categorias: t }) {
   const [a, i] = B.useState(0),
-    [s, c] = B.useState(null),
+    [s0, c] = B.useState(null),
+    [fijo, setFijo] = B.useState(null),
+    s = s0 ?? fijo,
     u = e[a],
     f = t.reduce((g, h) => g + (u.valores[h.nombre] || 0), 0) || 1,
     p = [];
@@ -24319,9 +26536,21 @@ function Ei({ grupos: e, categorias: t }) {
     const h = Math.round((m / f) * 100);
     m += u.valores[g.nombre] || 0;
     const y = Math.round((m / f) * 100);
-    for (let x = h; x < y; x++) p.push(g);
+    // Prototipo: una categoría con «partes» se subdivide en tonos al seleccionarla.
+    const pts = g.partes && s === g.nombre ? g.partes(u) : null;
+    if (pts) {
+      let acc = 0, ini = h;
+      for (const q of pts) {
+        acc += q.n;
+        const fin = Math.round(((m - (u.valores[g.nombre] || 0) + acc) / f) * 100);
+        for (let x = ini; x < Math.min(fin, y); x++) p.push({ ...g, color: q.color, parte: q.nombre });
+        ini = Math.min(fin, y);
+      }
+      for (let x = ini; x < y; x++) p.push(g);
+    } else for (let x = h; x < y; x++) p.push(g);
   }
   for (; p.length < 100;) p.push(null);
+  const ptsDe8 = (g) => (g.partes ? g.partes(u) : null);
   return l.jsxs("div", {
     className: "grafico waffle",
     children: [
@@ -24382,10 +26611,43 @@ function Ei({ grupos: e, categorias: t }) {
                 {
                   onPointerEnter: () => c(g.nombre),
                   onPointerLeave: () => c(null),
+                  onClick: () => setFijo((q) => (q === g.nombre ? null : g.nombre)),
+                  className: `${ptsDe8(g) ? "waffle__item--partes8" : ""}${s === g.nombre ? " waffle__item--activo8" : ""}`,
+                  "aria-expanded": ptsDe8(g) ? s === g.nombre : void 0,
                   children: [
                     l.jsx("span", { className: "leyenda__marca", style: { background: g.color } }),
-                    l.jsx("span", { children: g.nombre }),
+                    l.jsxs("span", {
+                      children: [
+                        g.nombre,
+                        g.aclaracion && ptsDe8(g) && s !== g.nombre ? l.jsx("small", { className: "leyenda__aclaracion8", children: g.aclaracion(u) }) : null,
+                      ],
+                    }),
                     l.jsx("strong", { children: H((100 * (u.valores[g.nombre] || 0)) / f) }),
+                    ptsDe8(g) &&
+                      l.jsx(ln, {
+                        children:
+                          s === g.nombre &&
+                          l.jsx(pe.ul, {
+                            className: "waffle__partes8",
+                            initial: { opacity: 0, height: 0 },
+                            animate: { opacity: 1, height: "auto" },
+                            exit: { opacity: 0, height: 0 },
+                            transition: { duration: 0.3 },
+                            children: ptsDe8(g).map((q) =>
+                              l.jsxs(
+                                "li",
+                                {
+                                  children: [
+                                    l.jsx("span", { className: "leyenda__marca", style: { background: q.color } }),
+                                    l.jsxs("span", { children: [q.nombre, l.jsx("small", { className: "leyenda__aclaracion8", children: `${H((100 * q.n) / (u.valores[g.nombre] || 1))} de los doctores` })] }),
+                                    l.jsx("strong", { children: H((100 * q.n) / f) }),
+                                  ],
+                                },
+                                q.nombre,
+                              ),
+                            ),
+                          }),
+                      }),
                   ],
                 },
                 g.nombre,
@@ -24510,6 +26772,218 @@ function yD({
     ],
   });
 }
+function Uq8({ flujos: e, sectores: t, colores: a, eleccion: f, alElegir: p }) {
+  const y = B.useRef(null),
+    x = za(y),
+    [m, g] = B.useState(null),
+    { caja: _, mostrar: j, ocultar: S, nodo: N } = bt(),
+    E = 420,
+    M = 10,
+    A = 10,
+    O = Object.fromEntries(t.map((F) => [F, e.filter((q) => q.origen === F).reduce((q, $) => q + $.n, 0)])),
+    z = Object.fromEntries(t.map((F) => [F, e.filter((q) => q.destino === F).reduce((q, $) => q + $.n, 0)])),
+    V = x < 560,
+    R = (F) => {
+      const q = String(F).replace(/\s*\(.*\)\s*/, "");
+      if (!V || q.length <= 10) return q;
+      const [$, W] = q.split(" ");
+      return $ === "Sector" && W ? W[0].toUpperCase() + W.slice(1) : $;
+    },
+    U = Math.max(...t.map((F) => R(F).length + 6), 4),
+    G = Math.min(U * 6.8 + 18, x * (V ? 0.34 : 0.32)),
+    K = x - G,
+    foco = f ? (f.lado === "origen" ? O[f.s] : z[f.s]) : 0,
+    // Distribución de cada columna: posición y alto de cada sector
+    escala = (orden, tot, visible) => {
+      const vis = orden.filter((F) => visible(F) && tot[F] > 0);
+      return (E - 2 * M - A * Math.max(0, vis.length - 1)) / (vis.reduce((q, F) => q + tot[F], 0) || 1);
+    },
+    columna = (orden, tot, visible, D) => {
+      const vis = orden.filter((F) => visible(F) && tot[F] > 0),
+        hT = vis.reduce((q, F) => q + tot[F] * D, 0) + A * Math.max(0, vis.length - 1),
+        r = {};
+      let w = M + (E - 2 * M - hT) / 2;
+      for (const F of vis) ((r[F] = { y: w, h: tot[F] * D, vis: !0 }), (w += tot[F] * D + A));
+      for (const F of orden) r[F] || (r[F] = { y: E / 2, h: 0, vis: !1 });
+      return { pos: r };
+    },
+    flujosVis = f ? e.filter((q) => (f.lado === "origen" ? q.origen === f.s : q.destino === f.s)) : e,
+    totO = f ? (f.lado === "origen" ? O : Object.fromEntries(t.map((F) => [F, flujosVis.filter((q) => q.origen === F).reduce((q, $) => q + $.n, 0)]))) : O,
+    totD = f ? (f.lado === "destino" ? z : Object.fromEntries(t.map((F) => [F, flujosVis.filter((q) => q.destino === F).reduce((q, $) => q + $.n, 0)]))) : z,
+    // El lado elegido conserva todos sus sectores (los demás quedan tenues y se pueden elegir directamente);
+    // el otro lado muestra solo los movimientos del sector elegido, ordenados de mayor a menor.
+    ordenPor = (tot, lado) => (f && f.lado !== lado ? [...t].sort((F, q) => (tot[q] ?? 0) - (tot[F] ?? 0)) : t),
+    todos = () => !0,
+    Ddef = Math.min(escala(t, O, todos), escala(t, z, todos)),
+    DO = f && f.lado === "destino" ? escala(ordenPor(totO, "origen"), totO, todos) : Ddef,
+    DD = f && f.lado === "origen" ? escala(ordenPor(totD, "destino"), totD, todos) : Ddef,
+    colO = columna(ordenPor(totO, "origen"), totO, todos, DO),
+    colD = columna(ordenPor(totD, "destino"), totD, todos, DD),
+    rango = (F, lado) => {
+      const c = lado === "origen" ? colO : colD;
+      return c.pos[F];
+    },
+    J = Object.fromEntries(t.map((F) => [F, rango(F, "origen").y])),
+    te = Object.fromEntries(t.map((F) => [F, rango(F, "destino").y])),
+    ordenO = ordenPor(totO, "origen"),
+    ordenD = ordenPor(totD, "destino"),
+    X = [...e].sort((F, q) => ordenO.indexOf(F.origen) - ordenO.indexOf(q.origen) || ordenD.indexOf(F.destino) - ordenD.indexOf(q.destino)),
+    ue = (G + K) / 2,
+    tr = { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+    h = m,
+    pct = (F, lado) => (f && f.lado !== lado ? H((100 * ((lado === "destino" ? totD : totO)[F] || 0)) / (foco || 1)) : null),
+    nodoProps = (lado, F) => ({
+      className: `flujo__nodo${f && f.lado === lado && f.s === F ? " flujo__nodo--elegido" : ""}`,
+      role: "button",
+      tabIndex: 0,
+      "aria-pressed": !!(f && f.lado === lado && f.s === F),
+      "aria-label": `${lado === "origen" ? "Origen" : "Destino"}: ${F}`,
+      onPointerEnter: () => g({ lado, s: F }),
+      onPointerLeave: () => g(null),
+      onClick: () => p(f && f.lado === lado && f.s === F ? null : { lado, s: F }),
+      onKeyDown: (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), p(f && f.lado === lado && f.s === F ? null : { lado, s: F })),
+    });
+  B.useEffect(() => {
+    if (!f) return;
+    const L = (ev) => ev.key === "Escape" && p(null);
+    return (window.addEventListener("keydown", L), () => window.removeEventListener("keydown", L));
+  }, [f]);
+  return l.jsxs("div", {
+    className: "grafico flujo8",
+    ref: _,
+    children: [
+      l.jsx("div", {
+        className: "flujo8__barra",
+        children: l.jsx(ln, {
+          children: f
+            ? l.jsxs(
+                pe.div,
+                {
+                  className: "flujo8__eleccion",
+                  initial: { opacity: 0, y: -6 },
+                  animate: { opacity: 1, y: 0 },
+                  exit: { opacity: 0, y: -6 },
+                  children: [
+                    l.jsxs("span", { children: [f.lado === "origen" ? "Origen: " : "Destino: ", l.jsx("b", { children: f.s })] }),
+                    l.jsx("button", { type: "button", className: "flujo8__salir", onClick: () => p(null), "aria-label": "Salir de la selección y ver todos los sectores", children: "× Ver todos los sectores" }),
+                  ],
+                },
+                "sel",
+              )
+            : l.jsx(pe.p, { className: "flujo8__pista", initial: { opacity: 0 }, animate: { opacity: 1 }, children: "Elija un sector de origen o de destino." }, "pista"),
+        }),
+      }),
+      l.jsx("div", {
+        ref: y,
+        onClick: (ev) => f && ev.target.tagName === "svg" && p(null),
+        children: l.jsxs("svg", {
+          width: x,
+          height: E,
+          className: "svg",
+          children: [
+            X.map((F) => {
+              const vis = !f || flujosVis.includes(F),
+                $o = vis ? F.n * DO : 0,
+                $d = vis ? F.n * DD : 0,
+                W = J[F.origen],
+                Y = te[F.destino];
+              vis && ((J[F.origen] += $o), (te[F.destino] += $d));
+              const ve = `M${G},${W} C${ue},${W} ${ue},${Y} ${K},${Y} L${K},${Y + $d} C${ue},${Y + $d} ${ue},${W + $o} ${G},${W + $o} Z`,
+                rank = f ? (f.lado === "origen" ? ordenD : ordenO).indexOf(f.lado === "origen" ? F.destino : F.origen) : 0,
+                resal = h ? (h.lado === "origen" ? F.origen === h.s : F.destino === h.s) : !0;
+              return l.jsx(
+                pe.path,
+                {
+                  initial: !1,
+                  animate: { d: ve, opacity: vis ? (f ? (resal || h?.lado === f.lado ? 0.8 : 0.25) : h ? (resal ? 0.85 : 0.06) : 0.45) : 0 },
+                  transition: { ...tr, delay: f && vis ? 0.08 * rank : 0 },
+                  fill: a[f ? f.s : F.origen],
+                  style: { pointerEvents: vis ? "auto" : "none" },
+                  onPointerMove: (he) =>
+                    j(
+                      he,
+                      l.jsxs(l.Fragment, {
+                        children: [
+                          l.jsxs("b", { children: [F.origen, " → ", F.destino] }),
+                          l.jsx("br", {}),
+                          k(F.n),
+                          " movimientos",
+                          f ? l.jsxs(l.Fragment, { children: [l.jsx("br", {}), H((100 * F.n) / (foco || 1)), f.lado === "origen" ? " de los que salen de " : " de los que llegan a ", f.s] }) : null,
+                        ],
+                      }),
+                    ),
+                  onPointerLeave: S,
+                },
+                `${F.origen}>${F.destino}`,
+              );
+            }),
+            t.flatMap((F) =>
+              ["origen", "destino"].map((lado) => {
+                const c = rango(F, lado),
+                  tenue = f && f.lado === lado && f.s !== F,
+                  tot = (lado === "origen" ? totO : totD)[F] || 0,
+                  xr = lado === "origen" ? G - 8 : K,
+                  pc = pct(F, lado),
+                  alto = Math.max(1, c.h);
+                return l.jsxs(
+                  pe.g,
+                  {
+                    ...nodoProps(lado, F),
+                    initial: !1,
+                    animate: { opacity: c.vis ? (tenue ? (h && h.lado === lado && h.s === F ? 0.8 : 0.32) : h && f == null && h.lado === lado && h.s !== F ? 0.45 : 1) : 0 },
+                    transition: { duration: 0.4, delay: f && c.vis ? 0.15 : 0 },
+                    style: { pointerEvents: c.vis ? "auto" : "none" },
+                    children: [
+                      l.jsx(pe.rect, { initial: !1, animate: { y: c.y, height: alto }, transition: tr, x: xr, width: 8, fill: a[F] }),
+                      l.jsx(pe.rect, {
+                        initial: !1,
+                        animate: { y: c.y - 2, height: Math.max(14, c.h + 4) },
+                        transition: tr,
+                        x: lado === "origen" ? 4 : K + 8,
+                        width: lado === "origen" ? G - 12 : x - K - 12,
+                        fill: "transparent",
+                      }),
+                      l.jsx(pe.text, {
+                        initial: !1,
+                        animate: { y: c.y + c.h / 2 },
+                        transition: tr,
+                        x: lado === "origen" ? G - 14 : K + 14,
+                        dy: "0.32em",
+                        textAnchor: lado === "origen" ? "end" : "start",
+                        className: "flujo__etiqueta",
+                        children:
+                          lado === "origen"
+                            ? [pc && l.jsxs("tspan", { className: "flujo__pct", children: [pc, " "] }, "p"), R(F)]
+                            : [R(F), pc && l.jsxs("tspan", { className: "flujo__pct", children: [" ", pc] }, "p")],
+                      }),
+                    ],
+                  },
+                  `${lado}-${F}`,
+                );
+              }),
+            ),
+          ],
+        }),
+      }),
+      l.jsxs("div", {
+        className: "flujo__ejes",
+        children: [l.jsx("span", { children: "Sector de origen" }), l.jsx("span", { children: "Sector de destino" })],
+      }),
+      l.jsxs("p", {
+        className: "flujo__ayuda",
+        "aria-live": "polite",
+        children: [
+          f
+            ? f.lado === "origen"
+              ? `Desde ${f.s} salieron ${k(foco)} movimientos hacia otros sectores; a la derecha, ordenados de mayor a menor, el % que fue a cada uno. Quienes siguieron en ${f.s} no cambiaron de sector y no se cuentan. Para pasar a otro origen, elíjalo a la izquierda; para salir, use «Ver todos los sectores», la tecla Esc o un clic en el fondo.`
+              : `A ${f.s} llegaron ${k(foco)} movimientos desde otros sectores; a la izquierda, ordenados de mayor a menor, el % que vino de cada uno. Quienes ya estaban en ${f.s} no cambiaron de sector y no se cuentan. Para pasar a otro destino, elíjalo a la derecha; para salir, use «Ver todos los sectores», la tecla Esc o un clic en el fondo.`
+            : "Elija un sector de origen o de destino: quedan solo sus movimientos, ordenados de mayor a menor.",
+        ],
+      }),
+      N,
+    ],
+  });
+}
 function bD({ decadas: e, porDecada: t, sectores: a, colores: i }) {
   const [s, c] = B.useState(e.length - 1),
     [u, f] = B.useState(null),
@@ -24573,7 +27047,7 @@ function bD({ decadas: e, porDecada: t, sectores: a, colores: i }) {
               animate: { opacity: 1, x: 0 },
               exit: { opacity: 0, x: -30 },
               transition: { duration: 0.45 },
-              children: l.jsx(Uq, { flujos: t[e[s]], sectores: a, colores: i, eleccion: u, alElegir: f }),
+              children: l.jsx(Uq8, { flujos: t[e[s]], sectores: a, colores: i, eleccion: u, alElegir: f }),
             },
             e[s],
           ),
@@ -32700,7 +35174,7 @@ function EP(e) {
     { clave: "nivel", nombre: "Nivel", grupos: t(u, (p, m) => rn[m % rn.length]) },
     {
       clave: "genero",
-      nombre: "Género",
+      nombre: "Sexo",
       grupos: t(
         ge("F06").map((p) => ({ etiqueta: ie(p, "genero"), n: le(p, "investigadores") })),
         (p) => (/muj/i.test(p.etiqueta) ? "#c2185b" : "#0072bc"),
@@ -32777,7 +35251,7 @@ function MP() {
           : []),
       ],
     },
-    bajada: "Investigadores del SNI según área, nivel, género y tipo de institución. Cada punto representa a una persona.",
+    bajada: "Investigadores del SNI según área, nivel, sexo y tipo de institución. Cada punto representa a una persona.",
     hojas: ["A03"],
     esqueleto: "unidades",
     ancha: !0,
@@ -32795,7 +35269,7 @@ function MP() {
         k(a),
         " investigadores",
         Bm() === "activos" ? " activos" : "",
-        " que integran hoy el Sistema Nacional de Investigadores, agrupados por área del conocimiento, nivel del SNI, género o tipo de su institución principal. El área y la subárea son las de su categorización en el SNI. Niveles: Iniciación (inicio de la carrera), Nivel I (trayectoria demostrada), Nivel II (trayectoria consolidada) y Nivel III (trayectoria destacada). Categorías: activos, asociados (residen en el exterior) y eméritos. El tipo de institución sigue la clasificación del Ecosistema institucional, pero reúne en «Academia» a las universidades públicas y privadas.",
+        " que integran hoy el Sistema Nacional de Investigadores, agrupados por área del conocimiento, nivel del SNI, sexo o tipo de su institución principal. El área y la subárea son las de su categorización en el SNI. Niveles: Iniciación (inicio de la carrera), Nivel I (trayectoria demostrada), Nivel II (trayectoria consolidada) y Nivel III (trayectoria destacada). Categorías: activos, asociados (residen en el exterior) y eméritos. El tipo de institución sigue la clasificación del Ecosistema institucional, pero reúne en «Academia» a las universidades públicas y privadas.",
       ],
     }),
     leer: l.jsx("p", {
@@ -33082,7 +35556,7 @@ function OP() {
     numero: 3,
     titulo: "El nivel en el SNI avanza con la edad",
     bajada:
-      "Investigadores de cada nivel según tramo de edad, tomando como referencia los 55 años, con la edad (mediana) de cada nivel; para el total y por género",
+      "Investigadores de cada nivel según tramo de edad, tomando como referencia los 55 años, con la edad (mediana) de cada nivel; para el total y por sexo",
     hojas: ["B08"],
     esqueleto: "barras",
     controles: l.jsx(it, { etiqueta: "Ver", valor: e, onCambio: t, opciones: w_ }),
@@ -33433,7 +35907,7 @@ function I0({ titulo: e, items: t, elegido: a, alElegir: i, total: s, vacio: c }
     ],
   });
 }
-function PP({ lugares: e, regiones: t, areasDe: a, total: i }) {
+function PP({ lugares: e, regiones: t, areasDe: a, total: i, tendencia: tend8, soloExterior8, sinAreas8 }) {
   const [s, c] = B.useState("Exterior"),
     [u, f] = B.useState(null),
     [p, m] = B.useState(null),
@@ -33448,12 +35922,12 @@ function PP({ lugares: e, regiones: t, areasDe: a, total: i }) {
     y = a(h.nombre, h.nivel),
     x = (y ?? []).reduce((_, j) => _ + j.n, 0);
   return l.jsxs("div", {
-    className: "grafico cascada-doc",
+    className: `grafico cascada-doc${sinAreas8 ? " cascada-doc--sin-areas8" : ""}`,
     children: [
       l.jsxs("div", {
-        className: "mp-columnas__grilla cascada-doc__grilla",
+        className: `mp-columnas__grilla cascada-doc__grilla${soloExterior8 ? " cascada-doc__grilla--dos8" : ""}`,
         children: [
-          l.jsx(I0, {
+          soloExterior8 ? null : l.jsx(I0, {
             titulo: "Dónde obtuvieron el título",
             items: e,
             total: i,
@@ -33462,7 +35936,12 @@ function PP({ lugares: e, regiones: t, areasDe: a, total: i }) {
               (c(_), f(null), m(null));
             },
           }),
-          l.jsx(I0, {
+          s === "Uruguay" && tend8
+            ? l.jsx("div", { className: "cascada-doc__tendencia8", children: tend8 }, "tend")
+            : null,
+          s === "Uruguay" && tend8
+            ? null
+            : l.jsx(I0, {
             titulo: "Región",
             items: s === "Exterior" ? t : [],
             total: i,
@@ -33472,7 +35951,9 @@ function PP({ lugares: e, regiones: t, areasDe: a, total: i }) {
             },
             vacio: "Elija «Exterior» para ver las regiones.",
           }),
-          l.jsx(I0, {
+          s === "Uruguay" && tend8
+            ? null
+            : l.jsx(I0, {
             titulo: g ? `Países de ${g.clave}` : s === "Exterior" ? "Países (todas las regiones)" : "País",
             items: g
               ? g.paises.map((_) => ({ ..._, color: g.color }))
@@ -33484,9 +35965,12 @@ function PP({ lugares: e, regiones: t, areasDe: a, total: i }) {
             alElegir: m,
             vacio: "Elija «Exterior» para ver los países.",
           }),
+          s !== "Uruguay" && tend8 && !soloExterior8
+            ? l.jsx("p", { className: "cascada-doc__pista8", children: "Elija «Uruguay» para ver cómo cambió, cohorte a cohorte, la parte de doctores formados en el país." })
+            : null,
         ],
       }),
-      l.jsxs("div", {
+      sinAreas8 ? null : l.jsxs("div", {
         className: "cascada-doc__ficha",
         "aria-live": "polite",
         children: [
@@ -33572,13 +36056,16 @@ function FP({ numero: e }) {
     s = yt(i, "area").sort(
       (y, x) => i.filter((_) => _.area === x).reduce((_, j) => _ + j.n, 0) - i.filter((_) => _.area === y).reduce((_, j) => _ + j.n, 0),
     ),
-    c = O_.filter((y) => (t || y !== "Posdoctorado") && i.some((x) => x.nivel === y)),
-    u = (y, x) => i.filter((_) => (y === Le || _.area === y) && _.nivel === x).reduce((_, j) => _ + j.n, 0),
+    // Prototipo: «Doctorado» incluye a quienes además tienen posdoctorado; el posdoctorado se aclara en la etiqueta.
+    c = O_.filter((y) => y !== "Posdoctorado" && i.some((x) => x.nivel === y || (y === "Doctorado" && x.nivel === "Posdoctorado"))),
+    u0 = (y, x) => i.filter((_) => (y === Le || _.area === y) && _.nivel === x).reduce((_, j) => _ + j.n, 0),
+    u = (y, x) => (x === "Doctorado" ? u0(y, "Doctorado") + u0(y, "Posdoctorado") : u0(y, x)),
+    pdoc = (y) => (100 * u0(y, "Posdoctorado")) / (u(y, "Doctorado") || 1),
     f = (y) => c.reduce((x, _) => x + u(y, _), 0),
     p = [Le, ...s],
     m = (y, x) => (100 * u(y, x)) / (f(y) || 1);
   Math.max(...p.flatMap((y) => c.map((x) => m(y, x))), 1);
-  const g = (y) => m(y, "Doctorado") + (t ? m(y, "Posdoctorado") : 0),
+  const g = (y) => m(y, "Doctorado"),
     h = [...s].sort((y, x) => g(y) - g(x));
   return l.jsx(Me, {
     numero: e,
@@ -33586,39 +36073,38 @@ function FP({ numero: e }) {
     metodo: {
       decisiones: [
         "Los niveles son los de CVUy. La especialización es un posgrado de menor duración que la maestría; el grado, el título universitario de primer nivel.",
-        ...(t
-          ? ["El posdoctorado no es un título: en CVUy se registra como formación complementaria, y aquí se separa de los demás doctores."]
-          : []),
+        "El posdoctorado no es un título: en CVUy se registra como formación complementaria. Quienes lo tienen se cuentan en «Doctorado», y la etiqueta indica qué parte de los doctores tiene además un posdoctorado.",
       ],
     },
-    bajada: `Máximo nivel de formación concluido de los investigadores del SNI${t ? ", con el posdoctorado como escalón propio" : ""}, en total y por área. Cada cuadro equivale al 1 % de los investigadores.`,
+    bajada: "Máximo nivel de formación concluido de los investigadores del SNI, en total y por área. Cada cuadro equivale al 1 % de los investigadores.",
     hojas: ["A05"],
     esqueleto: "barras",
     tabla: {
       columnas: [
         { clave: "area", titulo: "Área" },
         ...c.map((y) => ({ clave: y, titulo: `${y} (%)`, num: !0, formato: H })),
+        ...(t ? [{ clave: "posdoc", titulo: "Con posdoctorado (% de los doctores)", num: !0, formato: H }] : []),
         { clave: "total", titulo: "Investigadores", num: !0, formato: k },
       ],
-      filas: p.map((y) => ({ area: y, ...Object.fromEntries(c.map((x) => [x, m(y, x)])), total: f(y) })),
+      filas: p.map((y) => ({ area: y, ...Object.fromEntries(c.map((x) => [x, m(y, x)])), ...(t ? { posdoc: pdoc(y) } : {}), total: f(y) })),
     },
-    nota: `Formación concluida declarada en CVUy. ${t ? "Posdoctorado: doctores que además declaran al menos un posdoctorado concluido (en CVUy se registra como formación complementaria, no como título)." : "El posdoctorado se mostrará como escalón propio al actualizar los datos con la versión vigente del script; hoy los posdoctorados están dentro de «Doctorado»."} «Otro»: posgrados sin nivel informado y formación no informada. Las celdas con menos de 5 personas no se publican.`,
+    nota: `Formación concluida declarada en CVUy. «Doctorado» incluye a quienes además declaran al menos un posdoctorado concluido (en CVUy se registra como formación complementaria, no como título). «Otro»: posgrados sin nivel informado y formación no informada. Las celdas con menos de 5 personas no se publican.`,
     muestra: l.jsxs("p", {
       children: [
         "El nivel de formación más alto que concluyeron los investigadores del SNI, en total y por área del conocimiento: doctorado, maestría, especialización o grado.",
-        t ? " El posdoctorado se muestra aparte de los demás doctores." : "",
+        t ? " Quienes tienen posdoctorado se cuentan entre los doctores; la etiqueta indica qué parte de ellos lo tiene." : "",
       ],
     }),
     leer: l.jsx("p", {
       children:
-        "Seleccione el total del SNI o un área con las pestañas. La grilla tiene 100 cuadros y cada color es un nivel de formación.",
+        "Seleccione el total del SNI o un área con las pestañas. La grilla tiene 100 cuadros y cada color es un nivel de formación. Al elegir «Doctorado» en la leyenda, sus cuadros se dividen entre quienes solo tienen doctorado y quienes además tienen un posdoctorado.",
     }),
     observamos: l.jsxs("p", {
       children: [
         "El ",
         l.jsx("strong", { children: H(g(Le)) }),
         " de los investigadores del SNI tiene doctorado",
-        t ? ` (el ${H(m(Le, "Posdoctorado"))} además con posdoctorado)` : "",
+        t ? `; de ellos, el ${H(pdoc(Le))} tiene además un posdoctorado` : "",
         ". La proporción es menor en ",
         h[0],
         " (",
@@ -33633,8 +36119,19 @@ function FP({ numero: e }) {
       ],
     }),
     children: l.jsx(Ei, {
-      grupos: p.map((y) => ({ nombre: y === Le ? "Total del SNI" : y, valores: Object.fromEntries(c.map((x) => [x, u(y, x)])) })),
-      categorias: c.map((y) => ({ nombre: y, color: BP[y] })),
+      grupos: p.map((y) => ({ nombre: y === Le ? "Total del SNI" : y, clave: y, valores: Object.fromEntries(c.map((x) => [x, u(y, x)])) })),
+      categorias: c.map((y) => ({
+        nombre: y,
+        color: BP[y],
+        aclaracion: y === "Doctorado" && t ? (gr) => `incluye posdoctorado · elija para ver el detalle` : void 0,
+        partes:
+          y === "Doctorado" && t
+            ? (gr) => [
+                { nombre: "Solo doctorado", n: u0(gr.clave, "Doctorado"), color: BP.Doctorado },
+                { nombre: "Con posdoctorado", n: u0(gr.clave, "Posdoctorado"), color: "#7f93c9" },
+              ]
+            : void 0,
+      })),
     }),
   });
 }
@@ -33739,6 +36236,325 @@ function HP() {
     })
   );
 }
+// Prototipo: gráfico 6 en tres capas — anillo Uruguay/exterior y dos recuadros que se expanden.
+function cohortesUy8(area) {
+  const e = Ze(),
+    t = En(e),
+    d = area && area !== Le ? ge("B06").filter((r) => ie(r, "area") === area) : ge("B05");
+  return yt(d, "quinquenio")
+    .filter((q) => Ae(q) && Number(String(q).slice(0, 4)) >= $t(e) && Number(String(q).slice(0, 4)) <= t - 4)
+    .sort()
+    .map((q) => ({ q, v: Uj(q, d) }))
+    .filter((r) => r.v && r.v.uy + r.v.ex >= 10)
+    .map((r) => ({ q: `${String(r.q).slice(0, 4)}–${String(r.q).slice(7, 9)}`, pct: r.v.pct }));
+}
+function Anillo8({ partes: e, total: t, alElegir: a, sub: sub8 = "doctores del SNI" }) {
+  const [i, s] = B.useState(null),
+    R = 92,
+    r = 62,
+    tot = e.reduce((p, m) => p + m.n, 0) || 1,
+    arco = (a0, a1) => {
+      const P = (ang, rr) => [110 + rr * Math.sin(ang), 110 - rr * Math.cos(ang)],
+        g = a1 - a0 > Math.PI ? 1 : 0,
+        [x0, y0] = P(a0, R),
+        [x1, y1] = P(a1, R),
+        [x2, y2] = P(a1, r),
+        [x3, y3] = P(a0, r);
+      return `M${x0},${y0} A${R},${R} 0 ${g} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${g} 0 ${x3},${y3} Z`;
+    };
+  let acc = 0;
+  const seg = e.map((p) => {
+      const a0 = (acc / tot) * 2 * Math.PI;
+      acc += p.n;
+      return { ...p, a0, a1: (acc / tot) * 2 * Math.PI - 0.012 };
+    }),
+    act = seg.find((p) => p.clave === i);
+  return l.jsxs("div", {
+    className: "anillo8",
+    children: [
+      l.jsxs("svg", {
+        viewBox: "0 0 220 220",
+        className: "anillo8__svg",
+        role: "img",
+        "aria-label": seg.map((p) => `${p.clave} ${H((100 * p.n) / tot)}`).join(", "),
+        children: [
+          seg.map((p, m) =>
+            l.jsx(
+              pe.path,
+              {
+                d: arco(p.a0, p.a1),
+                fill: p.color,
+                initial: { opacity: 0, scale: 0.85 },
+                animate: { opacity: i && i !== p.clave ? 0.35 : 1, scale: i === p.clave ? 1.04 : 1 },
+                transition: { duration: 0.5, delay: m * 0.15 },
+                style: { transformOrigin: "110px 110px", cursor: "pointer" },
+                onPointerEnter: () => s(p.clave),
+                onPointerLeave: () => s(null),
+                onClick: () => a(p.clave === "Uruguay" ? "tendencia" : "exterior"),
+                tabIndex: 0,
+                role: "button",
+                "aria-label": `${p.clave}: ${H((100 * p.n) / tot)}. Abrir el detalle`,
+                onKeyDown: (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), a(p.clave === "Uruguay" ? "tendencia" : "exterior")),
+              },
+              p.clave,
+            ),
+          ),
+          l.jsx("text", { x: 110, y: 102, textAnchor: "middle", className: "anillo8__centro", children: act ? H((100 * act.n) / tot) : k(t) }),
+          l.jsx("text", { x: 110, y: 126, textAnchor: "middle", className: "anillo8__sub", children: act ? `en ${act.clave === "Uruguay" ? "Uruguay" : "el exterior"}` : sub8 }),
+        ],
+      }),
+      l.jsx("ul", {
+        className: "anillo8__leyenda",
+        children: seg.map((p) =>
+          l.jsxs(
+            "li",
+            {
+              onPointerEnter: () => s(p.clave),
+              onPointerLeave: () => s(null),
+              children: [
+                l.jsx("span", { className: "leyenda__marca", style: { background: p.color } }),
+                l.jsx("span", { children: p.clave === "Uruguay" ? "En Uruguay" : "En el exterior" }),
+                l.jsx("strong", { children: H((100 * p.n) / tot) }),
+                l.jsx("small", { children: k(p.n) }),
+              ],
+            },
+            p.clave,
+          ),
+        ),
+      }),
+    ],
+  });
+}
+// Prototipo: gráfico «Dónde obtuvieron el doctorado» con navegación persistente en tres vistas:
+// Resumen · En Uruguay · En el exterior. Cada vista abre con su titular (la idea principal).
+function Doc8({ lugares: e, regiones: t, areasDe: a, total: i, porArea: pa, tendencia: tend, titulares: tit, quien: quien = "doctores del SNI" }) {
+  const [v, setV] = B.useState("resumen"),
+    uy = e.find((q) => q.clave === "Uruguay") || { n: 0 },
+    ex = e.find((q) => q.clave === "Exterior") || { n: 0 },
+    pct = (n) => H((100 * n) / (i || 1)),
+    vistas = [
+      { id: "resumen", texto: "Resumen" },
+      { id: "uruguay", texto: "En Uruguay", dato: pct(uy.n), color: uy.color },
+      { id: "exterior", texto: "En el exterior", dato: pct(ex.n), color: ex.color },
+    ],
+    ref = B.useRef(null),
+    teclas = (ev) => {
+      const n = vistas.findIndex((q) => q.id === v);
+      if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        const w = vistas[(n + (ev.key === "ArrowRight" ? 1 : vistas.length - 1)) % vistas.length];
+        setV(w.id);
+        ref.current?.querySelector(`[data-vista="${w.id}"]`)?.focus();
+      }
+    },
+    fichaAreas = (nombre, nivel, titulo) => {
+      const y = (a && a(nombre, nivel)) ?? [],
+        x = y.reduce((q, w) => q + w.n, 0) || 1;
+      return y.length
+        ? l.jsxs("div", {
+            className: "cascada-doc__ficha doc9__ficha",
+            children: [
+              l.jsx("p", { className: "mp-ficha__rotulo", children: "Participación por área del conocimiento" }),
+              l.jsx("h4", { children: titulo }),
+              l.jsx("ul", {
+                className: "cascada-doc__areas",
+                children: y.map((q) =>
+                  l.jsxs(
+                    "li",
+                    {
+                      children: [
+                        l.jsx("span", { children: q.area }),
+                        l.jsx("span", {
+                          className: "cascada-doc__pista",
+                          children: l.jsx(pe.i, { style: { background: q.color, originX: 0, width: `${(100 * q.n) / x}%` }, initial: { scaleX: 0 }, animate: { scaleX: 1 }, transition: { duration: 0.6 } }),
+                        }),
+                        l.jsx("b", { children: H((100 * q.n) / x) }),
+                      ],
+                    },
+                    q.area,
+                  ),
+                ),
+              }),
+            ],
+          })
+        : null;
+    },
+    resumen = l.jsxs("div", {
+      className: `doc9__resumen${pa && pa.length ? "" : " doc9__resumen--solo"}`,
+      children: [
+        l.jsx(Anillo8, { partes: e, total: i, alElegir: (q) => setV(q === "tendencia" ? "uruguay" : "exterior"), sub: quien }),
+        pa && pa.length
+          ? l.jsxs("div", {
+              className: "doc9__areas",
+              children: [
+                l.jsx("p", { className: "mp-ficha__rotulo", children: "Por área del conocimiento" }),
+                l.jsxs("div", {
+                  className: "doc9__leyenda",
+                  "aria-hidden": "true",
+                  children: [
+                    l.jsxs("span", { children: [l.jsx("i", { style: { background: uy.color } }), "En Uruguay"] }),
+                    l.jsxs("span", { children: [l.jsx("i", { style: { background: ex.color } }), "En el exterior"] }),
+                  ],
+                }),
+                l.jsx("ul", {
+                  children: pa.map((q, n) => {
+                    const tot = q.uy + q.ex || 1,
+                      pu = (100 * q.uy) / tot;
+                    return l.jsxs(
+                      "li",
+                      {
+                        children: [
+                          l.jsx("span", { className: "doc9__area", children: q.area }),
+                          l.jsxs("span", {
+                            className: "doc9__barra",
+                            role: "img",
+                            "aria-label": `${q.area}: ${H(pu)} en Uruguay, ${H(100 - pu)} en el exterior`,
+                            children: [
+                              l.jsx(pe.i, { style: { background: uy.color, width: `${pu}%` }, initial: { scaleX: 0 }, animate: { scaleX: 1 }, transition: { duration: 0.6, delay: 0.05 * n }, className: "doc9__uy", children: l.jsx("b", { children: H(pu) }) }),
+                              l.jsx(pe.i, { style: { background: ex.color, width: `${100 - pu}%` }, initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.4, delay: 0.3 + 0.05 * n }, className: "doc9__ex", children: l.jsx("b", { children: H(100 - pu) }) }),
+                            ],
+                          }),
+                        ],
+                      },
+                      q.area,
+                    );
+                  }),
+                }),
+                l.jsx("span", { className: "doc9__mitad", "aria-hidden": "true" }),
+              ],
+            })
+          : null,
+      ],
+    }),
+    contenido =
+      v === "resumen"
+        ? resumen
+        : v === "uruguay"
+          ? l.jsxs("div", { className: `doc9__dos${a ? "" : " doc9__dos--solo"}`, children: [tend, fichaAreas("Uruguay", "lugar", "Doctores formados en Uruguay")] })
+          : l.jsx(PP, { lugares: e, regiones: t, areasDe: a ?? (() => null), total: i, soloExterior8: !0, sinAreas8: !a });
+  return l.jsxs("div", {
+    className: "grafico doc9",
+    children: [
+      l.jsx("div", {
+        ref,
+        className: "doc9__vistas",
+        role: "tablist",
+        "aria-label": "Vista del gráfico",
+        onKeyDown: teclas,
+        children: vistas.map((q) =>
+          l.jsxs(
+            "button",
+            {
+              type: "button",
+              role: "tab",
+              "data-vista": q.id,
+              "aria-selected": v === q.id,
+              tabIndex: v === q.id ? 0 : -1,
+              className: "doc9__vista",
+              onClick: () => setV(q.id),
+              children: [
+                v === q.id && l.jsx(pe.span, { layoutId: `doc9-${quien}`, className: "doc9__vista-fondo", transition: { type: "spring", bounce: 0.15, duration: 0.45 } }),
+                q.color && l.jsx("i", { style: { background: q.color } }),
+                l.jsx("span", { children: q.texto }),
+                q.dato && l.jsx("b", { children: q.dato }),
+              ],
+            },
+            q.id,
+          ),
+        ),
+      }),
+      l.jsx(ln, {
+        mode: "wait",
+        initial: !1,
+        children: l.jsxs(
+          pe.div,
+          {
+            role: "tabpanel",
+            className: "doc9__panel",
+            initial: { opacity: 0, y: 8 },
+            animate: { opacity: 1, y: 0 },
+            exit: { opacity: 0, y: -6 },
+            transition: { duration: 0.25 },
+            children: [
+              l.jsx("p", { className: "doc9__titular", children: tit[v] }),
+              contenido,
+              v === "resumen"
+                ? l.jsxs("p", {
+                    className: "doc9__siguiente",
+                    children: [
+                      "Siga por ",
+                      l.jsx("button", { type: "button", onClick: () => setV("uruguay"), children: "cómo cambió la formación en Uruguay" }),
+                      " o por ",
+                      l.jsx("button", { type: "button", onClick: () => setV("exterior"), children: "a qué regiones y países fueron quienes se doctoraron afuera" }),
+                      ".",
+                    ],
+                  })
+                : null,
+            ],
+          },
+          v,
+        ),
+      }),
+    ],
+  });
+}
+function TendUy8() {
+  const e = Ze(),
+    t = En(e),
+    [a, i] = B.useState(Le),
+    s = (_) =>
+      Object.fromEntries(
+        yt(_, "quinquenio")
+          .filter((j) => Ae(j) && Number(String(j).slice(0, 4)) >= $t(e) && Number(String(j).slice(0, 4)) <= t - 4)
+          .map((j) => {
+            const S = Uj(j, _);
+            return [j, S && S.uy + S.ex >= 10 ? S : null];
+          }),
+      ),
+    c = s(ge("B05")),
+    u = Object.keys(c)
+      .filter((_) => c[_])
+      .sort(),
+    f = a === Le ? {} : s(ge("B06").filter((_) => ie(_, "area") === a)),
+    p = yt(ge("B06"), "area").filter(Ae),
+    m = (_) => (_ ? `${String(_).slice(0, 4)}–${String(_).slice(7, 9)}` : "—"),
+    g = (_) =>
+      u
+        .map((j, S) => {
+          var N;
+          return { x: S, y: (N = _[j]) == null ? void 0 : N.pct };
+        })
+        .filter((j) => Number.isFinite(j.y)),
+    y = u.at(-1),
+    x = [{ nombre: "Total del SNI", color: a === Le ? Ms : Jr[2], puntos: g(c) }];
+  if (!u.length) return null;
+  a !== Le && x.push({ nombre: a, color: Ra(a, e.areas, 0), puntos: g(f) });
+  return l.jsxs(pe.div, {
+    className: "tend-uy8",
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.35 },
+    children: [
+      l.jsxs("div", {
+        className: "tend-uy8__cabeza",
+        children: [
+          l.jsxs("div", {
+            children: [
+              l.jsx("p", { className: "mp-ficha__rotulo", children: "Tendencia por cohorte" }),
+              l.jsx("h4", { children: "Porcentaje de cada cohorte de doctores que obtuvo el título en Uruguay" }),
+            ],
+          }),
+          l.jsx(it, { etiqueta: "Comparar con", valor: a, onCambio: i, opciones: [Le, ...p] }),
+        ],
+      }),
+      l.jsx(Wg, { categorias: u.map(m), formato: H, yMax: 100, alto: 250, series: x, referencia8: { y: 50, texto: "" } }, a),
+      l.jsx("p", {
+        className: "tend-uy8__lectura",
+        children: "Cada punto es un quinquenio de obtención del título; la línea punteada marca la mitad. Se omiten las cohortes con menos de 10 doctores.",
+      }),
+    ],
+  });
+}
 function GP() {
   var S, N, E, M;
   const e = Ze(),
@@ -33791,12 +36607,12 @@ function GP() {
     },
     j = u.slice(0, 4).map((A) => A.clave);
   return l.jsx(Me, {
-    numero: 7,
+    numero: 6,
     amplia: !0,
     titulo: "Dónde obtuvieron el doctorado",
     bajada:
-      "Doctores del SNI según dónde obtuvieron el título —Uruguay o el exterior, región y país— y su participación por área del conocimiento",
-    hojas: ["H01"],
+      "Doctores del SNI según dónde obtuvieron el título: en Uruguay o en el exterior, la tendencia por cohorte en el país y las regiones y países del exterior",
+    hojas: ["H01", "B05", "B06"],
     esqueleto: "barras",
     tabla: {
       columnas: [
@@ -33812,16 +36628,17 @@ function GP() {
         "Inglaterra, Escocia y Gran Bretaña se suman como Reino Unido.",
         "Regiones: América Latina; Europa; EE. UU. y Canadá; Asia, Oceanía y otros.",
         "Los países con menos de 5 doctores no se muestran por separado, pero cuentan en el total.",
+        "Tendencia en Uruguay: cohortes según el quinquenio de obtención del título; el lugar es el de la institución que otorgó el doctorado, según CVUy. Se omiten las cohortes con menos de 10 doctores o con datos reservados.",
       ],
     },
-    nota: "Haberse formado afuera no implica trabajar hoy en el exterior.",
+    nota: "Haberse formado afuera no implica trabajar hoy en el exterior. Este gráfico reúne los anteriores «Dónde obtuvieron el doctorado» y «La formación doctoral se realiza cada vez más en Uruguay».",
     muestra: l.jsx("p", {
       children:
         "Dónde obtuvieron el doctorado los investigadores del SNI —en Uruguay o en el exterior, en qué región y país— y cómo se reparten entre las áreas del conocimiento.",
     }),
     leer: l.jsx("p", {
       children:
-        "Cada fila muestra el porcentaje sobre todos los doctores y la cantidad. A la derecha, la participación por área del conocimiento de lo elegido.",
+        "Use las tres pestañas de arriba: «Resumen» (el anillo y la proporción formada en Uruguay en cada área), «En Uruguay» (cómo cambió por cohorte, con comparación por área) y «En el exterior» (regiones y países; al elegir uno, a la derecha se ve su reparto por área). Cada vista empieza con una frase que resume lo principal. El anillo también lleva a cada vista.",
     }),
     observamos: l.jsxs("p", {
       children: [
@@ -33840,13 +36657,449 @@ function GP() {
         "). Los países más frecuentes son ",
         j.join(", "),
         ".",
+        (() => {
+          const C = yt(ge("B05"), "quinquenio").filter((q) => Ae(q) && Number(String(q).slice(0, 4)) >= $t(e) && Number(String(q).slice(0, 4)) <= En(e) - 4).sort().map((q) => Uj(q, ge("B05"))).filter((v) => v && v.uy + v.ex >= 10);
+          return C.length > 1 ? ` La formación en el país crece: en la cohorte más reciente, el ${H(C.at(-1).pct)} se doctoró en Uruguay.` : "";
+        })(),
       ],
     }),
-    children: l.jsx(PP, { lugares: m, regiones: p, areasDe: _, total: a }),
+    children: (() => {
+      const porArea = (() => {
+          const fuente = h.length ? h.map((z) => ({ area: ie(z, "area"), uy: /uruguay/i.test(ie(z, "pais")), n: le(z, "n") || 0 })) : g.map((z) => ({ area: ie(z, "area"), uy: ie(z, "lugar_doctorado") === "Uruguay", n: le(z, "n") || 0 })),
+            M8 = new Map();
+          for (const z of fuente) {
+            const r = M8.get(z.area) ?? { area: z.area, uy: 0, ex: 0 };
+            (z.uy ? (r.uy += z.n) : (r.ex += z.n), M8.set(z.area, r));
+          }
+          return [...M8.values()].filter((r) => r.uy + r.ex >= 10).sort((r, w) => w.uy / (w.uy + w.ex) - r.uy / (r.uy + r.ex));
+        })(),
+        serie = cohortesUy8(Le),
+        pu = (r) => H((100 * r.uy) / (r.uy + r.ex || 1));
+      return l.jsx(Doc8, {
+        lugares: m,
+        regiones: p,
+        areasDe: _,
+        total: a,
+        porArea,
+        tendencia: l.jsx(TendUy8, {}),
+        titulares: {
+          resumen: `Casi la mitad de los doctores del SNI se formó en Uruguay (${H((100 * i) / a)}).${porArea.length > 1 ? ` La proporción va de ${pu(porArea[0])} en ${porArea[0].area} a ${pu(porArea.at(-1))} en ${porArea.at(-1).area}.` : ""}`,
+          uruguay: serie.length > 1 ? `Cada vez más doctores se forman en el país: ${H(serie[0].pct)} en la cohorte ${serie[0].q} y ${H(serie.at(-1).pct)} en ${serie.at(-1).q}.` : "Doctorados obtenidos en Uruguay, por cohorte.",
+          exterior: p.length > 1 ? `${p[0].clave} (${H((100 * p[0].n) / a)}) y ${p[1].clave} (${H((100 * p[1].n) / a)}) concentran la formación en el exterior; los países más frecuentes son ${j.join(", ")}.` : "Doctorados obtenidos en el exterior.",
+        },
+      });
+    })(),
   });
 }
 const O0 = (e) => (Number.isFinite(e) ? new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }).format(e) : "—");
+// Prototipo: cinta métrica de tesis doctorales dirigidas por año, con marcas por área y barra de tiempo.
+function nice8(v) {
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))),
+    f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function BarraTiempo8({ anios: e, totales: t, desde: a, hasta: i, alCambiar: s, habilitados: c }) {
+  const [u, f] = B.useState(null),
+    p = Math.max(1, ...e.map((m) => t[m] || 0)),
+    m = (g) => c == null || c.includes(g),
+    g = (h, y) => s(Math.min(h, y), Math.max(h, y));
+  B.useEffect(() => {
+    if (u == null) return;
+    const h = () => f(null);
+    return (window.addEventListener("pointerup", h), () => window.removeEventListener("pointerup", h));
+  }, [u]);
+  return l.jsxs("div", {
+    className: "tiempo8",
+    children: [
+      l.jsx("div", {
+        className: "tiempo8__pista",
+        role: "group",
+        "aria-label": "Período: elija un año o arrastre para elegir varios",
+        children: e.map((h, y) => {
+          const x = h >= a && h <= i,
+            _ = m(h);
+          return l.jsxs(
+            "button",
+            {
+              type: "button",
+              className: `tiempo8__anio${x ? " tiempo8__anio--elegido" : ""}${_ ? "" : " tiempo8__anio--sin"}`,
+              disabled: !_,
+              "aria-pressed": x,
+              "aria-label": `${h}${t[h] != null ? `: ${k(t[h])} tesis` : ""}`,
+              title: `${h}${t[h] != null ? ` · ${k(t[h])} tesis` : ""}`,
+              onPointerDown: (j) => {
+                (j.preventDefault(), j.shiftKey && a != null ? g(a, h) : (f(h), g(h, h)));
+              },
+              onPointerEnter: () => u != null && _ && g(u, h),
+              onKeyDown: (j) => (j.key === "Enter" || j.key === " ") && (j.preventDefault(), j.shiftKey ? g(a, h) : g(h, h)),
+              children: [
+                l.jsx(pe.i, {
+                  className: "tiempo8__barra",
+                  initial: { scaleY: 0 },
+                  animate: { scaleY: 1 },
+                  transition: { duration: 0.5, delay: 0.01 * y },
+                  style: { height: `${Math.max(6, (100 * (t[h] || 0)) / p)}%` },
+                }),
+                ((h % 5 === 0 && y > 1 && y < e.length - 3) || y === 0 || y === e.length - 1) && l.jsx("span", { className: "tiempo8__rotulo", children: h }),
+              ],
+            },
+            h,
+          );
+        }),
+      }),
+    ],
+  });
+}
+function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloProm: rp8 }) {
+  const c = B.useRef(null),
+    u = za(c),
+    [act, setAct] = B.useState(null),
+    h = Math.max(320, u || 0),
+    y = h < 560,
+    prom = Number.isFinite(t.valor) ? t.valor : NaN,
+    vals = [...e.map((N) => N.valor), ...(Number.isFinite(prom) ? [prom] : [])],
+    mn = Math.min(...vals),
+    mx = Math.max(...vals),
+    rg = Math.max(mx - mn, mx * 0.05, 0.5),
+    paso = nice8(rg / Math.max(3, Math.floor(h / 110))),
+    lo = Math.max(0, Math.floor((mn - rg * 0.1) / paso) * paso),
+    hi = Math.ceil((mx + rg * 0.1) / paso) * paso,
+    x0 = 20,
+    x1 = h - 20,
+    S = (N) => x0 + ((x1 - x0) * (N - lo)) / (hi - lo || 1),
+    menor = paso / (((x1 - x0) * paso) / (hi - lo) >= 120 ? 10 : 5),
+    O = [];
+  for (let L = lo; L <= hi + 1e-9; L += menor) O.push(Math.round(L * 1e4) / 1e4);
+  // Etiquetas: alternadas arriba y abajo de la regla; si aun así chocan, se apilan en otra fila.
+  const z = (() => {
+      const L = [...e].sort((I, V) => I.valor - V.valor),
+        filas = { arriba: [], abajo: [] };
+      return L.map((I, w) => {
+        const lado = w % 2 === 0 ? "arriba" : "abajo",
+          V = S(I.valor),
+          nom = y ? I.corto : I.nombre,
+          R = nom.length * 7 + 14,
+          G = Math.min(Math.max(V, 2 + R / 2), h - R / 2 - 2),
+          F = filas[lado];
+        let U = F.findIndex((Q) => Q < G - R / 2 - 6);
+        U < 0 && ((U = F.length), F.push(0));
+        F[U] = G + R / 2;
+        return { ...I, nom, x: V, lx: G, lado, fila: U };
+      });
+    })(),
+    nA = Math.max(1, ...z.filter((L) => L.lado === "arriba").map((L) => L.fila + 1)),
+    nB = Math.max(1, ...z.filter((L) => L.lado === "abajo").map((L) => L.fila + 1)),
+    E = 22,
+    M = 34 + nA * E,
+    yNum = M + 20,
+    yAb0 = M + 44,
+    T = yAb0 + (nB - 1) * E + 46,
+    tr = { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+    activo = z.find((L) => L.nombre === act),
+    pill = (x, texto, clase, key, yc = M - 20, izq) => {
+      const w = texto.length * 7.2 + 16,
+        x8 = izq ? (x + 12 + w > h - 2 ? x - 12 - w / 2 : x + 12 + w / 2) : x,
+        xc = Math.min(Math.max(x8, w / 2 + 2), h - w / 2 - 2);
+      return l.jsxs(
+        pe.g,
+        {
+          className: clase,
+          initial: { opacity: 0, y: 6 },
+          animate: { opacity: 1, y: 0 },
+          exit: { opacity: 0, y: 6 },
+          transition: { duration: 0.25 },
+          children: [
+            l.jsx("rect", { x: xc - w / 2, y: yc - 10, width: w, height: 20, rx: 10 }),
+            l.jsx("text", { x: xc, y: yc, dy: "0.35em", textAnchor: "middle", children: texto }),
+          ],
+        },
+        key,
+      );
+    };
+  return l.jsxs("div", {
+    className: "grafico cinta8",
+    children: [
+      l.jsx("div", {
+        ref: c,
+        children: l.jsxs("svg", {
+          width: h,
+          height: T,
+          className: "svg",
+          role: "img",
+          "aria-label": `Escala de ${i}: ${e.map((L) => `${L.nombre} ${ze(L.valor)}`).join("; ")}; promedio ${ze(prom)}`,
+          onPointerLeave: () => setAct(null),
+          children: [
+            l.jsx(pe.line, {
+              x1: x0,
+              x2: x1,
+              y1: M,
+              y2: M,
+              className: "cinta8__eje",
+              initial: { pathLength: 0 },
+              animate: { pathLength: 1 },
+              transition: { duration: 1, ease: [0.22, 1, 0.36, 1] },
+            }),
+            O.map((L, w) => {
+              const I = Math.abs(L / paso - Math.round(L / paso)) < 1e-6,
+                V = !I && Math.abs((2 * L) / paso - Math.round((2 * L) / paso)) < 1e-6;
+              return l.jsxs(
+                pe.g,
+                {
+                  initial: { opacity: 0 },
+                  animate: { opacity: 1 },
+                  transition: { duration: 0.3, delay: 0.15 + (0.7 * w) / O.length },
+                  children: [
+                    l.jsx("line", { x1: S(L), x2: S(L), y1: M, y2: M + (I ? 8 : V ? 5 : 3), className: I ? "cinta8__marca cinta8__marca--mayor" : "cinta8__marca" }),
+                    I && l.jsx("text", { x: S(L), y: yNum, textAnchor: "middle", className: "cinta8__numero", children: ze(L) }),
+                  ],
+                },
+                `${s}-${L}`,
+              );
+            }),
+            Number.isFinite(prom) &&
+              l.jsxs(pe.g, {
+                initial: { opacity: 0 },
+                animate: { opacity: 1 },
+                transition: { delay: 1 },
+                children: [
+                  l.jsx(pe.line, { initial: !1, animate: { x1: S(prom), x2: S(prom) }, transition: tr, y1: 12, y2: T - 22, className: "cinta8__total" }),
+                  pill(S(prom), `${rp8 ?? (a === "tasa" ? "Total del SNI" : "Promedio por área")}: ${ze(prom)}`, "cinta8__pill cinta8__pill--prom", "prom", T - 12),
+                ],
+              }),
+            z.map((L, w) => {
+              const arriba = L.lado === "arriba",
+                yl = arriba ? M - 40 - L.fila * E : yAb0 + L.fila * E,
+                on = act === L.nombre,
+                off = act && !on;
+              return l.jsxs(
+                pe.g,
+                {
+                  initial: { opacity: 0, x: -20 },
+                  animate: { opacity: off ? 0.35 : 1, x: 0 },
+                  transition: { duration: 0.5, delay: act == null ? 0.6 + 0.07 * w : 0, ease: [0.22, 1, 0.36, 1] },
+                  onPointerEnter: () => setAct(L.nombre),
+                  onFocus: () => setAct(L.nombre),
+                  onBlur: () => setAct(null),
+                  tabIndex: 0,
+                  role: "button",
+                  "aria-label": `${L.nombre}: ${ze(L.valor)} ${i}`,
+                  className: `cinta8__area${on ? " cinta8__area--on" : ""}`,
+                  children: [
+                    l.jsx("rect", { x: Math.min(L.x, L.lx) - 40, y: arriba ? yl - 10 : M - 6, width: Math.abs(L.x - L.lx) + 80, height: arriba ? M - yl + 16 : yl - M + 14, fill: "transparent" }),
+                    l.jsx(pe.line, {
+                      initial: !1,
+                      animate: { x1: L.x, x2: L.lx },
+                      transition: tr,
+                      y1: arriba ? M - 6 : M + 6,
+                      y2: arriba ? yl + 5 : yl - 12,
+                      stroke: L.color,
+                      className: "cinta8__pin",
+                    }),
+                    l.jsx(pe.circle, { initial: !1, animate: { cx: L.x, r: on ? 7 : 5 }, transition: tr, cy: M, fill: L.color, className: "cinta8__punto" }),
+                    l.jsx(pe.text, {
+                      initial: !1,
+                      animate: { x: L.lx },
+                      transition: tr,
+                      y: yl,
+                      dy: "0.32em",
+                      textAnchor: "middle",
+                      className: "cinta8__etiqueta",
+                      fill: on ? L.color : void 0,
+                      children: L.nom,
+                    }),
+                  ],
+                },
+                L.nombre,
+              );
+            }),
+            l.jsx(ln, { children: activo && pill(activo.x, ze(activo.valor), "cinta8__pill cinta8__pill--valor", activo.nombre, M, !0) }),
+          ],
+        }),
+      }),
+      l.jsx("p", { className: "cinta8__unidad", children: `${i} · pase el cursor por un área para ver su valor` }),
+    ],
+  });
+}
 function kP() {
+  const e = Ze(),
+    t = Number(String((e.meta && e.meta.fecha_corte) || "").slice(0, 4)) || En(e) + 1,
+    a = bs("G05"),
+    i = ge("G01").filter((w) => Ae(ie(w, "area"))),
+    s = Object.fromEntries(i.map((w) => [ie(w, "area"), le(w, "investigadores") || 0])),
+    c = i.reduce((w, I) => w + (le(I, "investigadores") || 0), 0),
+    u = a ? ge("G05").filter((w) => Number.isFinite(le(w, "anio"))) : [],
+    f = a
+      ? [...new Set(u.map((w) => le(w, "anio")))].sort((w, I) => w - I)
+      : Array.from({ length: 5 }, (w, I) => t - 4 + I),
+    p = a ? f.filter((w) => w >= Math.max($t(e), f[0]) && w <= t) : f,
+    m = Object.fromEntries(
+      p.map((w) => [
+        w,
+        a ? le(u.find((I) => le(I, "anio") === w && /^total$/i.test(String(ie(I, "area")))), "tesis") : null,
+      ]),
+    ),
+    [g, h] = B.useState(t - 4),
+    [y, x] = B.useState(t),
+    [_, j] = B.useState("cantidad"),
+    S = a ? y - g + 1 : 5,
+    N = (w) => {
+      if (!a) {
+        const V = i.find((R) => ie(R, "area") === w);
+        return V ? le(V, "tutorias_doctorado_ventana") || 0 : NaN;
+      }
+      let I = 0,
+        V = !1;
+      for (const R of u) le(R, "anio") >= g && le(R, "anio") <= y && ie(R, "area") === w && (Number.isFinite(le(R, "tesis")) ? (I += le(R, "tesis")) : (V = !0));
+      return V && !I ? NaN : I;
+    },
+    E = i
+      .map((w, I) => {
+        const V = ie(w, "area"),
+          R = N(V),
+          U = R / S;
+        return {
+          nombre: V,
+          corto: V.replace(/^Ciencias\s+/, "").replace(/ y de la Salud| y Exactas| y Tecnología/, ""),
+          color: Ra(V, e.areas, I),
+          tesis: R,
+          valor: _ === "tasa" ? (100 * U) / (s[V] || 1) : U,
+          detalle: `${k(R)} tesis en ${g === y ? g : `${g}–${y}`}; ${k(s[V])} investigadores en el área hoy`,
+        };
+      })
+      .filter((w) => Number.isFinite(w.valor)),
+    M = a ? N("Total") : E.reduce((w, I) => w + I.tesis, 0),
+    A = { valor: _ === "tasa" ? (100 * (M / S)) / (c || 1) : E.length ? E.reduce((w, I) => w + I.valor, 0) / E.length : NaN },
+    T = g === y ? String(g) : `${g}–${y}`,
+    P = [...E].sort((w, I) => I.valor - w.valor),
+    D = ge("G01").reduce((w, I) => w + (le(I, "tutorias_doctorado_en_marcha") || 0), 0),
+    O = _ === "tasa" ? "tesis por año cada 100 investigadores" : "tesis por año";
+  return l.jsx(Me, {
+    numero: 7,
+    titulo: "La dirección de tesis doctorales varía entre áreas",
+    metodo: {
+      calculo: [
+        "Tesis por año = tesis de doctorado dirigidas y concluidas en el período elegido ÷ cantidad de años del período.",
+        "Cada 100 investigadores = tesis por año ÷ investigadores del área a la fecha de corte × 100.",
+      ],
+      decisiones: [
+        "Se cuentan registros de dirección declarados en CVUy: una tesis con dos cotutores del SNI cuenta dos veces.",
+        "El área es la de categorización actual de quien dirige; los investigadores son los actuales del área, también para años anteriores.",
+        "Los años con menos de 5 tesis en un área no se publican.",
+      ],
+    },
+    bajada: `Tesis de doctorado dirigidas por año en ${T}, total del SNI y posición de cada área en la escala`,
+    hojas: a ? ["G05", "G01"] : ["G01"],
+    esqueleto: "barras",
+    controles: l.jsx(it, {
+      etiqueta: "Medir",
+      valor: _,
+      onCambio: j,
+      opciones: [
+        { valor: "cantidad", texto: "Tesis por año" },
+        { valor: "tasa", texto: "Cada 100 investigadores" },
+      ],
+    }),
+    tabla: {
+      columnas: [
+        { clave: "nombre", titulo: "Área" },
+        { clave: "tesis", titulo: `Tesis ${T}`, num: !0, formato: k },
+        { clave: "anual", titulo: "Tesis por año", num: !0, formato: ze },
+        { clave: "tasa", titulo: "Por año cada 100 investigadores", num: !0, formato: ze },
+      ],
+      filas: [
+        { nombre: "Total del SNI", tesis: M, anual: M / S, tasa: (100 * (M / S)) / (c || 1) },
+        ...E.map((w) => ({ nombre: w.nombre, tesis: w.tesis, anual: w.tesis / S, tasa: (100 * (w.tesis / S)) / (s[w.nombre] || 1) })),
+      ],
+    },
+    nota: a
+      ? "Los años más recientes pueden estar incompletos: las tesis se cargan en CVUy después de defendidas."
+      : `La serie año a año se publica con la próxima actualización de los datos (hoja G05). Por ahora la escala mide el período ${t - 4}–${t}, que incluye ${t}, todavía incompleto.`,
+    muestra: l.jsx("p", { children: "Cuántas tesis de doctorado dirigen por año los investigadores del SNI y dónde se ubica cada área del conocimiento." }),
+    leer: l.jsx("p", {
+      children: a
+        ? "Arriba, la barra de tiempo: elija un año o arrastre para elegir varios. La escala mide tesis por año y cada punto es un área; al pasar el cursor aparece su valor junto a la regla. La línea punteada marca el promedio; con «Cada 100 investigadores» se comparan áreas de distinto tamaño."
+        : "La escala mide tesis por año y cada punto es un área; al pasar el cursor aparece su valor junto a la regla. La línea punteada marca el promedio; con «Cada 100 investigadores» se comparan áreas de distinto tamaño.",
+    }),
+    observamos: l.jsxs("p", {
+      children: [
+        "En ",
+        T,
+        " los investigadores del SNI dirigieron en promedio ",
+        l.jsx("strong", { children: ze(M / S) }),
+        " tesis de doctorado por año. ",
+        P[0] ? `${P[0].nombre} ocupa el extremo de la escala (${ze(P[0].valor)} ${O}) y ${P.at(-1).nombre} el inicio (${ze(P.at(-1).valor)}).` : "",
+        " Hoy hay ",
+        l.jsx("strong", { children: k(D) }),
+        " tutorías de doctorado en marcha.",
+      ],
+    }),
+    children: l.jsxs("div", {
+      className: "cinta8__marco",
+      children: [
+        l.jsxs("div", {
+          className: "cinta8__cabeza",
+          children: [
+            l.jsxs("p", {
+              className: "cinta8__cifra",
+              children: [
+                l.jsx("strong", { children: ze(_ === "tasa" ? A.valor : M / S) }),
+                " ",
+                O,
+                " en el SNI · ",
+                T,
+              ],
+            }),
+          ],
+        }),
+        l.jsx(CintaTesis8, { areas: E, total: A, modo: _, unidad: O, clave: `${_}` }),
+        l.jsxs("section", {
+          className: "cinta8__periodo",
+          "aria-label": "Período",
+          children: [
+            l.jsxs("div", {
+              className: "cinta8__periodo-cabeza",
+              children: [
+                l.jsxs("p", { children: [l.jsx("span", { className: "mp-ficha__rotulo", children: "Período" }), " ", l.jsx("b", { children: T })] }),
+                a
+                  ? l.jsx("div", {
+                      className: "cinta8__atajos",
+                      children: [
+                        ["Último año", t, t],
+                        ["Últimos 5 años", t - 4, t],
+                        ["Todo el período", p[0], t],
+                      ].map(([w, I, V]) =>
+                        l.jsx(
+                          "button",
+                          { type: "button", className: "flujo__quitar", "aria-pressed": g === I && y === V, onClick: () => (h(I), x(V)), children: w },
+                          w,
+                        ),
+                      ),
+                    })
+                  : null,
+              ],
+            }),
+            a &&
+              l.jsx(BarraTiempo8, {
+                anios: p,
+                totales: m,
+                desde: g,
+                hasta: y,
+                alCambiar: (w, I) => (h(w), x(I)),
+              }),
+            l.jsx("p", {
+              className: "cinta8__periodo-nota",
+              children: a
+                ? "Cada barra es un año y su alto, la cantidad de tesis. Haga clic en un año o arrastre para elegir varios; la escala de arriba se recalcula."
+                : `Por ahora se mide el período ${t - 4}–${t} completo (${t}, todavía parcial). La serie año a año, para elegir un año o un conjunto de años, se incorpora con la próxima actualización de los datos.`,
+            }),
+          ],
+        }),
+      ],
+    }),
+  });
+}
+function kPAnterior8() {
   var m, g, h, y, x, _;
   const [e, t] = B.useState(null),
     a = ge("G01")
@@ -33868,7 +37121,7 @@ function kP() {
       ? [{ etiqueta: `Total ${e}`, valor: (m = a.find((j) => j.etiqueta === e)) == null ? void 0 : m.valor, color: Ms }, ...f(e)]
       : a.map((j) => ({ ...j, elegible: u && j.etiqueta !== Le }));
   return l.jsx(Me, {
-    numero: 8,
+    numero: 7,
     titulo: "La dirección de tesis doctorales varía entre áreas",
     metodo: {
       calculo: ["Se cuentan las tutorías de tesis de doctorado concluidas entre 2022 y 2026 que los investigadores declaran en CVUy."],
@@ -34061,7 +37314,7 @@ function XP() {
     g = a[0],
     h = a[a.length - 1];
   return l.jsx(Me, {
-    numero: 9,
+    numero: 8,
     titulo: "La evolución de la producción",
     metodo: {
       calculo: [
@@ -34152,7 +37405,7 @@ function QP() {
       .map((h) => ({ a: h.nombre, r: m(h.nombre, t) / (m(h.nombre, 2005) || 1) }))
       .sort((h, y) => y.r - h.r);
   return l.jsx(Me, {
-    numero: 10,
+    numero: 9,
     titulo: a === "Áreas" ? "La producción crece en todas las áreas" : `La producción de ${a}, por subárea`,
     bajada:
       a === "Áreas"
@@ -34898,7 +38151,7 @@ function oU() {
     }),
     leer: l.jsx("p", {
       children:
-        "A la izquierda está el sector de origen y a la derecha el de destino; el grosor de cada banda es la cantidad de movimientos. Seleccione una década o presione reproducir para ver cómo cambian los circuitos.",
+        "A la izquierda está el sector de origen y a la derecha el de destino; el grosor de cada banda es la cantidad de movimientos. Al elegir un sector quedan solo sus movimientos, y los del otro lado se ordenan de mayor a menor. El mismo sector no aparece del otro lado porque solo se cuentan cambios de sector. Seleccione una década o presione reproducir para ver cómo cambian los circuitos.",
     }),
     observamos: l.jsxs("p", {
       children: [
@@ -35164,6 +38417,13 @@ function dU() {
           { nombre: "Mujeres", color: Wm, puntos: f },
           { nombre: s, color: Rv, puntos: c(s) },
         ],
+        referencia8: { y: 50, texto: "Paridad" },
+        brecha8: f.length > 1 && {
+          x: f.length - 1,
+          y1: (f.at(-1) ?? {}).y,
+          y2: (c(s).at(-1) ?? {}).y,
+          texto: `${k(Math.round(Math.abs(((c(s).at(-1) ?? {}).y ?? 0) - ((f.at(-1) ?? {}).y ?? 0))))} puntos de diferencia`,
+        },
       },
       e,
     ),
@@ -35235,7 +38495,7 @@ function fU() {
       ],
       filas: y.map((x) => (x.formato === H ? { ...x, a: Math.round(x.a), b: Math.round(x.b) } : x)),
     },
-    nota: "Compara a las mujeres y los varones que hoy integran el SNI. Los dos grupos tienen distinta composición por edad y por área; el gráfico no ajusta por esas variables, por lo que las diferencias no deben atribuirse solo al género.",
+    nota: "Compara a las mujeres y los varones que hoy integran el SNI. Los dos grupos tienen distinta composición por edad y por área; el gráfico no ajusta por esas variables, por lo que las diferencias no deben atribuirse solo al sexo.",
     muestra: l.jsx("p", {
       children:
         "Nueve indicadores de trayectoria, producción y formación para mujeres y para varones del SNI. En la vista por área se sigue un indicador en el total y en cada una de las seis áreas.",
@@ -35345,7 +38605,7 @@ function pU() {
   return l.jsx(Me, {
     numero: 22,
     titulo: "Aumentan los artículos arbitrados con autoría mixta",
-    bajada: "Artículos arbitrados según la composición por género de sus autores del SNI, por año",
+    bajada: "Artículos arbitrados por año según la autoría dentro del SNI: solo mujeres, solo varones o autoría mixta",
     hojas: ["F09"],
     esqueleto: "lineas",
     ancha: !0,
@@ -35353,10 +38613,10 @@ function pU() {
       columnas: [{ clave: "anio", titulo: "Año" }, ...i.map((m) => ({ clave: m.nombre, titulo: `${m.nombre} (%)`, num: !0, formato: k }))],
       filas: a.map((m, g) => ({ anio: m, ...Object.fromEntries(i.map((h) => [h.nombre, h.valores[g]])) })),
     },
-    nota: "Se cuentan artículos arbitrados únicos. El género es el que declara en su CV cada autor que integra el SNI; los coautores fuera del sistema no se consideran.",
+    nota: "Se cuentan artículos arbitrados únicos. Se toma el sexo registrado en CVUy de cada autor que integra el SNI; los coautores fuera del sistema no se consideran.",
     muestra: l.jsx("p", {
       children:
-        "Los artículos arbitrados de cada año según el género de sus autores que integran el SNI: solo varones, solo mujeres o autoría mixta (al menos una mujer y un varón del SNI).",
+        "Los artículos arbitrados de cada año según el sexo de sus autores que integran el SNI: solo varones, solo mujeres o autoría mixta (al menos una mujer y un varón del SNI).",
     }),
     leer: l.jsx("p", { children: "Cada línea es un tipo de composición, como porcentaje de los artículos arbitrados del año." }),
     observamos: l.jsxs("p", {
@@ -35600,8 +38860,8 @@ const Hn = (e) => {
   mS = [
     {
       id: "personas",
-      titulo: "Quiénes integran el SNI",
-      corto: "Personas",
+      titulo: "Composición del SNI",
+      corto: "Composición",
       figuras: [
         [1, "Quiénes integran el SNI"],
         [2, "Perfil de áreas"],
@@ -35617,50 +38877,49 @@ const Hn = (e) => {
             Ts().universo === "activos"
               ? "investigadores en categoría Activo (sin contar asociados ni eméritos)"
               : "investigadores —activos, asociados y eméritos—",
-            " en todas las áreas del conocimiento. La mitad son mujeres, la edad mediana es de ",
+            " de todas las áreas del conocimiento. La mitad son mujeres, la edad mediana es de ",
             k(Hn("Edad mediana")),
-            " años y ",
+            " años y el ",
             H(Hn("Con doctorado")),
-            " tiene doctorado. Este capítulo describe cómo se distribuyen entre niveles, áreas, sectores, edades y regiones del país.",
+            " tiene doctorado. Los gráficos muestran cómo se reparten entre niveles, áreas, sectores, edades y regiones del país.",
           ],
         }),
       Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(MP, {}), l.jsx(TP, {}), l.jsx(OP, {}), l.jsx(qP, {})] }),
     },
     {
       id: "formacion",
-      titulo: "Formación",
+      titulo: "Formación académica",
       corto: "Formación",
       figuras: [
         [5, "Formación máxima de los investigadores, por área"],
-        [6, "La formación doctoral se realiza cada vez más en Uruguay"],
-        [7, "Dónde obtuvieron el doctorado"],
-        [8, "La dirección de tesis doctorales varía entre áreas"],
+        [6, "Dónde obtuvieron el doctorado"],
+        [7, "La dirección de tesis doctorales varía entre áreas"],
       ],
       Intro: () =>
         l.jsxs("p", {
           children: [
-            "La formación doctoral es la puerta de entrada a la investigación. Hoy ",
+            "El doctorado es la puerta de entrada a la investigación. El ",
             H(Hn("Doctorados obtenidos en el exterior")),
-            " de los doctores del SNI se formó fuera del país, pero las generaciones recientes se doctoran mayoritariamente en Uruguay. A su vez, el sistema forma a las próximas generaciones dirigiendo tesis.",
+            " de los doctores del SNI se formó en el exterior, pero las generaciones recientes se doctoran cada vez más en Uruguay. El sistema, a su vez, forma a las generaciones siguientes a través de la dirección de tesis.",
           ],
         }),
-      Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(FP, { numero: 5 }), l.jsx(HP, {}), l.jsx(GP, {}), l.jsx(kP, {})] }),
+      Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(FP, { numero: 5 }), l.jsx(GP, {}), l.jsx(kP, {})] }),
     },
     {
       id: "produccion",
-      titulo: "Producción científica del SNI",
-      corto: "Producción del SNI",
+      titulo: "Producción científica",
+      corto: "Producción",
       relacionado: {
         analisis: "produccion",
         texto:
           "Esta sección cuenta lo que declaran las personas del SNI. La producción de todo el sistema —SNI y fuera del SNI, sin duplicados— se explora en el análisis",
       },
       figuras: [
-        [9, "La evolución de la producción"],
-        [10, "La producción crece en todas las áreas"],
+        [8, "La evolución de la producción"],
+        [9, "La producción crece en todas las áreas"],
+        [10, "Ítems por cada 100 investigadores del área"],
         [11, "Visibilidad internacional y acceso abierto por área"],
         [12, "Líneas de investigación activas"],
-        [13, "Ítems por cada 100 investigadores del área"],
       ],
       Intro: () =>
         l.jsxs("p", {
@@ -35677,18 +38936,17 @@ const Hn = (e) => {
                   .reduce((e, t) => e + (le(t, "publicaciones") || 0), 0),
               ),
             }),
-            " publicaciones únicas: el mismo período y la misma cifra del gráfico 9. Entre 2022 y 2026 se publicaron ",
+            " publicaciones únicas. Entre 2022 y 2026 se publicaron ",
             k(Hn("Artículos arbitrados únicos")),
-            " artículos arbitrados, ",
+            " artículos arbitrados, el ",
             H(Hn("Artículos 2022-2026 en WoS")),
-            " de ellos en revistas indexadas en las bases internacionales. Este capítulo muestra cómo creció la producción, cómo se publica y en qué se especializa cada campo.",
+            " en revistas indexadas en bases internacionales. Los gráficos muestran cómo creció la producción, dónde se publica y en qué se especializa cada área.",
           ],
         }),
-      Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(XP, {}), l.jsx(QP, {}), l.jsx(ZP, {}), l.jsx(KP, { numero: 12 }), l.jsx(ProdPorInv8, { numero: 13, filas: ge("C05_produccion_por"), universo: "SNI", quien: "personas del SNI, por su área de categorización" })] }),
+      Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(XP, {}), l.jsx(QP, {}), l.jsx(ProdPorInv8, { numero: 10, filas: ge("C05_produccion_por"), universo: "SNI", quien: "personas del SNI, por su área de categorización" }), l.jsx(ZP, {}), l.jsx(KP, { numero: 12 })] }),
     },
     {
       id: "proyectos",
-      base: 1,
       titulo: "Proyectos y financiamiento",
       corto: "Proyectos",
       figuras: [
@@ -35712,14 +38970,13 @@ const Hn = (e) => {
                   children: ["Entre 2022 y 2026 se iniciaron ", l.jsx("strong", { children: k(Hn("Proyectos iniciados")) }), " proyectos."],
                 }),
             " ",
-            "El financiamiento combina la agencia nacional, los fondos universitarios, la cooperación internacional y otras fuentes; una parte de los proyectos no declara financiador.",
+            "Se financian con fondos de la agencia nacional, de las universidades, de la cooperación internacional y de otras fuentes; una parte de los proyectos no declara financiador.",
           ],
         }),
       Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(eU, {}), l.jsx(nU, {})] }),
     },
     {
       id: "circulacion",
-      base: 1,
       titulo: "Trayectorias y movilidad",
       corto: "Trayectorias",
       figuras: [
@@ -35733,16 +38990,16 @@ const Hn = (e) => {
           children: [
             "Los investigadores trabajan en ",
             k(Hn("Instituciones principales distintas")),
-            " instituciones principales distintas, que aquí se agrupan por sector —academia, centros de investigación, sector público, empresas y exterior— sin comparar instituciones entre sí. Las carreras rara vez transcurren en un solo lugar: a partir de las trayectorias declaradas en los CV, este capítulo muestra dónde trabajaron, cómo se mueven entre sectores y con el exterior, y cuántas personas combinan vínculos en más de un sector a la vez.",
+            " instituciones principales, agrupadas aquí por sector —academia, centros de investigación, sector público, empresas y exterior— sin comparar instituciones entre sí. Las carreras rara vez transcurren en un solo lugar: las trayectorias declaradas en los CV muestran dónde trabajaron, cómo se movieron entre sectores y hacia el exterior, y cuántas personas combinan vínculos con más de un sector.",
           ],
         }),
       Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(aU, {}), l.jsx(oU, {}), l.jsx(iU, {}), l.jsx(rU, {})] }),
     },
     {
       id: "genero",
-      base: 1,
-      titulo: "Brechas de género",
-      corto: "Género",
+      titulo: "Mujeres y varones en la investigación",
+      corto: "Sexo",
+      aviso: Sx8,
       figuras: [
         [19, "La participación de las mujeres disminuye al subir de nivel"],
         [20, "Condiciones de trabajo y producción de mujeres y varones"],
@@ -35752,12 +39009,26 @@ const Hn = (e) => {
       Intro: () =>
         l.jsxs("p", {
           children: [
-            "El SNI está prácticamente en paridad: ",
+            "El SNI está casi en paridad: el ",
             H(Hn("Mujeres")),
-            " son mujeres. Pero la paridad del total convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en el liderazgo de proyectos. Este capítulo reúne los indicadores de género del diagnóstico.",
+            " son mujeres. Pero esa paridad convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en la dirección de proyectos.",
           ],
         }),
       Cuerpo: () => l.jsxs(l.Fragment, { children: [l.jsx(dU, {}), l.jsx(fU, {}), l.jsx(mU, {}), l.jsx(pU, {})] }),
+      Clave: () => l.jsx(dU, {}),
+      Apoyo: () => l.jsxs(l.Fragment, { children: [l.jsx(fU, {}), l.jsx(mU, {}), l.jsx(pU, {})] }),
+      cifras8: () => {
+        const filas = ge("F01").filter((h) => /muj/i.test(String(ie(h, "genero")))),
+          niv = yt(ge("F01"), "nivel")
+            .filter(Ae)
+            .sort((g, h) => q_.indexOf(g) - q_.indexOf(h)),
+          pct = (n) => le(filas.find((h) => ie(h, "nivel") === n), "pct");
+        return [
+          { valor: Hn("Mujeres"), texto: "de quienes integran el SNI son mujeres" },
+          { valor: pct(niv[0]), texto: `de las personas en ${niv[0] ?? "Iniciación"} son mujeres` },
+          { valor: pct(niv.at(-1)), texto: `de las personas en ${niv.at(-1) ?? "Nivel III"} son mujeres` },
+        ];
+      },
     },
   ],
   hU = [
@@ -35911,7 +39182,7 @@ function _U({ numero: e } = {}) {
         k(bU()),
         " personas no SNI con CV vigente frente a las ",
         k(yU()),
-        " del SNI: género, edad, formación, dedicación, vínculos, producción y proyectos.",
+        " del SNI: sexo, edad, formación, dedicación, vínculos, producción y proyectos.",
       ],
     }),
     leer: l.jsx("p", {
@@ -35955,7 +39226,28 @@ function jU({ numero: e } = {}) {
     },
     a = t(ge("A05")),
     i = t(ge("NC:A04")),
-    s = (c, u) => (100 * c[u]) / Object.values(c).reduce((f, p) => f + p, 0);
+    s = (c, u) => (100 * c[u]) / Object.values(c).reduce((f, p) => f + p, 0),
+    // Prototipo: proporción con posdoctorado entre quienes tienen doctorado (A05c en el SNI; NC:A04c cuando exista).
+    pd8 = (cod) => {
+      if (!bs(cod)) return null;
+      const r = ge(cod).filter((y) => !Ae(ie(y, "area")) || ie(y, "area") === Le || ie(y, "area") === "Total"),
+        rr = r.length ? r : ge(cod),
+        n = (x) => rr.filter((y) => y.formacion === x).reduce((q, y) => q + (le(y, "n") || 0), 0),
+        d = n("Doctorado") + n("Posdoctorado");
+      return d > 0 ? n("Posdoctorado") / d : null;
+    },
+    pS = pd8("A05c"),
+    pN = pd8("NC:A04c"),
+    partesDe = (gr) => {
+      const q = gr.nombre === jn ? pS : pN,
+        D = gr.valores.Doctorado || 0;
+      return q == null || !D
+        ? null
+        : [
+            { nombre: "Solo doctorado", n: D * (1 - q), color: "#25408d" },
+            { nombre: "Con posdoctorado", n: D * q, color: "#7f93c9" },
+          ];
+    };
   return l.jsx(Me, {
     numero: e ?? 5,
     titulo: "Formación máxima, dentro y fuera del SNI",
@@ -35995,7 +39287,11 @@ function jU({ numero: e } = {}) {
         { nombre: Sn, valores: i },
         { nombre: jn, valores: a },
       ],
-      categorias: bf.map((c, u) => ({ nombre: c, color: ["#25408d", "#0072bc", "#00a3e0", "#7ab800", "#c5d0db"][u] })),
+      categorias: bf.map((c, u) => ({
+        nombre: c,
+        color: ["#25408d", "#0072bc", "#00a3e0", "#7ab800", "#c5d0db"][u],
+        ...(c === "Doctorado" && (pS != null || pN != null) ? { aclaracion: () => "incluye posdoctorado · elija para ver el detalle", partes: partesDe } : {}),
+      })),
     }),
   });
 }
@@ -36023,7 +39319,7 @@ function SU({ numero: e } = {}) {
   return l.jsx(Me, {
     numero: e ?? 6,
     titulo: "Una población más joven y con más mujeres",
-    bajada: "Personas por tramo de edad y género, en el SNI y entre los no SNI",
+    bajada: "Personas por tramo de edad y sexo, en el SNI y entre los no SNI",
     hojas: ["B08", "NC:B05"],
     esqueleto: "piramide",
     tabla: {
@@ -36035,7 +39331,7 @@ function SU({ numero: e } = {}) {
       ],
       filas: Object.entries(t).flatMap(([s, c]) => Object.entries(c).map(([u, f]) => ({ grupo: s, tramo: u, ...f }))),
     },
-    muestra: l.jsx("p", { children: "La distribución por edad y género de las personas del SNI y de las no SNI con CV vigente." }),
+    muestra: l.jsx("p", { children: "La distribución por edad y sexo de las personas del SNI y de las no SNI con CV vigente." }),
     leer: l.jsx("p", {
       children:
         "Cada fila es un tramo de edad, con las mujeres a un lado y los varones al otro. Con «Total» se ve el conjunto de quienes investigan; seleccione un grupo para compararlos.",
@@ -36354,7 +39650,7 @@ function AU({ numero: e }) {
       },
       {
         clave: "genero",
-        nombre: "Género",
+        nombre: "Sexo",
         grupos: a(
           ge("NC:F04").map((j) => ({ etiqueta: ie(j, "genero"), n: le(j, "investigadores") })),
           (j) => (Ro(j.etiqueta) ? Nn.Mujeres : Nn.Hombres),
@@ -36371,7 +39667,7 @@ function AU({ numero: e }) {
   return l.jsx(Me, {
     numero: e,
     titulo: "Quiénes investigan fuera del SNI",
-    bajada: "Personas no SNI con CV vigente según área, sector y género. Cada punto representa a cinco personas.",
+    bajada: "Personas no SNI con CV vigente según área, sector y sexo. Cada punto representa a cinco personas.",
     hojas: ["NC:A02", "NC:D02", "NC:F04", "NC:B05"],
     esqueleto: "unidades",
     ancha: !0,
@@ -36383,12 +39679,12 @@ function AU({ numero: e }) {
       ],
       filas: s.flatMap((j) => j.grupos.map((S) => ({ agrupacion: j.nombre, etiqueta: S.etiqueta, n: S.n }))),
     },
-    nota: "Las personas sin área, sector, género o edad informados cuentan en el total pero no se dibujan en esa agrupación.",
+    nota: "Las personas sin área, sector, sexo o edad informados cuentan en el total pero no se dibujan en esa agrupación.",
     muestra: l.jsxs("p", {
       children: [
         "Las ",
         k(wm("Investigadores con CV vigente")),
-        " personas no SNI con el CV actualizado en los últimos dos años, agrupadas por área del conocimiento, sector de su institución principal, género o tramo de edad.",
+        " personas no SNI con el CV actualizado en los últimos dos años, agrupadas por área del conocimiento, sector de su institución principal, sexo o tramo de edad.",
       ],
     }),
     leer: l.jsx("p", {
@@ -36669,6 +39965,213 @@ const hc = [
   { valor: "tutorias_maestria_en_marcha", texto: "Maestría en marcha" },
   { valor: "tutorias_doctorado_en_marcha", texto: "Doctorado en marcha" },
 ];
+// Prototipo: espejo fuera del SNI de «Dónde obtuvieron el doctorado» (une los anteriores 11 y 12).
+function DocNC8({ numero: e }) {
+  const t = Ze(),
+    ru = /inglaterra|escocia|gran breta|reino unido/i,
+    filas = ge("NC:H01").filter((r) => r.form_max_nivel === "Doctorado" && Ae(ie(r, "pais"))),
+    total = filas.reduce((q, r) => q + (le(r, "n") || 0), 0),
+    uy = filas.filter((r) => /uruguay/i.test(ie(r, "pais"))).reduce((q, r) => q + (le(r, "n") || 0), 0),
+    mp = new Map();
+  for (const r of filas) {
+    const P = ie(r, "pais");
+    if (/uruguay/i.test(P) || !(le(r, "n") > 0)) continue;
+    const C = ru.test(P) ? "Reino Unido" : P;
+    mp.set(C, (mp.get(C) ?? 0) + le(r, "n"));
+  }
+  const paises = [...mp].map(([C, n]) => ({ clave: C, n })).sort((q, w) => w.n - q.n),
+    regiones = zP
+      .map((R) => {
+        const T = paises.filter((P) => $P(P.clave) === R.id);
+        return { clave: R.nombre, id: R.id, color: R.color, n: T.reduce((q, w) => q + w.n, 0), paises: T };
+      })
+      .filter((R) => R.n > 0)
+      .sort((q, w) => w.n - q.n),
+    lugares = [
+      { clave: "Uruguay", n: uy, color: "#1a2d66" },
+      { clave: "Exterior", n: total - uy, color: "#0077a8" },
+    ],
+    pa = ge("NC:H01b").filter((r) => Ae(ie(r, "area"))),
+    hayAreas = pa.length > 0,
+    areasDe = hayAreas
+      ? (nombre, nivel) => {
+          const M8 = new Map(),
+            R = regiones.find((q) => q.clave === nombre),
+            ok = (P) => {
+              const C = ru.test(P) ? "Reino Unido" : P;
+              return nivel === "lugar" ? (nombre === "Uruguay" ? /uruguay/i.test(P) : !/uruguay/i.test(P)) : nivel === "region" ? !!R && R.paises.some((z) => z.clave === C) : C === nombre;
+            };
+          for (const r of pa) ok(ie(r, "pais")) && M8.set(ie(r, "area"), (M8.get(ie(r, "area")) ?? 0) + (le(r, "n") || 0));
+          return [...M8].map(([A, n], D) => ({ area: A, n, color: Ra(A, t.areas, D) })).filter((q) => q.n > 0).sort((q, w) => w.n - q.n);
+        }
+      : null,
+    porArea = hayAreas
+      ? (() => {
+          const M8 = new Map();
+          for (const r of pa) {
+            const q = M8.get(ie(r, "area")) ?? { area: ie(r, "area"), uy: 0, ex: 0 };
+            (/uruguay/i.test(ie(r, "pais")) ? (q.uy += le(r, "n") || 0) : (q.ex += le(r, "n") || 0), M8.set(q.area, q));
+          }
+          return [...M8.values()].filter((q) => q.uy + q.ex >= 10).sort((q, w) => w.uy / (w.uy + w.ex) - q.uy / (q.uy + q.ex));
+        })()
+      : null,
+    // Tendencia por cohorte: no SNI frente al SNI (como el gráfico anterior).
+    coh = (d) => {
+      const m = {};
+      for (const y of yt(d, "quinquenio")) {
+        if (!Ae(y) || Number(String(y).slice(0, 4)) < 1990 || Number(String(y).slice(0, 4)) > En(t) - 4) continue;
+        const x = d.filter((S) => ie(S, "quinquenio") === y),
+          a1 = le(x.find((S) => /uru/i.test(ie(S, "lugar"))), "n"),
+          b1 = le(x.find((S) => !/uru/i.test(ie(S, "lugar"))), "n");
+        Number.isFinite(a1) && Number.isFinite(b1) && a1 + b1 >= 10 && (m[y] = (100 * a1) / (a1 + b1));
+      }
+      return m;
+    },
+    cS = coh(ge("B05")),
+    cN = coh(ge("NC:B03")),
+    qs = Object.keys(cS).sort(),
+    et = (q) => `${q.slice(0, 4)}–${q.slice(7, 9)}`,
+    pts = (m) => qs.map((q, g) => ({ x: g, y: m[q] })).filter((q) => Number.isFinite(q.y)),
+    ult = qs.at(-1),
+    pri = qs.find((q) => Number.isFinite(cN[q])),
+    top = paises.slice(0, 4).map((q) => q.clave),
+    pu = (r) => H((100 * r.uy) / (r.uy + r.ex || 1)),
+    tend = l.jsxs("div", {
+      className: "tend-uy8",
+      children: [
+        l.jsxs("div", {
+          className: "tend-uy8__cabeza",
+          children: [l.jsx("p", { className: "mp-ficha__rotulo", children: "Tendencia por cohorte" }), l.jsx("h4", { children: "Porcentaje de cada cohorte de doctores que obtuvo el título en Uruguay, fuera y dentro del SNI" })],
+        }),
+        l.jsx(Wg, {
+          categorias: qs.map(et),
+          formato: H,
+          yMax: 100,
+          alto: 250,
+          referencia8: { y: 50, texto: "" },
+          series: [
+            { nombre: Sn, color: np, puntos: pts(cN) },
+            { nombre: jn, color: tp, puntos: pts(cS) },
+          ],
+        }),
+        l.jsx("p", { className: "tend-uy8__lectura", children: "Cada punto es un quinquenio de obtención del título; la línea punteada marca la mitad. Se omiten las cohortes con menos de 10 doctores." }),
+      ],
+    });
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Dónde obtuvieron el doctorado",
+    bajada: "Doctores no SNI según dónde obtuvieron el título: en Uruguay o en el exterior, la tendencia por cohorte frente al SNI y las regiones y países del exterior",
+    hojas: hayAreas ? ["NC:H01", "NC:B03", "B05", "NC:H01b"] : ["NC:H01", "NC:B03", "B05"],
+    esqueleto: "barras",
+    tabla: {
+      columnas: [
+        { clave: "region", titulo: "Región" },
+        { clave: "clave", titulo: "País" },
+        { clave: "n", titulo: "Doctores", num: !0, formato: k },
+      ],
+      filas: [{ region: "Uruguay", clave: "Uruguay", n: uy }, ...regiones.flatMap((R) => R.paises.map((P) => ({ region: R.clave, ...P })))],
+    },
+    metodo: {
+      decisiones: [
+        "Inglaterra, Escocia y Gran Bretaña se suman como Reino Unido.",
+        "Tendencia: cohortes según el quinquenio de obtención del título, con al menos 10 doctores; se compara con el SNI.",
+        ...(hayAreas ? [] : ["El reparto por área de quienes se doctoraron en cada lugar se incorpora con la próxima actualización de los datos."]),
+      ],
+    },
+    nota: "Haberse formado afuera no implica trabajar hoy en el exterior. Este gráfico reúne los anteriores «Doctorados obtenidos en Uruguay, por cohorte» y «Dónde obtuvieron el doctorado».",
+    muestra: l.jsx("p", { children: "Dónde obtuvieron el doctorado las personas no SNI que tienen ese título como máxima formación: en Uruguay o en el exterior, cómo cambió por cohorte y a qué regiones y países fueron." }),
+    leer: l.jsx("p", {
+      children: "Use las tres pestañas de arriba: «Resumen» (el anillo), «En Uruguay» (la tendencia por cohorte, fuera y dentro del SNI) y «En el exterior» (regiones y países). Cada vista empieza con una frase que resume lo principal. El anillo también lleva a cada vista.",
+    }),
+    observamos: l.jsxs("p", {
+      children: [
+        "De ",
+        k(total),
+        " doctores no SNI, el ",
+        l.jsx("strong", { children: H((100 * uy) / (total || 1)) }),
+        " obtuvo el título en Uruguay. ",
+        ult && Number.isFinite(cN[ult]) ? `En la cohorte ${et(ult)}, ${H(cN[ult])} de los nuevos doctores no SNI se formó en el país, frente a ${H(cS[ult])} en el SNI. ` : "",
+        "Los destinos externos más frecuentes son ",
+        top.join(", "),
+        ".",
+      ],
+    }),
+    children: l.jsx(Doc8, {
+      lugares,
+      regiones,
+      areasDe,
+      total,
+      porArea,
+      tendencia: tend,
+      quien: "doctores no SNI",
+      titulares: {
+        resumen: `El ${H((100 * uy) / (total || 1))} de los doctores no SNI obtuvo el título en Uruguay y el ${H((100 * (total - uy)) / (total || 1))} en el exterior.${porArea && porArea.length > 1 ? ` La proporción va de ${pu(porArea[0])} en ${porArea[0].area} a ${pu(porArea.at(-1))} en ${porArea.at(-1).area}.` : ""}`,
+        uruguay: pri && ult ? `La formación en el país crece fuera del SNI: ${H(cN[pri])} en la cohorte ${et(pri)} y ${H(cN[ult])} en ${et(ult)} (en el SNI, ${H(cS[ult])}).` : "Doctorados obtenidos en Uruguay, por cohorte.",
+        exterior: regiones.length > 1 ? `${regiones[0].clave} (${H((100 * regiones[0].n) / (total || 1))}) y ${regiones[1].clave} (${H((100 * regiones[1].n) / (total || 1))}) concentran la formación en el exterior; los países más frecuentes son ${top.join(", ")}.` : "Doctorados obtenidos en el exterior.",
+      },
+    }),
+  });
+}
+// Prototipo: espejo fuera del SNI de la escala de tesis (tutorías por cada 100 personas, por área).
+function TesisNC8({ numero: e }) {
+  const t = Ze(),
+    [a, i] = B.useState(hc[0].valor),
+    s = ge("NC:G01").filter((m) => Ae(ie(m, "area"))),
+    c = (m) => s.reduce((g, h) => g + (le(h, m) || 0), 0),
+    areas = s
+      .map((m, g) => {
+        const V = ie(m, "area");
+        return {
+          nombre: V,
+          corto: V.replace(/^Ciencias\s+/, "").replace(/ y de la Salud| y Exactas| y Tecnología/, ""),
+          color: Ra(V, t.areas, g),
+          valor: (100 * (le(m, a) || 0)) / (le(m, "investigadores") || 1),
+          detalle: `${k(le(m, a))} tutorías; ${k(le(m, "investigadores"))} personas`,
+        };
+      })
+      .filter((m) => Number.isFinite(m.valor)),
+    tot = { valor: (100 * c(a)) / (c("investigadores") || 1) },
+    u = hc.find((m) => m.valor === a),
+    P = [...areas].sort((m, g) => g.valor - m.valor);
+  return l.jsx(Me, {
+    numero: e,
+    titulo: "Dirección de tesis por área",
+    bajada: "Tutorías de tesis por cada 100 personas no SNI, total y posición de cada área en la escala",
+    hojas: ["NC:G01"],
+    esqueleto: "barras",
+    controles: l.jsx(it, { etiqueta: "Tutorías", valor: a, onCambio: i, opciones: hc }),
+    tabla: {
+      columnas: [
+        { clave: "etiqueta", titulo: "Área" },
+        ...hc.map((m) => ({ clave: m.valor, titulo: m.texto, num: !0, formato: k })),
+        { clave: "investigadores", titulo: "Personas", num: !0, formato: k },
+      ],
+      filas: s.map((m) => ({ etiqueta: ie(m, "area"), investigadores: le(m, "investigadores"), ...Object.fromEntries(hc.map((g) => [g.valor, le(m, g.valor)])) })),
+    },
+    nota: "Se cuentan registros de tutoría declarados en los CV a lo largo de toda la trayectoria (concluidas) o vigentes (en marcha).",
+    muestra: l.jsx("p", { children: "Cuántas tesis y trabajos finales dirigieron o dirigen las personas no SNI, por cada 100 personas de cada área: de grado, de maestría y de doctorado." }),
+    leer: l.jsx("p", {
+      children: "Elija el tipo de tutoría. La escala mide tutorías por cada 100 personas y cada punto es un área; al pasar el cursor se resalta su etiqueta y aparece el valor junto a la regla. La línea punteada marca el total.",
+    }),
+    observamos: l.jsxs("p", {
+      children: [
+        "En ",
+        u.texto.toLowerCase(),
+        " hay ",
+        l.jsx("strong", { children: ze(tot.valor) }),
+        " tutorías cada 100 personas no SNI. ",
+        P[0] ? `${P[0].nombre} ocupa el extremo de la escala (${ze(P[0].valor)}) y ${P.at(-1).nombre} el inicio (${ze(P.at(-1).valor)}).` : "",
+      ],
+    }),
+    children: l.jsxs("div", {
+      className: "cinta8__marco",
+      children: [
+        l.jsxs("p", { className: "cinta8__cifra", children: [l.jsx("strong", { children: ze(tot.valor) }), ` ${u.texto.toLowerCase()} cada 100 personas no SNI`] }),
+        l.jsx(CintaTesis8, { areas, total: tot, modo: "tasa", unidad: "tutorías cada 100 personas", clave: a, rotuloProm: "Total no SNI" }),
+      ],
+    }),
+  });
+}
 function qU({ numero: e }) {
   var f, p;
   const [t, a] = B.useState(hc[0].valor),
@@ -37420,8 +40923,8 @@ function kU({ numero: e }) {
     };
   return l.jsx(Me, {
     numero: e,
-    titulo: "Composición por género de la autoría",
-    bajada: "Publicaciones por año según el género de las personas no SNI que las registran",
+    titulo: "Publicaciones según la composición de la autoría",
+    bajada: "Publicaciones por año según el sexo de las personas no SNI que las registran",
     hojas: ["NC:F06"],
     esqueleto: "barras",
     ancha: !0,
@@ -37429,7 +40932,7 @@ function kU({ numero: e }) {
       columnas: [{ clave: "anio", titulo: "Año" }, ...$0.map((f) => ({ clave: f.nombre, titulo: f.nombre, num: !0, formato: k }))],
       filas: s.map((f) => ({ anio: f, ...c[f] })),
     },
-    nota: "Se considera el género de los autores no SNI con CV vigente; los coautores externos no se cuentan, por lo que las publicaciones mixtas están subestimadas.",
+    nota: "Se considera el sexo registrado en CVUy de los autores no SNI con CV vigente; los coautores externos no se cuentan, por lo que las publicaciones mixtas están subestimadas.",
     muestra: l.jsx("p", {
       children: "Las publicaciones de cada año según si las registran solo mujeres, solo varones o ambos, entre las personas no SNI.",
     }),
@@ -37476,7 +40979,7 @@ function YU({ numero: e }) {
     .sort((x, _) => x.a - x.b - (_.a - _.b));
   return l.jsx(Me, {
     numero: e,
-    titulo: "La brecha de género varía según el área",
+    titulo: "Las diferencias entre mujeres y varones varían según el área",
     bajada: "Indicadores de mujeres y varones no SNI, total y por área",
     hojas: ["NC:F05", "NC:F04"],
     esqueleto: "barras",
@@ -37658,24 +41161,44 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
   _S = [
     {
       id: "depuracion",
-      titulo: "Universo",
+      titulo: "Universo de análisis",
       corto: "Universo",
-      figuras: [
-        [1, "El SNI y los no SNI en diez indicadores", _U],
-      ],
+      // v42: el universo se explica antes de los gráficos y no lleva número.
+      figuras: [],
+      cuerpo8: UniversoNC11,
       Intro: () =>
-        l.jsxs("p", {
-          children: [
-            "Este análisis reúne a las personas que registran su trayectoria en CVUy sin integrar el SNI y que actualizaron su CV en los últimos 24 meses: ",
-            l.jsx("strong", { children: k(St("Investigadores con CV vigente")) }),
-            " personas, a las que aquí se llama «no SNI». Todos los gráficos se refieren a ellas. Este primer capítulo las compara con el SNI.",
-          ],
-        }),
+        bs("NC:A07")
+          ? l.jsxs("p", {
+              children: [
+                "No a todos los perfiles de CVUy se puede acceder, y no todas las personas con un perfil accesible registran actividad de investigación reciente. La animación muestra, paso a paso, cómo se delimita la población de este informe.",
+              ],
+            })
+          : l.jsxs("p", {
+              children: [
+                "Este análisis reúne a las personas que registran su trayectoria en CVUy sin integrar el SNI y que actualizaron su CV en los últimos 24 meses: ",
+                l.jsx("strong", { children: k(St("Investigadores con CV vigente")) }),
+                " personas, a las que aquí se llama «no SNI». Todos los gráficos se refieren a ellas. Este primer capítulo las compara con el SNI.",
+              ],
+            }),
+    },
+    {
+            id: "grupos",
+            titulo: "Perfiles de investigación",
+            corto: "Perfiles",
+            figuras: [
+              [1, "Los cuatro perfiles de investigación, hito a hito", PerfilesNC10],
+              [1, "Los perfiles por área", GruposAreaNC8],
+            ],
+            Intro: () =>
+              l.jsx("p", {
+                children:
+                  "Fuera del SNI conviven perfiles de investigación muy distintos. Para explicar esa diversidad, cada persona se clasifica según el hito más alto que alcanzó: perfil inicial (todavía sin artículos arbitrados; incluye becarios y tesistas), en desarrollo (publicó artículos arbitrados), afianzado (dirigió proyectos) y destacado (dirigió tesis de posgrado). Como los hitos se acumulan en escalera, cada persona pertenece a un solo perfil.",
+              }),
     },
     {
       id: "personas",
-      titulo: "Quiénes son",
-      corto: "Personas",
+      titulo: "Composición de la población",
+      corto: "Composición",
       figuras: [
         [4, "Quiénes investigan fuera del SNI", AU],
         [5, "Cada área y sector tiene un perfil propio", TU],
@@ -37685,32 +41208,31 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
       Intro: () =>
         l.jsxs("p", {
           children: [
-            "Las personas no SNI son una población joven y mayoritariamente femenina: ",
+            "La población no SNI es joven y mayoritariamente femenina: el ",
             H(St("Mujeres")),
             " son mujeres y la edad mediana es de ",
             k(St("Edad mediana")),
-            " años. Este capítulo describe cómo se distribuyen entre áreas, sectores, géneros y edades, y qué las distingue del SNI.",
+            " años. Los gráficos muestran cómo se reparte entre áreas, sectores, sexos y edades, y en qué se diferencia del SNI.",
           ],
         }),
     },
     {
       id: "formacion",
-      titulo: "Formación",
+      titulo: "Formación académica",
       corto: "Formación",
       figuras: [
         [8, "Formación máxima, dentro y fuera del SNI", jU],
         [9, "Predominan la maestría y el grado", wU],
         [10, "Una comunidad en formación de posgrado", IU],
-        [11, "Doctorados obtenidos en Uruguay, por cohorte", MU],
-        [12, "Dónde obtuvieron el doctorado", OU],
-        [13, "Dirección de tesis por área", qU],
+        [11, "Dónde obtuvieron el doctorado", DocNC8],
+        [12, "Dirección de tesis por área", TesisNC8],
       ],
       Intro: () =>
         l.jsxs("p", {
           children: [
-            "Solo ",
+            "Solo el ",
             H(St("Con doctorado")),
-            " tiene doctorado: la maestría y el grado son las formaciones más frecuentes. Muchas personas siguen estudiando, y quienes ya tienen posgrado dirigen tesis de grado y de maestría. Este capítulo muestra la formación alcanzada, la que está en curso y dónde se obtuvo.",
+            " tiene doctorado: la maestría y el grado son las formaciones más frecuentes. Muchas personas siguen estudiando, y quienes ya tienen un posgrado dirigen tesis de grado y de maestría. Los gráficos muestran la formación alcanzada, la que está en curso y dónde se obtuvo el doctorado.",
           ],
         }),
     },
@@ -37729,9 +41251,9 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
           children: [
             "Las personas no SNI trabajan en ",
             k(St("Instituciones principales distintas")),
-            " instituciones principales distintas, que aquí se agrupan por sector sin compararlas entre sí. ",
+            " instituciones principales, agrupadas aquí por sector sin compararlas entre sí. El ",
             H(St("Con vínculo activo en empresas")),
-            " tiene un vínculo activo con empresas y solo ",
+            " tiene un vínculo activo con empresas y solo el ",
             H(St("Con dedicación total")),
             " trabaja con dedicación total.",
           ],
@@ -37739,8 +41261,8 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
     },
     {
       id: "produccion",
-      titulo: "Producción científica fuera del SNI",
-      corto: "Producción fuera del SNI",
+      titulo: "Producción científica",
+      corto: "Producción",
       relacionado: {
         analisis: "produccion",
         texto:
@@ -37750,20 +41272,20 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
         [18, "La producción, dentro y fuera del SNI", CU],
         [19, "La evolución de la producción", LU],
         [20, "Tipos de producción a lo largo del tiempo", zU],
-        [21, "La producción 2022–2026, por tipo y calidad", $U],
-        [22, "Indexación y acceso abierto por área", PU],
-        [23, "Ítems por cada 100 investigadores del área", ProdPorInvNC8],
+        [21, "Ítems por cada 100 investigadores del área", ProdPorInvNC8],
+        [22, "La producción 2022–2026, por tipo y calidad", $U],
+        [23, "Indexación y acceso abierto por área", PU],
       ],
       Intro: () =>
         l.jsxs("p", {
           children: [
             "Entre 2022 y 2026 las personas no SNI publicaron ",
             l.jsx("strong", { children: k(St("Artículos arbitrados 2022-2026")) }),
-            " artículos arbitrados, ",
+            " artículos arbitrados, el ",
             H(St("Artículos 2022-2026 en WoS")),
-            " de ellos en revistas de WoS o Scopus. Pero la producción está concentrada: ",
+            " en revistas de WoS o Scopus. Pero la producción está concentrada: el ",
             H(St("Sin artículos arbitrados")),
-            " no publicó ningún artículo arbitrado en esos años, y los trabajos en eventos y la producción técnica pesan tanto como los artículos.",
+            " no publicó ningún artículo arbitrado en ese período, y los trabajos en eventos y la producción técnica pesan tanto como los artículos.",
           ],
         }),
     },
@@ -37796,28 +41318,29 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
                   ],
                 }),
             " ",
-            "Este capítulo muestra cuántos empiezan cada año y cómo se financian.",
+            "Los gráficos muestran cuántos se inician cada año y cómo se financian.",
           ],
         }),
     },
     {
       id: "genero",
-      titulo: "Brechas de género",
-      corto: "Género",
+      titulo: "Mujeres y varones en la investigación",
+      corto: "Sexo",
+      aviso: Sx8,
       figuras: [
         [26, "Condiciones de trabajo y producción de mujeres y varones", HU],
-        [27, "La brecha de género varía según el área", YU],
+        [27, "Las diferencias entre mujeres y varones varían según el área", YU],
         [28, "Subáreas feminizadas y masculinizadas", GU],
-        [29, "Composición por género de la autoría", kU],
+        [29, "Publicaciones según la composición de la autoría", kU],
       ],
       Intro: () =>
         l.jsxs("p", {
           children: [
-            "Fuera del SNI las mujeres son mayoría: ",
+            "Fuera del SNI las mujeres son mayoría: el ",
             H(St("Mujeres")),
-            ", frente a ",
+            ", frente al ",
             H(St("Mujeres", "A01")),
-            " dentro del sistema. Este capítulo compara sus condiciones con las de los varones y muestra en qué campos la mayoría femenina se acentúa o se invierte.",
+            " dentro del sistema. Al comparar sus condiciones con las de los varones se ve en qué áreas esa mayoría se acentúa y en cuáles se invierte.",
           ],
         }),
     },
@@ -37825,11 +41348,13 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
     .map(JU)
     .map((e) => ({
       ...e,
-      Cuerpo: () =>
-        e.figuras.map((t) => {
-          const a = t[2];
-          return l.jsx(a, { numero: t[0] }, t[0]);
-        }),
+      Cuerpo: e.cuerpo8
+        ? () => l.jsx(e.cuerpo8, {})
+        : () =>
+            e.figuras.map((t) => {
+              const a = t[2];
+              return l.jsx(a, { numero: t[0] }, t[0]);
+            }),
       figuras: e.figuras.map(([t, a]) => [t, a]),
     }));
 function WU() {
@@ -37858,6 +41383,7 @@ function WU() {
         cifras: a,
         aviso: l.jsx(fS, { tipo: "no-categorizados" }),
       }),
+      l.jsx(PegadoNC8, {}),
       l.jsxs("div", {
         id: "relato",
         children: [
@@ -37873,7 +41399,7 @@ function WU() {
               ],
               [
                 "Universo",
-                "Se consideran «no SNI» las personas con CV de acceso abierto en CVUy que no integran el SNI y lo actualizaron en los últimos 24 meses. Todos los gráficos se refieren a ellas; la producción y los proyectos son los que declaran.",
+                "Se consideran «no SNI» las personas con CV de acceso abierto en CVUy que no integran el SNI y registran actividad de investigación en los últimos cinco años. El primer capítulo parte de todos los perfiles creados en CVUy y explica, paso a paso, a cuántos se pudo acceder, cuántos registran actividad de investigación y por qué el resto no lo está. Todos los gráficos describen a esta población; los perfiles (inicial, en desarrollo, afianzado, destacado) se presentan en su propio capítulo. La producción y los proyectos son los que declaran.",
               ],
               [
                 "Datos agregados",
@@ -41473,12 +44999,8 @@ function eF() {
                       "aria-hidden": "true",
                       children: [l.jsx("i", {}), l.jsx("i", {}), l.jsx("i", {})],
                     }),
-                    l.jsx("span", { className: "portal-panel__n", "aria-hidden": "true", children: String(p + 1).padStart(2, "0") }),
                     l.jsx("span", { className: "portal-panel__icono", "aria-hidden": "true", children: l.jsx(ev, { inicio: p * 3 }) }),
-                    l.jsxs("span", {
-                      className: "portal-panel__eyebrow",
-                      children: [f.eyebrow, f.ejemplo && l.jsx("em", { children: "datos de ejemplo" })],
-                    }),
+                    f.ejemplo && l.jsx("span", { className: "portal-panel__eyebrow", children: l.jsx("em", { children: "datos de ejemplo" }) }),
                     l.jsx("span", { className: "portal-panel__titulo", children: f.titulo }),
                     l.jsxs("span", {
                       className: "portal-panel__cifra",
@@ -42970,12 +46492,12 @@ function _F({ numero: e }) {
       numero: e,
       id: "eco-capacidades-humanas",
       titulo: "Qué capacidades humanas reúne cada tipo de institución",
-      bajada: "Formación, género, edad y nivel del SNI de los investigadores vinculados a cada tipo de institución",
+      bajada: "Formación, sexo, edad y nivel del SNI de los investigadores vinculados a cada tipo de institución",
       metodo: uo.capacidades,
       children: l.jsx("p", {
         className: "mp-vacio",
         children:
-          "Este gráfico aparece al actualizar los datos con la versión actual del script, que agrega el nivel del SNI, la formación, la edad y el género de los investigadores de cada institución.",
+          "Este gráfico aparece al actualizar los datos con la versión actual del script, que agrega el nivel del SNI, la formación, la edad y el sexo de los investigadores de cada institución.",
       }),
     });
   const x = i8.find((X) => X.clave === i),

@@ -32,7 +32,7 @@
   "sni": {
    "nombre": "Sistema Nacional de Investigadores",
    "universo": "Personas categorizadas en el SNI (el 99,8 % de los perfiles)",
-   "descripcion": "Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué brechas de género persisten.",
+   "descripcion": "Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten.",
    "subtitulo": null,
    "bajada": null
   },
@@ -72,6 +72,8 @@
    "logo": "marca/une-vertical.png"
   },
   "historia_desde": 1990,
+  "perfiles_cvuy": 32218,
+  "_perfiles_cvuy": "Perfiles creados en CVUy por personas que no integran el SNI (dato informado por la UNE). Se usa en la explicación del universo fuera del SNI: perfiles creados → perfiles con acceso → personas con actividad. Si se deja vacío, la explicación empieza en los perfiles con acceso.",
   "areas": [
    {
     "id": "naturales",
@@ -226,7 +228,7 @@
     "indicadores": "% menores de 40, % de 65 y más, investigadores en Iniciación por cada nivel III."
    },
    {
-    "titulo": "Equidad de género",
+    "titulo": "Mujeres y varones",
     "indicadores": "% mujeres en el total frente al nivel III, y responsables de proyectos."
    },
    {
@@ -296,8 +298,8 @@
     "texto": "Las áreas difieren en cómo publican y forman investigadores. Conviene comparar dentro de una misma área y mirar tamaño, edad y misión institucional. La indexación mide presencia en bases de revistas; no resume calidad ni permite ordenar instituciones."
    },
    {
-    "titulo": "Cómo leer las brechas de género",
-    "texto": "El género es el registrado en CVUy. Los porcentajes por nivel describen grupos diferentes en el presente; no muestran cuántas personas ascendieron. Para interpretar diferencias en liderazgo y reconocimiento hay que considerar también área, edad y trayectoria."
+    "titulo": "Cómo leer las diferencias entre mujeres y varones",
+    "texto": "La identidad de género no se releva en el CVUy; por eso se presenta el sexo registrado. Los porcentajes por nivel describen grupos diferentes en el presente; no muestran cuántas personas ascendieron. Para interpretar diferencias en liderazgo y reconocimiento hay que considerar también área, edad y trayectoria."
    },
    {
     "titulo": "Qué significa un dato faltante",
@@ -355,8 +357,8 @@
    "intro": "Los investigadores trabajan en 37 instituciones principales distintas, que aquí se agrupan por sector —academia, centros de investigación, sector público, empresas y exterior— sin comparar instituciones entre sí. Las carreras rara vez transcurren en un solo lugar: a partir de las trayectorias declaradas en los CV, este capítulo muestra dónde trabajaron, cómo se mueven entre sectores y con el exterior, y cuántas personas combinan vínculos en más de un sector a la vez."
   },
   "sni/genero": {
-   "titulo": "Brechas de género",
-   "intro": "El SNI está prácticamente en paridad: 49 % son mujeres. Pero la paridad del total convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en el liderazgo de proyectos. Este capítulo reúne los indicadores de género del diagnóstico."
+   "titulo": "Mujeres y varones en la investigación",
+   "intro": "El SNI está prácticamente en paridad: 49 % son mujeres. Pero la paridad del total convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en el liderazgo de proyectos. Este capítulo reúne los indicadores del diagnóstico desagregados por sexo."
   },
   "no-categorizados/depuracion": {
    "titulo": "Universo y actividad",
@@ -364,7 +366,7 @@
   },
   "no-categorizados/personas": {
    "titulo": "Quiénes son",
-   "intro": "Las personas no SNI son una población joven y mayoritariamente femenina: 60 % son mujeres y la edad mediana es de 39 años. Este capítulo describe cómo se distribuyen entre áreas, sectores, géneros y edades, y qué las distingue del SNI."
+   "intro": "Las personas no SNI son una población joven y mayoritariamente femenina: 60 % son mujeres y la edad mediana es de 39 años. Este capítulo describe cómo se distribuyen entre áreas, sectores, sexos y edades, y qué las distingue del SNI."
   },
   "no-categorizados/formacion": {
    "titulo": "Formación",
@@ -383,7 +385,7 @@
    "intro": "Hay 2.052 proyectos en marcha con participación de personas no SNI. Este capítulo muestra cuántos empiezan cada año y cómo se financian."
   },
   "no-categorizados/genero": {
-   "titulo": "Brechas de género",
+   "titulo": "Mujeres y varones en la investigación",
    "intro": "Fuera del SNI las mujeres son mayoría: 60 %, frente a 49 % dentro del sistema. Este capítulo compara sus condiciones con las de los varones y muestra en qué campos la mayoría femenina se acentúa o se invierte."
   },
   "produccion/cascada": {
@@ -410,8 +412,8 @@
  "_catalogo_graficos": {
   "sni/grafico-1": {
    "titulo": "Quiénes integran el SNI",
-   "bajada": "Investigadores del SNI según área, nivel, género y sector. Cada punto representa a una persona.",
-   "muestra": "Las 2.447 personas que integran hoy el Sistema Nacional de Investigadores, dibujadas una por una. Pueden agruparse por área del conocimiento, nivel del SNI, género o sector de la institución principal.",
+   "bajada": "Investigadores del SNI según área, nivel, sexo y sector. Cada punto representa a una persona.",
+   "muestra": "Las 2.447 personas que integran hoy el Sistema Nacional de Investigadores, dibujadas una por una. Pueden agruparse por área del conocimiento, nivel del SNI, sexo o sector de la institución principal.",
    "leer": "Cada punto representa a una persona y el color indica su grupo. Al cambiar el criterio, los puntos se reacomodan: el tamaño de cada bloque es proporcional a la cantidad de personas. Pase el puntero por un grupo para ver su número exacto."
   },
   "sni/grafico-2": {
@@ -430,7 +432,7 @@
   },
   "sni/grafico-4": {
    "titulo": "El nivel en el SNI avanza con la edad",
-   "bajada": "Investigadores de cada nivel según tramo de edad, a cada lado de los 55 años, con la edad mediana estimada de cada nivel; para el total y por género",
+   "bajada": "Investigadores de cada nivel según tramo de edad, a cada lado de los 55 años, con la edad mediana estimada de cada nivel; para el total y por sexo",
    "muestra": "La composición por edad de cada nivel del SNI, de Iniciación a Nivel III, para el conjunto del sistema y por separado para mujeres y varones. Complementa el gráfico 2 —que muestra cuántas personas hay en cada nivel— con la etapa de la vida en que llegan a él, y permite comparar a mujeres y varones.",
    "leer": "Cada fila es un nivel. La línea vertical marca los 55 años: hacia la izquierda, quienes tienen menos (los tramos más jóvenes, más claros, quedan más lejos de la línea); hacia la derecha, quienes tienen 55 o más. Los porcentajes de cada lado suman 100 % por nivel. Bajo el nombre del nivel figura la edad mediana: la edad a la que se llega a la mitad de las personas del nivel. Al pasar el puntero sobre un tramo se ve su porcentaje.",
    "nota": "Edad a la fecha de corte, calculada desde la fecha de nacimiento declarada. Se excluyen las personas sin edad o sin nivel informado y las celdas con menos de 5 personas. La edad mediana se estima por interpolación dentro de los tramos de edad (se toma 25 años como inicio del primer tramo y 80 como cierre del último), por lo que es aproximada."
@@ -542,15 +544,15 @@
   },
   "sni/grafico-21": {
    "titulo": "Aumentan las publicaciones con autoría mixta",
-   "bajada": "Artículos arbitrados según la composición por género de sus autores del SNI, por año",
-   "muestra": "Los artículos de cada año según el género de sus autores que integran el SNI: solo varones, solo mujeres o autoría mixta. No se considera a coautores fuera del sistema.",
+   "bajada": "Artículos arbitrados por año según la autoría dentro del SNI: solo mujeres, solo varones o autoría mixta",
+   "muestra": "Los artículos de cada año según el sexo de sus autores que integran el SNI: solo varones, solo mujeres o autoría mixta. No se considera a coautores fuera del sistema.",
    "leer": "Cada línea es un tipo de composición, como porcentaje de las publicaciones del año. Use el selector de período para acercarse a un tramo y pase el puntero para ver los valores.",
-   "nota": "El género de los autores se asigna cruzando nombre y apellido con la hoja de investigadores; los homónimos exactos pueden asignarse mal."
+   "nota": "El sexo de los autores se asigna cruzando nombre y apellido con la hoja de investigadores; los homónimos exactos pueden asignarse mal."
   },
   "no-categorizados/grafico-1": {
    "titulo": "El SNI y los no SNI en diez indicadores",
    "bajada": "No SNI con CV vigente y SNI, en diez indicadores",
-   "muestra": "Diez rasgos de las 10.063 personas no SNI con CV vigente frente a las 2.447 del SNI: género, edad, formación, dedicación, vínculos, producción y proyectos.",
+   "muestra": "Diez rasgos de las 10.063 personas no SNI con CV vigente frente a las 2.447 del SNI: sexo, edad, formación, dedicación, vínculos, producción y proyectos.",
    "leer": "Cada fila tiene su propia escala. El punto celeste son los no SNI y el azul, el SNI; la distancia entre ambos es la diferencia entre las dos comunidades.",
    "nota": "Los promedios que no están en las cifras clave se calculan ponderando las áreas por su cantidad de investigadores."
   },
@@ -563,10 +565,10 @@
   },
   "no-categorizados/grafico-3": {
    "titulo": "Quiénes investigan fuera del SNI",
-   "bajada": "Personas no SNI con CV vigente según área, sector y género. Cada punto representa a cinco personas.",
-   "muestra": "Las 10.063 personas no SNI con el CV actualizado en los últimos dos años, agrupadas por área del conocimiento, sector de su institución principal, género o tramo de edad.",
+   "bajada": "Personas no SNI con CV vigente según área, sector y sexo. Cada punto representa a cinco personas.",
+   "muestra": "Las 10.063 personas no SNI con el CV actualizado en los últimos dos años, agrupadas por área del conocimiento, sector de su institución principal, sexo o tramo de edad.",
    "leer": "Cada punto equivale a cinco personas y el color indica el grupo. Al cambiar el criterio los puntos se reacomodan; el tamaño de cada bloque es proporcional a la cantidad de personas. Pase el puntero por un grupo para resaltarlo.",
-   "nota": "Las personas sin área, sector, género o edad informados cuentan en el total pero no se dibujan en esa agrupación."
+   "nota": "Las personas sin área, sector, sexo o edad informados cuentan en el total pero no se dibujan en esa agrupación."
   },
   "no-categorizados/grafico-4": {
    "titulo": "Cada área y sector tiene un perfil propio",
@@ -577,8 +579,8 @@
   },
   "no-categorizados/grafico-5": {
    "titulo": "Una población más joven y con más mujeres",
-   "bajada": "Personas por tramo de edad y género, en el SNI y entre los no SNI",
-   "muestra": "La distribución por edad y género de las personas del SNI y de las no SNI con CV vigente.",
+   "bajada": "Personas por tramo de edad y sexo, en el SNI y entre los no SNI",
+   "muestra": "La distribución por edad y sexo de las personas del SNI y de las no SNI con CV vigente.",
    "leer": "Cada fila es un tramo de edad, con las mujeres a un lado y los varones al otro. Con «Total» se ve el conjunto de quienes investigan; seleccione un grupo para compararlos."
   },
   "no-categorizados/grafico-6": {
@@ -706,7 +708,7 @@
    "leer": "Cada fila tiene su propia escala. El punto rosa son las mujeres y el azul, los varones; la línea entre ambos es la brecha."
   },
   "no-categorizados/grafico-25": {
-   "titulo": "La brecha de género varía según el área",
+   "titulo": "Las diferencias entre mujeres y varones varían según el área",
    "bajada": "Indicadores de mujeres y varones no SNI, total y por área",
    "muestra": "Para cada área, un indicador de formación, dedicación, vínculo o producción, separado para mujeres y varones.",
    "leer": "Seleccione un indicador. Cada fila es un área; el punto rosa son las mujeres y el azul, los varones."
@@ -718,11 +720,11 @@
    "leer": "La línea central es la paridad (50 %). Las barras hacia la derecha son subáreas con mayoría de mujeres; hacia la izquierda, con mayoría de varones. Seleccione un área para filtrar."
   },
   "no-categorizados/grafico-27": {
-   "titulo": "Composición por género de la autoría",
-   "bajada": "Publicaciones por año según el género de las personas no SNI que las registran",
+   "titulo": "Publicaciones según la composición de la autoría",
+   "bajada": "Publicaciones por año según el sexo de las personas no SNI que las registran",
    "muestra": "Las publicaciones de cada año según si las registran solo mujeres, solo varones o ambos, entre las personas no SNI.",
    "leer": "Cada columna es un año, apilada por composición. Acote el período con el selector y pase el puntero por un tramo para ver su valor.",
-   "nota": "Se considera el género de los autores no SNI con CV vigente; los coautores externos no se cuentan, por lo que las publicaciones mixtas están subestimadas."
+   "nota": "Se considera el sexo registrado en CVUy de los autores no SNI con CV vigente; los coautores externos no se cuentan, por lo que las publicaciones mixtas están subestimadas."
   },
   "produccion/evolucion": {
    "titulo": "Cómo evoluciona cada área",
