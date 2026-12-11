@@ -17363,10 +17363,6 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
 .pie8__cuerpo {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 28px 64px;
   padding-top: clamp(40px, 6vw, 64px);
   padding-bottom: clamp(28px, 4vw, 40px);
 }
@@ -17399,8 +17395,6 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
   color: #ffffffd0;
 }
 .pie8__texto strong, .pie8__texto b { color: #fff; }
-.pie8__lado { justify-self: end; }
-.pie8__lado img { width: clamp(110px, 12vw, 150px); height: auto; display: block; opacity: 0.95; }
 .pie8__base {
   position: relative;
   z-index: 1;
@@ -17447,10 +17441,6 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
 }
 @property --p8 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @keyframes pie8-linea { 0% { --p8: -30%; } 45%, 100% { --p8: 100%; } }
-@media (max-width: 720px) {
-  .pie8__cuerpo { grid-template-columns: 1fr; }
-  .pie8__lado { justify-self: start; }
-}
 @media (prefers-reduced-motion: reduce) {
   .pie8 .pie8__entra { opacity: 1; transform: none; filter: none; animation: none !important; }
   .pie8__malla, .pie8--visible .pie8__logo img, .pie8--visible .pie8__logo::after, .pie8--visible::before { animation: none !important; }

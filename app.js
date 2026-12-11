@@ -26202,11 +26202,6 @@ function gD({ texto: e }) {
               }),
             ],
           }),
-          l.jsx("div", {
-            className: "pie8__lado pie8__entra",
-            style: { "--i": 2 },
-            children: l.jsx("img", { src: "./marca/ui-blanco.png", alt: "U+I", width: "440", height: "149" }),
-          }),
         ],
       }),
       datos8 &&
