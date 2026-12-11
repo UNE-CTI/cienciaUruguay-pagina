@@ -19514,7 +19514,7 @@ const yj = {
     bosque_poblacion: Se(
       [
         "Candidatos: perfiles únicos de CVUy fuera del padrón del SNI (sin duplicados ni CV que declaran categoría del SNI).",
-        "Cada candidato va a una sola situación, asignada en este orden: 1) con actividad en el año de corte; 2) con actividad en los cuatro años anteriores, no en el año de corte; 3) sin actividad, 65 años o más; 4) sin actividad, CV sin actualizar hace más de tres años o sin fecha; 5) sin actividad registrada, con el CV al día (investigó antes de la ventana o nunca registró investigación); 6) CV no evaluable.",
+        "Cada candidato va a una sola situación, asignada en este orden: 1) con actividad en el año de corte; 2) con actividad en los cuatro años anteriores, no en el año de corte; 3) sin actividad, 65 años o más; 4) sin actividad, CV sin actualizar hace más de cinco años o sin fecha; 5) sin actividad registrada, con el CV al día (investigó antes de la ventana o nunca registró investigación); 6) CV no evaluable.",
         "Con actividad en los últimos cinco años = situaciones 1 y 2: son las personas «no SNI» del análisis. Porcentaje = personas de la situación ÷ candidatos.",
       ],
       [
@@ -24220,7 +24220,7 @@ function BosqueNC8({ numero: e }) {
                   "Entre quienes no registran actividad (",
                   pc(sin.n),
                   ")",
-                  r4 && r4.n > 0 ? l.jsxs(l.Fragment, { children: [", ", k(r4.n), " tienen el CV sin actualizar hace más de tres años"] }) : null,
+                  r4 && r4.n > 0 ? l.jsxs(l.Fragment, { children: [", ", k(r4.n), " tienen el CV sin actualizar"] }) : null,
                   r3 && r3.n > 0 ? l.jsxs(l.Fragment, { children: [r4 && r4.n > 0 ? " y " : ", ", k(r3.n), " tienen 65 años o más"] }) : null,
                   ".",
                 ],
@@ -24323,7 +24323,7 @@ function mezclar11(a, b, t) {
 const SUBS_UNIV11 = [
   { clave: "sin_antes", texto: "Investigó antes de 2022", frase: (n) => `${k(n)} investigaron antes de 2022`, color: "#7c3a0a" },
   { clave: "sin_retiro", texto: "65 años o más", frase: (n) => `${k(n)} tienen 65 años o más (posible retiro)`, color: "#b45309" },
-  { clave: "sin_cv", texto: "CV sin actualizar (+3 años)", frase: (n) => `${k(n)} tienen el CV sin actualizar hace más de tres años`, color: "#e87722" },
+  { clave: "sin_cv", texto: "Sin actualizar", frase: (n) => `${k(n)} tienen el CV sin actualizar`, color: "#e87722" },
   { clave: "sin_nunca", texto: "Nunca registró investigación", frase: (n) => `${k(n)} nunca registraron investigación`, color: "#f5b47c" },
 ];
 function datosUniv11() {
@@ -24832,9 +24832,9 @@ function BosqueNC9({ numero: e }) {
     corto = {
       anio: anio ? `En ${anio}` : "En el año de corte",
       previas: anio ? `Solo en ${anio - 4}–${anio - 1}` : "Solo en años anteriores",
-      sin_retiro: "Tienen 65 años o más",
-      sin_cv: "CV sin actualizar (+3 años)",
-      sin_registro: "Sin actividad registrada",
+      sin_retiro: "65 años o más",
+      sin_cv: "Sin actualizar",
+      sin_registro: "Sin registros",
     },
     lado = ancho >= 620,
     // En pantallas angostas cada punto vale el doble, para que el gráfico no sea demasiado alto.
@@ -25009,7 +25009,7 @@ function BosqueNC9({ numero: e }) {
                   "Entre quienes no la registran (",
                   H(pc(r2.n)),
                   ")",
-                  rCv ? l.jsxs(l.Fragment, { children: [", ", k(rCv.n), " tienen el CV sin actualizar hace más de tres años"] }) : null,
+                  rCv ? l.jsxs(l.Fragment, { children: [", ", k(rCv.n), " tienen el CV sin actualizar"] }) : null,
                   rRet ? l.jsxs(l.Fragment, { children: [rCv ? " y " : ", ", k(rRet.n), " tienen 65 años o más"] }) : null,
                   ".",
                 ],
