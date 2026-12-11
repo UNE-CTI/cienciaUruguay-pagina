@@ -18193,3 +18193,27 @@ body.cabecera-plegada8 .sitio-nav__analisis { margin-right: 20px; }
   @keyframes tbar8-aparece { from { opacity: 0; } to { opacity: 1; } }
 }
 @media (prefers-reduced-motion: reduce) { .tbar8__detalle { animation: none; } }
+
+/* Cierre «Siga explorando» (11/12/2026) */
+.sig8 { padding: clamp(36px, 6vw, 64px) 0 clamp(40px, 6vw, 72px); border-top: 1px solid var(--linea, #e1e7ee); }
+.sig8__cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.sig8__rotulo { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2rem); color: #1a2d66; }
+.sig8__inicio { font-size: 0.9rem; color: var(--texto-3, #5b6770); text-decoration: underline; text-decoration-color: var(--linea, #e1e7ee); text-underline-offset: 4px; }
+.sig8__inicio:hover, .sig8__inicio:focus-visible { color: var(--marca-oscura, #1a2d66); text-decoration-color: currentColor; }
+.sig8__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sig8__lista li { display: flex; }
+.sig8__enlace { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; isolation: isolate; padding: 22px 22px 20px; border: 1px solid color-mix(in srgb, var(--color) 30%, var(--linea, #e1e7ee)); border-top: 3px solid var(--color); border-radius: 6px; color: var(--marca-oscura, #1a2d66); text-decoration: none; transition: color 0.3s ease 0.35s, border-color 0.4s ease, box-shadow 0.6s ease 0.3s, transform 0.15s ease; }
+.sig8__enlace::before { content: ""; position: absolute; z-index: -1; left: 50%; top: calc(100% + 90px); width: 260%; aspect-ratio: 1; margin-left: -130%; border-radius: 42%; background: var(--color); animation: sig8-ola 7s linear infinite; transition: top 1.3s cubic-bezier(0.4, 0, 0.3, 1), background 0.2s; }
+.sig8__num { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color); font-variant-numeric: tabular-nums; transition: color 0.3s ease 0.35s; }
+.sig8__nombre { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.2; color: color-mix(in srgb, var(--color) 70%, #0d1b3d); transition: color 0.3s ease 0.35s; }
+.sig8__desc { font-size: 0.88rem; line-height: 1.5; color: var(--texto-3, #5b6770); transition: color 0.3s ease 0.35s; }
+.sig8__ir { margin-top: auto; padding-top: 6px; font-size: 0.85rem; font-weight: 700; color: var(--color); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 0.3s ease 0.35s; }
+.sig8__enlace:hover, .sig8__enlace:focus-visible { color: #fff; border-color: var(--color); box-shadow: 0 14px 30px -18px var(--color); outline: none; }
+.sig8__enlace:hover::before, .sig8__enlace:focus-visible::before { top: -45%; }
+.sig8__enlace:hover :is(.sig8__num, .sig8__nombre, .sig8__desc, .sig8__ir), .sig8__enlace:focus-visible :is(.sig8__num, .sig8__nombre, .sig8__desc, .sig8__ir) { color: #fff; }
+.sig8__enlace:active { transform: scale(0.98); }
+.sig8__enlace:active::before { background: color-mix(in srgb, var(--color) 80%, #000); }
+.sig8__enlace:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color); }
+@keyframes sig8-ola { to { transform: rotate(360deg); } }
+@media (max-width: 820px) { .sig8__lista { grid-template-columns: 1fr; } .sig8__enlace { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .sig8__enlace, .sig8__enlace::before { transition: none; animation: none; } }

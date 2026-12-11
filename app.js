@@ -19435,7 +19435,9 @@ const yt = (e, t) => [...new Set(e.map((a) => ie(a, t)))],
   iq = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 }),
   sq = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }),
   k = (e) => (Number.isFinite(e) ? oq.format(Math.round(e)) : "—"),
-  ze = (e) => (Number.isFinite(e) ? iq.format(e) : "—"),
+  // Números enteros en todo el sitio; un decimal solo en los índices «cada 100» (zeC). 11/12/2026
+  ze = (e) => (Number.isFinite(e) ? oq.format(Math.round(e)) : "—"),
+  zeC = (e) => (Number.isFinite(e) ? iq.format(e) : "—"),
   H = (e) => (Number.isFinite(e) ? (e > 0 && e < 0.5 ? "<1 %" : `${sq.format(Math.round(e))} %`) : "—"),
   vj = (e) =>
     String(e ?? "")
@@ -23558,6 +23560,8 @@ function hD() {
 }
 // Sin notas metodológicas al pie (la metodología está en cada gráfico); queda solo el bloque de descargas.
 function km() {
+  // Bloque «Descargas y versiones» quitado del sitio a pedido (11/12/2026).
+  return null;
   return l.jsx("section", {
     id: "descargas",
     "aria-label": "Descargas y versiones",
@@ -25358,7 +25362,7 @@ function valorPerfil10(p, v) {
   return le(p.fila, v.clave);
 }
 function formatoPerfil10(v, x) {
-  return v.pct ? H(x) : Number.isFinite(x) ? `${ze(x)}${v.unidad ? ` ${v.unidad}` : ""}` : "—";
+  return v.pct ? H(x) : Number.isFinite(x) ? `${(/100/.test(v.unidad || "") ? zeC : ze)(x)}${v.unidad ? ` ${v.unidad}` : ""}` : "—";
 }
 function difPerfil10(v, a, b) {
   if (!Number.isFinite(a) || !Number.isFinite(b)) return "";
@@ -25649,6 +25653,8 @@ function GruposAreaNC8({ numero: e }) {
 
 // ---- Descargas y versiones (datos/descargas/, generadas por el script R) ----
 function Descargas8() {
+  // El sitio no ofrece descargas del Excel con todas las tablas (11/12/2026).
+  return null;
   const [v, sv] = B.useState(null);
   B.useEffect(() => {
     let vivo = !0;
@@ -36888,7 +36894,8 @@ function BarrasTesis8({ areas, unidad }) {
     paso = nice8(Math.max(...vals, 0.1) / 4),
     hi = Math.ceil((Math.max(...vals, 0.1) * 1.04) / paso) * paso,
     pc = (v) => `${Math.max(0, Math.min(100, (100 * v) / (hi || 1)))}%`,
-    marcas = [];
+    marcas = [],
+    fz = /100/.test(unidad) ? zeC : ze;
   for (let v = 0; v <= hi + 1e-9; v += paso) marcas.push(Math.round(v * 1e4) / 1e4);
   useAnimarBarras8(r8);
   return l.jsxs("div", {
@@ -36907,7 +36914,7 @@ function BarrasTesis8({ areas, unidad }) {
               onPointerLeave: () => setAct(null),
               onFocus: () => setAct(x.nombre),
               onBlur: () => setAct(null),
-              "aria-label": `${x.nombre}: ${ze(x.valor)} ${unidad}. ${x.detalle || ""}`,
+              "aria-label": `${x.nombre}: ${fz(x.valor)} ${unidad}. ${x.detalle || ""}`,
               style: { "--c": x.color },
               children: [
                 l.jsx("span", { className: "tbar8__etiqueta", children: x.nombre }),
@@ -36918,7 +36925,7 @@ function BarrasTesis8({ areas, unidad }) {
                     act === x.nombre && x.detalle && l.jsx("span", { className: "tbar8__detalle", style: { left: pc(x.valor) }, children: x.detalle }),
                   ],
                 }),
-                l.jsx("span", { className: "tbar8__valor", children: ze(x.valor) }),
+                l.jsx("span", { className: "tbar8__valor", children: fz(x.valor) }),
               ],
             },
             x.nombre,
@@ -36929,7 +36936,7 @@ function BarrasTesis8({ areas, unidad }) {
         className: "tbar8__fila tbar8__fila--regla",
         "aria-hidden": !0,
         children: [
-          l.jsx("span", { className: "tbar8__pista", children: marcas.map((v) => l.jsx("span", { className: "tbar8__marca", style: { left: pc(v) }, children: ze(v) }, v)) }),
+          l.jsx("span", { className: "tbar8__pista", children: marcas.map((v) => l.jsx("span", { className: "tbar8__marca", style: { left: pc(v) }, children: fz(v) }, v)) }),
         ],
       }),
       l.jsx("p", { className: "cinta8__unidad", children: unidad }),
@@ -37012,7 +37019,7 @@ function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloP
           height: T,
           className: "svg",
           role: "img",
-          "aria-label": `Escala de ${i}: ${e.map((L) => `${L.nombre} ${ze(L.valor)}`).join("; ")}; promedio ${ze(prom)}`,
+          "aria-label": `Escala de ${i}: ${e.map((L) => `${L.nombre} ${zeC(L.valor)}`).join("; ")}; promedio ${zeC(prom)}`,
           onPointerLeave: () => setAct(null),
           children: [
             l.jsx(pe.line, {
@@ -37036,7 +37043,7 @@ function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloP
                   transition: { duration: 0.3, delay: 0.15 + (0.7 * w) / O.length },
                   children: [
                     l.jsx("line", { x1: S(L), x2: S(L), y1: M, y2: M + (I ? 8 : V ? 5 : 3), className: I ? "cinta8__marca cinta8__marca--mayor" : "cinta8__marca" }),
-                    I && l.jsx("text", { x: S(L), y: yNum, textAnchor: "middle", className: "cinta8__numero", children: ze(L) }),
+                    I && l.jsx("text", { x: S(L), y: yNum, textAnchor: "middle", className: "cinta8__numero", children: zeC(L) }),
                   ],
                 },
                 `${s}-${L}`,
@@ -37049,7 +37056,7 @@ function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloP
                 transition: { delay: 1 },
                 children: [
                   l.jsx(pe.line, { initial: !1, animate: { x1: S(prom), x2: S(prom) }, transition: tr, y1: 12, y2: T - 22, className: "cinta8__total" }),
-                  pill(S(prom), `${rp8 ?? (a === "tasa" ? "Total del SNI" : "Promedio por área")}: ${ze(prom)}`, "cinta8__pill cinta8__pill--prom", "prom", T - 12),
+                  pill(S(prom), `${rp8 ?? (a === "tasa" ? "Total del SNI" : "Promedio por área")}: ${zeC(prom)}`, "cinta8__pill cinta8__pill--prom", "prom", T - 12),
                 ],
               }),
             z.map((L, w) => {
@@ -37068,7 +37075,7 @@ function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloP
                   onBlur: () => setAct(null),
                   tabIndex: 0,
                   role: "button",
-                  "aria-label": `${L.nombre}: ${ze(L.valor)} ${i}`,
+                  "aria-label": `${L.nombre}: ${zeC(L.valor)} ${i}`,
                   className: `cinta8__area${on ? " cinta8__area--on" : ""}`,
                   children: [
                     l.jsx("rect", { x: Math.min(L.x, L.lx) - 40, y: arriba ? yl - 10 : M - 6, width: Math.abs(L.x - L.lx) + 80, height: arriba ? M - yl + 16 : yl - M + 14, fill: "transparent" }),
@@ -37098,7 +37105,7 @@ function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloP
                 L.nombre,
               );
             }),
-            l.jsx(ln, { children: activo && pill(activo.x, ze(activo.valor), "cinta8__pill cinta8__pill--valor", activo.nombre, M, !0) }),
+            l.jsx(ln, { children: activo && pill(activo.x, zeC(activo.valor), "cinta8__pill cinta8__pill--valor", activo.nombre, M, !0) }),
           ],
         }),
       }),
@@ -37190,7 +37197,7 @@ function kP() {
         { clave: "nombre", titulo: "Área" },
         { clave: "tesis", titulo: `Tesis ${T}`, num: !0, formato: k },
         { clave: "anual", titulo: "Tesis por año", num: !0, formato: ze },
-        { clave: "tasa", titulo: "Por año cada 100 investigadores", num: !0, formato: ze },
+        { clave: "tasa", titulo: "Por año cada 100 investigadores", num: !0, formato: zeC },
       ],
       filas: [
         { nombre: "Total del SNI", tesis: M, anual: M / S, tasa: (100 * (M / S)) / (c || 1) },
@@ -37213,7 +37220,7 @@ function kP() {
         " los investigadores del SNI dirigieron en promedio ",
         l.jsx("strong", { children: ze(M / S) }),
         " tesis de doctorado por año. ",
-        P[0] ? `${P[0].nombre} encabeza (${ze(P[0].valor)} ${O}) y ${P.at(-1).nombre} queda última (${ze(P.at(-1).valor)}).` : "",
+        P[0] ? `${P[0].nombre} encabeza (${(_ === "tasa" ? zeC : ze)(P[0].valor)} ${O}) y ${P.at(-1).nombre} queda última (${(_ === "tasa" ? zeC : ze)(P.at(-1).valor)}).` : "",
         " Hoy hay ",
         l.jsx("strong", { children: k(D) }),
         " tutorías de doctorado en marcha.",
@@ -37228,7 +37235,7 @@ function kP() {
             l.jsxs("p", {
               className: "cinta8__cifra",
               children: [
-                l.jsx("strong", { children: ze(_ === "tasa" ? A.valor : M / S) }),
+                l.jsx("strong", { children: _ === "tasa" ? zeC(A.valor) : ze(M / S) }),
                 " ",
                 O,
                 " en el SNI · ",
@@ -38579,7 +38586,7 @@ const q0 = [
   { valor: "pct_dedicacion_total", texto: "Con dedicación total (%)", formato: H },
   { valor: "articulos_ventana_por_investigador", texto: "Artículos 2022–2026 por persona", formato: ze },
   { valor: "proyectos_en_marcha_por_investigador", texto: "Proyectos en marcha por persona", formato: ze },
-  { valor: "tesis_por_100", texto: "Tesis doctorales dirigidas 2022–2026 cada 100", formato: ze },
+  { valor: "tesis_por_100", texto: "Tesis doctorales dirigidas 2022–2026 cada 100", formato: zeC },
   { valor: "pct_vinculo_empresas", texto: "Con vínculo en empresas (%)", formato: H },
   { valor: "edad_mediana", texto: "Edad (mediana)", formato: ze },
 ];
@@ -38783,47 +38790,43 @@ function pU() {
   });
 }
 function ep({ actual: e }) {
+  // Cierre de cada análisis (11/12/2026): invita a seguir con los otros tres.
   const t = Vo.filter((a) => a.id !== e);
-  return l.jsx("section", {
-    className: "sitio-siguiente",
-    "aria-labelledby": `t-otros-${e}`,
+  return l.jsx("nav", {
+    className: "sig8",
+    "aria-labelledby": `sig8-t-${e}`,
     children: l.jsxs("div", {
       className: "sitio-contenedor",
       children: [
-        l.jsx("p", { className: "sitio-capitulo__numero", children: "Seguir con otro análisis" }),
-        l.jsx("h2", { id: `t-otros-${e}`, children: "Otros análisis a partir de los CV de CVUy" }),
-        l.jsx("div", {
-          className: "sitio-siguiente__grilla",
-          children: t.map((a, i) =>
-            l.jsxs(
-              pe.div,
+        l.jsxs("div", {
+          className: "sig8__cabeza",
+          children: [
+            l.jsx("p", { id: `sig8-t-${e}`, className: "sig8__rotulo", children: "Siga explorando" }),
+            l.jsx("a", { href: an(null), className: "sig8__inicio", children: "Volver a Inicio" }),
+          ],
+        }),
+        l.jsx("ul", {
+          className: "sig8__lista",
+          children: t.map((a) =>
+            l.jsx(
+              "li",
               {
-                "data-glifo": !0,
-                className: "sitio-siguiente__item",
-                style: { "--color": ao[a.id].color },
-                initial: { opacity: 0, y: 16 },
-                whileInView: { opacity: 1, y: 0 },
-                viewport: { once: !0 },
-                transition: { duration: 0.5, delay: i * 0.08, ease: Qe },
-                children: [
-                  l.jsx(ev, { inicio: Vo.indexOf(a) * 3, className: "sitio-siguiente__glifo" }),
-                  l.jsxs("a", {
-                    href: an(a.id),
-                    className: "portal-boton portal-boton--claro",
-                    style: { "--color": ao[a.id].color },
-                    children: [
-                      l.jsx("span", { children: a.nombre }),
-                      l.jsx("span", { className: "portal-boton__flecha", "aria-hidden": "true", children: "→" }),
-                    ],
-                  }),
-                  l.jsx("p", { children: a.descripcion }),
-                ],
+                children: l.jsxs("a", {
+                  href: an(a.id),
+                  className: "sig8__enlace",
+                  style: { "--color": ao[a.id].color },
+                  children: [
+                    l.jsx("span", { className: "sig8__num", children: String(du[a.id].numero).padStart(2, "0") }),
+                    l.jsx("span", { className: "sig8__nombre", children: a.nombre }),
+                    l.jsx("span", { className: "sig8__desc", children: a.descripcion }),
+                    l.jsx("span", { className: "sig8__ir", children: "Ir al análisis" }),
+                  ],
+                }),
               },
               a.id,
             ),
           ),
         }),
-        l.jsx("p", { className: "sitio-siguiente__inicio", children: l.jsx("a", { href: an(null), children: "← Volver a Inicio" }) }),
       ],
     }),
   });
@@ -40300,15 +40303,15 @@ function TesisNC8({ numero: e }) {
         "En ",
         u.texto.toLowerCase(),
         " hay ",
-        l.jsx("strong", { children: ze(tot.valor) }),
+        l.jsx("strong", { children: zeC(tot.valor) }),
         " tutorías cada 100 personas no SNI. ",
-        P[0] ? `${P[0].nombre} ocupa el extremo de la escala (${ze(P[0].valor)}) y ${P.at(-1).nombre} el inicio (${ze(P.at(-1).valor)}).` : "",
+        P[0] ? `${P[0].nombre} ocupa el extremo de la escala (${zeC(P[0].valor)}) y ${P.at(-1).nombre} el inicio (${zeC(P.at(-1).valor)}).` : "",
       ],
     }),
     children: l.jsxs("div", {
       className: "cinta8__marco",
       children: [
-        l.jsxs("p", { className: "cinta8__cifra", children: [l.jsx("strong", { children: ze(tot.valor) }), ` ${u.texto.toLowerCase()} cada 100 personas no SNI`] }),
+        l.jsxs("p", { className: "cinta8__cifra", children: [l.jsx("strong", { children: zeC(tot.valor) }), ` ${u.texto.toLowerCase()} cada 100 personas no SNI`] }),
         l.jsx(CintaTesis8, { areas, total: tot, modo: "tasa", unidad: "tutorías cada 100 personas", clave: a, rotuloProm: "Total no SNI" }),
       ],
     }),
@@ -40365,11 +40368,11 @@ function qU({ numero: e }) {
         ", la tasa más alta está en ",
         l.jsx("strong", { children: (f = s[0]) == null ? void 0 : f.etiqueta }),
         " (",
-        ze((p = s[0]) == null ? void 0 : p.valor),
+        zeC((p = s[0]) == null ? void 0 : p.valor),
         " cada 100 personas).",
       ],
     }),
-    children: l.jsx(Oj, { datos: s, formato: ze }, t),
+    children: l.jsx(Oj, { datos: s, formato: zeC }, t),
   });
 }
 function DU({ numero: e }) {
@@ -43282,7 +43285,7 @@ function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf, fija
         { clave: "area", titulo: "Área" },
         { clave: "items", titulo: `Ítems (${perTxt})`, num: !0, formato: k },
         { clave: "investigadores", titulo: "Investigadores", num: !0, formato: k },
-        { clave: "por_100_investigadores", titulo: "Por 100 investigadores", num: !0, formato: ze },
+        { clave: "por_100_investigadores", titulo: "Por 100 investigadores", num: !0, formato: zeC },
       ],
       filas: [tot, ...orden].filter(Boolean).map((r) => ({
         area: nm8(r),
@@ -43323,15 +43326,15 @@ function ProdPorInv8({ numero: e, filas: t, universo: a, quien: i, id: idf, fija
               "En ",
               l.jsx("strong", { children: tl }),
               ", el total es de ",
-              l.jsx("strong", { children: ze(t100) }),
+              l.jsx("strong", { children: zeC(t100) }),
               " ítems por cada 100 investigadores. ",
               nm8(alto),
               " registra ",
-              ze(le(alto, "por_100_investigadores")),
+              zeC(le(alto, "por_100_investigadores")),
               `, ${rel(le(alto, "por_100_investigadores"))} el total`,
               bajo && bajo !== alto
                 ? l.jsxs(l.Fragment, {
-                    children: ["; ", nm8(bajo), ", ", ze(le(bajo, "por_100_investigadores")), `, ${rel(le(bajo, "por_100_investigadores"))} el total.`],
+                    children: ["; ", nm8(bajo), ", ", zeC(le(bajo, "por_100_investigadores")), `, ${rel(le(bajo, "por_100_investigadores"))} el total.`],
                   })
                 : ".",
               " Las diferencias reflejan también formas de publicar propias de cada campo, no solo intensidad de trabajo.",
@@ -46324,7 +46327,7 @@ function vF({ numero: e }) {
     ],
   });
 }
-const as = (e) => (Number.isFinite(e) ? e.toFixed(1).replace(".", ",") : "—"),
+const as = (e) => (Number.isFinite(e) ? String(Math.round(e)) : "—"),
   o8 = [
     { clave: "pct_sni", nombre: "% del SNI entre sus investigadores", formato: H, grupo: "Personas" },
     { clave: "pct_principal", nombre: "% del SNI con esta como institución principal", formato: H, grupo: "Personas" },
@@ -47502,7 +47505,7 @@ function MF({ numero: e }) {
     // Indicador relativo: ítems por cada 100 investigadores (SNI y no SNI) del grupo.
     porInv = rel8 === "inv",
     O = porInv ? O0.filter((Y) => Y.inv >= 5).map((Y) => ({ ...Y, v: Y.v.map((q) => (100 * q) / Y.inv), tot: (100 * Y.tot) / Y.inv })) : O0,
-    fmtV = (q) => (porInv ? ze(q) : k(q)),
+    fmtV = (q) => (porInv ? zeC(q) : k(q)),
     z = l8.find((Y) => Y.valor === m),
     Z = s < 640,
     L = Z ? 2 : O.length <= 4 ? Math.max(2, O.length) : 3,
