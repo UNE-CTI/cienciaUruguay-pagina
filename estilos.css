@@ -18139,3 +18139,23 @@ body.cabecera-plegada8 .sitio-nav__analisis { margin-right: 20px; }
 .univ12__lienzo { position: relative; }
 .univ12__canvas { position: absolute; left: 0; pointer-events: none; display: block; }
 .univ12__svg { position: relative; }
+
+/* Consultar a la UNE desde cada gráfico */
+.consulta8 { position: relative; display: inline-block; }
+.consulta8__boton[aria-expanded="true"] { background: var(--marca, #25408d); color: #fff; }
+.consulta8__panel { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; display: flex; flex-direction: column; gap: 8px; width: min(340px, 86vw); padding: 14px 16px; text-align: left; background: #fff; border: 1px solid #d4dbe3; border-radius: 12px; box-shadow: 0 14px 34px rgba(16, 32, 64, 0.16); animation: consulta8-sube 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; font-size: 0.86rem; line-height: 1.45; color: #2d3a46; white-space: normal; }
+.consulta8__titulo { font-size: 0.95rem; color: #1a2d66; }
+.consulta8__texto em { font-style: normal; font-weight: 600; }
+.consulta8__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.consulta8__principal { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; background: #25408d; color: #fff; font-weight: 600; text-decoration: none; }
+.consulta8__principal:hover, .consulta8__principal:focus-visible { background: #1a2d66; }
+.consulta8__copiar { padding: 7px 12px; border-radius: 999px; border: 1px solid #c3ccd6; background: #fff; color: #25408d; font: inherit; cursor: pointer; }
+.consulta8__ayuda { font-size: 0.76rem; color: #6b7783; }
+@keyframes consulta8-sube { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .consulta8 { position: static; } .consulta8__panel { left: 0; right: 0; width: auto; bottom: auto; top: calc(100% + 6px); } .figura__pie { position: relative; } }
+@media (prefers-reduced-motion: reduce) { .consulta8__panel { animation: none; } }
+.pie8__mejora { max-width: 46rem; margin-top: 14px; font-size: 0.92rem; line-height: 1.55; opacity: 0.92; }
+.pie8__mejora a { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.figura__acciones .figura__toggle.consulta8__boton[aria-expanded="true"],
+.figura__acciones .figura__toggle.consulta8__boton[aria-expanded="true"]:hover,
+.figura__acciones .figura__toggle.consulta8__boton[aria-expanded="true"]:active { background: #25408d !important; border-color: #25408d !important; color: #fff !important; opacity: 1; }

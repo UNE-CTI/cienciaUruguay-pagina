@@ -20698,6 +20698,54 @@ const _j = B.createContext(0),
   qq = "Fuente: Elaborado por UNE-CTI con base en datos de CVUy.";
 // Prototipo de diseño (10/12/2026): «clave» = gráfico principal del capítulo; «apoyo» = gráficos de apoyo.
 const ProtoCtx8 = B.createContext(null);
+// «Consultar»: desplegable para escribir a la UNE por un gráfico (correo con asunto ya armado; sin formulario ni datos guardados).
+const CORREO_UNE8 = "info@une.uy";
+function ConsultaGrafico8({ titulo, numero, url }) {
+  const [abierto, setAbierto] = B.useState(!1),
+    [copiado, setCopiado] = B.useState(!1),
+    ref = B.useRef(null),
+    nombre = `${numero ? `Gráfico ${numero} · ` : ""}${titulo || "Gráfico"}`,
+    asunto = `Consulta – ${nombre}`,
+    cuerpo = `Gráfico: ${nombre}\nEnlace: ${url}\n\nMi consulta, comentario o error encontrado:\n`,
+    mailto = `mailto:${CORREO_UNE8}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  B.useEffect(() => {
+    if (!abierto) return;
+    const fuera = (ev) => ref.current && !ref.current.contains(ev.target) && setAbierto(!1),
+      esc = (ev) => ev.key === "Escape" && setAbierto(!1);
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => (document.removeEventListener("pointerdown", fuera), document.removeEventListener("keydown", esc));
+  }, [abierto]);
+  const copiar = () => {
+    const ok = () => (setCopiado(!0), setTimeout(() => setCopiado(!1), 2e3));
+    navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(CORREO_UNE8).then(ok, () => window.prompt("Correo de la UNE:", CORREO_UNE8)) : window.prompt("Correo de la UNE:", CORREO_UNE8);
+  };
+  return l.jsxs("span", {
+    className: "consulta8",
+    ref,
+    children: [
+      l.jsx("button", { type: "button", className: "figura__toggle consulta8__boton", "aria-expanded": abierto, "aria-haspopup": "dialog", onClick: () => setAbierto((v) => !v), children: `Consultar ${abierto ? "▴" : "▾"}` }),
+      abierto &&
+        l.jsxs("span", {
+          className: "consulta8__panel",
+          role: "dialog",
+          "aria-label": "Consultar a la UNE sobre este gráfico",
+          children: [
+            l.jsx("strong", { className: "consulta8__titulo", children: "¿Una duda o una sugerencia?" }),
+            l.jsxs("span", { className: "consulta8__texto", children: ["Escriba a la UNE. Con el asunto «", l.jsx("em", { children: asunto }), "» y el enlace al gráfico."] }),
+            l.jsxs("span", {
+              className: "consulta8__acciones",
+              children: [
+                l.jsx("a", { className: "consulta8__principal", href: mailto, onClick: () => setTimeout(() => setAbierto(!1), 300), children: "Escribir correo" }),
+                l.jsx("button", { type: "button", className: "consulta8__copiar", onClick: copiar, "aria-live": "polite", children: copiado ? "Dirección copiada ✓" : `Copiar ${CORREO_UNE8}` }),
+              ],
+            }),
+            l.jsx("span", { className: "consulta8__ayuda", children: "Si no se abre su programa de correo, copie la dirección y escriba desde su correo web." }),
+          ],
+        }),
+    ],
+  });
+}
 function Me({
   titulo: e,
   bajada: t,
@@ -20846,15 +20894,6 @@ function Me({
                 }),
                 l.jsx("button", {
                   className: "figura__toggle",
-                  onClick: () =>
-                    Vq(u).then(() => {
-                      (R(!0), setTimeout(() => R(!1), 2e3));
-                    }),
-                  "aria-live": "polite",
-                  children: V ? "Copiado ✓" : "Copiar datos",
-                }),
-                l.jsx("button", {
-                  className: "figura__toggle",
                   title: "Copia la dirección de este gráfico para compartirlo",
                   onClick: () => {
                     const url = enlaceFigura8(rutaFicha8, A),
@@ -20866,6 +20905,7 @@ function Me({
                   "aria-live": "polite",
                   children: enl8 ? "Enlace copiado ✓" : "Copiar enlace",
                 }),
+                l.jsx(ConsultaGrafico8, { titulo: D, numero: M, url: enlaceFigura8(rutaFicha8, A) }),
               ],
             }),
         ],
@@ -23516,23 +23556,13 @@ function hD() {
     ],
   });
 }
-function km({ bloques: e }) {
+// Sin notas metodológicas al pie (la metodología está en cada gráfico); queda solo el bloque de descargas.
+function km() {
   return l.jsx("section", {
-    id: "notas",
-    "aria-labelledby": "t-notas",
-    className: "sitio-notas",
-    children: l.jsxs("div", {
-      className: "sitio-contenedor",
-      children: [
-        l.jsx("p", { className: "sitio-capitulo__numero", children: "Notas" }),
-        l.jsx("h2", { id: "t-notas", children: "Notas metodológicas" }),
-        l.jsx("div", {
-          className: "sitio-notas__grilla",
-          children: e.map(([t, a]) => l.jsxs("div", { children: [l.jsx("h3", { children: t }), l.jsx("p", { children: a })] }, t)),
-        }),
-        l.jsx(Descargas8, {}),
-      ],
-    }),
+    id: "descargas",
+    "aria-label": "Descargas y versiones",
+    className: "sitio-notas sitio-notas--solo-descargas",
+    children: l.jsx("div", { className: "sitio-contenedor", children: l.jsx(Descargas8, {}) }),
   });
 }
 // ---- Tres hallazgos al inicio de cada análisis (26/11/2026) ----
@@ -23884,8 +23914,8 @@ function PegadoNC8() {
     nPers = personasNC8(),
     chips = [
       { k: "u", t: p ? p.nombre : "", c: p && p.familia === "sin" ? "#e87722" : "#25408d", quitar: null },
-      c.g !== "todos" ? { k: "g", t: nombreGrupoNC8(c.g), c: COLORES_GRUPO8[nombreGrupoNC8(c.g)], quitar: null } : { k: "g", t: "Todos los perfiles" },
-    ];
+      c.g !== "todos" ? { k: "g", t: nombreGrupoNC8(c.g), c: COLORES_GRUPO8[nombreGrupoNC8(c.g)], quitar: null } : null,
+    ].filter(Boolean);
   const chipPob = (q) =>
     l.jsxs(
       "button",
@@ -26207,6 +26237,16 @@ function gD({ texto: e }) {
                 }),
               }),
               l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
+              l.jsxs("p", {
+                className: "pie8__mejora pie8__entra",
+                style: { "--i": 2 },
+                children: [
+                  l.jsx("strong", { children: "Un sitio en mejora continua. " }),
+                  "Sus comentarios nos ayudan a mejorar la información: si encuentra un error, tiene una duda o una sugerencia, escríbanos a ",
+                  l.jsx("a", { href: `mailto:${CORREO_UNE8}?subject=${encodeURIComponent("Comentario sobre Ciencia uruguaya")}`, children: CORREO_UNE8 }),
+                  ". Todos los aportes son bienvenidos.",
+                ],
+              }),
             ],
           }),
           l.jsx("div", {
@@ -39147,7 +39187,6 @@ function gU() {
           "Quiénes investigan en el país, cómo se forman, qué producen, cómo se financian y por dónde circulan. Un recorrido por el diagnóstico del Sistema Nacional de Investigadores, gráfico a gráfico.",
         acciones: [
           { href: "#personas", texto: "Comenzar el recorrido" },
-          { href: "#notas", texto: "Notas metodológicas" },
         ],
         cifras: i,
         aviso: l.jsx(fS, { tipo: "sni" }),
@@ -39166,7 +39205,7 @@ function gU() {
               ],
               [
                 "Datos agregados",
-                "El sitio publica solo datos agregados y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV o copiar los datos.",
+                "El sitio publica solo datos agregados y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV, copiar su enlace o consultar a la UNE.",
               ],
               [
                 "Ventanas temporales",
@@ -41269,20 +41308,6 @@ const JU = (e) => ({ ...e, figuras: e.figuras.map((t) => [++KU, t[1], t[2]]) }),
             }),
     },
     {
-            id: "grupos",
-            titulo: "Perfiles de investigación",
-            corto: "Perfiles",
-            figuras: [
-              [1, "Los cuatro perfiles de investigación, hito a hito", PerfilesNC10],
-              [1, "Los perfiles por área", GruposAreaNC8],
-            ],
-            Intro: () =>
-              l.jsx("p", {
-                children:
-                  "Fuera del SNI conviven perfiles de investigación muy distintos. Para explicar esa diversidad, cada persona se clasifica según el hito más alto que alcanzó: perfil inicial (todavía sin artículos arbitrados; incluye becarios y tesistas), en desarrollo (publicó artículos arbitrados), afianzado (dirigió proyectos) y destacado (dirigió tesis de posgrado). Como los hitos se acumulan en escalera, cada persona pertenece a un solo perfil.",
-              }),
-    },
-    {
       id: "personas",
       titulo: "Composición de la población",
       corto: "Composición",
@@ -41465,7 +41490,6 @@ function WU() {
         subtitulo: "Quiénes son, cómo se formaron, dónde trabajan y qué producen las personas que investigan sin estar categorizadas",
         acciones: [
           { href: "#depuracion", texto: "Comenzar el recorrido" },
-          { href: "#notas", texto: "Notas metodológicas" },
         ],
         cifras: a,
         aviso: l.jsx(fS, { tipo: "no-categorizados" }),
@@ -41486,11 +41510,11 @@ function WU() {
               ],
               [
                 "Universo",
-                "Se consideran «no SNI» las personas con CV de acceso abierto en CVUy que no integran el SNI y registran actividad de investigación en los últimos cinco años. El primer capítulo parte de todos los perfiles creados en CVUy y explica, paso a paso, a cuántos se pudo acceder, cuántos registran actividad de investigación y por qué el resto no lo está. Todos los gráficos describen a esta población; los perfiles (inicial, en desarrollo, afianzado, destacado) se presentan en su propio capítulo. La producción y los proyectos son los que declaran.",
+                "Se consideran «no SNI» las personas con CV de acceso abierto en CVUy que no integran el SNI y registran actividad de investigación en los últimos cinco años. El primer capítulo parte de todos los perfiles creados en CVUy y explica, paso a paso, a cuántos se pudo acceder, cuántos registran actividad de investigación y por qué el resto no lo está. Todos los gráficos describen a esta población. La producción y los proyectos son los que declaran.",
               ],
               [
                 "Datos agregados",
-                "La página publica solo datos agregados, sin información de personas individuales, y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV o copiar los datos.",
+                "La página publica solo datos agregados, sin información de personas individuales, y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV, copiar su enlace o consultar a la UNE.",
               ],
               [
                 "Ventanas y clasificaciones",
@@ -44792,20 +44816,6 @@ function ZB() {
         l.jsxs("div", {
           className: "heroe__texto",
           children: [
-            l.jsx("p", {
-              className: "heroe__rotulo",
-              children: l.jsxs(pe.span, {
-                className: "heroe__rotulo-in",
-                initial: { y: "110%" },
-                animate: { y: "0%" },
-                transition: { duration: 1.1, delay: 0.05, ease: [0.16, 1, 0.3, 1] },
-                children: [
-                  l.jsx("i", { "aria-hidden": "true" }),
-                  e.rotulo ?? "Unidad Nacional de Evaluación",
-                  l.jsx("span", { className: "heroe__version", children: e.version ?? "Versión piloto" }),
-                ],
-              }),
-            }),
             l.jsxs("h1", {
               id: "titulo-pagina",
               tabIndex: -1,
@@ -48169,7 +48179,7 @@ function OF({ datos: e }) {
             "Personas del SNI y personas fuera del SNI con evidencia de actividad investigadora en CVUy, a la fecha de corte ",
             fechaDMA8(Yt && Yt.meta ? Yt.meta.fecha_corte : ""),
             ". Una persona puede estar vinculada a más de una institución. ",
-            l.jsx("a", { href: an("no-categorizados", "notas"), children: "Ver la definición" }),
+            l.jsx("a", { href: an("no-categorizados", "depuracion"), children: "Ver la definición" }),
           ],
         }),
         bajada:
@@ -48230,7 +48240,7 @@ function d8(e, t) {
   const a = decodeURIComponent(e.replace(/^#/, ""));
   if (!a || a === zr || a === "portal") return { analisis: null, seccion: null };
   const [i, ...s] = a.split("/"),
-    c = { "ecosistema/eco-tendencias": ["produccion", "tendencias"], "produccion/instituciones": ["ecosistema", "eco-perfil"], "ecosistema/notas": ["no-categorizados", "notas"] };
+    c = { "ecosistema/eco-tendencias": ["produccion", "tendencias"], "produccion/instituciones": ["ecosistema", "eco-perfil"], "ecosistema/notas": ["no-categorizados", "depuracion"] };
   if (c[a]) return { analisis: c[a][0], seccion: c[a][1], reescribir: !0 };
   if (du[i]) return { analisis: i, seccion: s.join("/") || null };
   const u = (m) => [...$S[m], VS].some((g) => g.id === a),
@@ -48285,7 +48295,7 @@ function zF() {
     a = e.analisis,
     i = B.useRef(a),
     s = a ? $S[a] : u8,
-    c = B.useMemo(() => (a ? (a === "ecosistema" ? s : [...s, VS]) : u8), [a, s]),
+    c = B.useMemo(() => (a ? s : u8), [a, s]),
     u = iD(c),
     [f, p] = B.useState(null);
   B.useEffect(() => {

@@ -1,10 +1,10 @@
 {
  "meta": {
-  "generado": "2026-12-10T23:09:00.147Z",
+  "generado": "2026-12-11T14:34:19.602Z",
   "sitio": "https://gersnano.github.io/cienciaUruguay-pagina/",
   "fecha_corte": "2026-11-18",
   "version_datos": "2026-12-03",
-  "entradas": 95,
+  "entradas": 89,
   "nota": "Archivo generado por pruebas/generar_indice.cjs: no editar. Solo incluye ubicaciones verificadas."
  },
  "entradas": [
@@ -991,23 +991,6 @@
    "url_relativa": "#sni/grafico-22"
   },
   {
-   "id": "sni/notas",
-   "tipo": "notas",
-   "ruta": "sni",
-   "ancla": "notas",
-   "analisis": "Sistema Nacional de Investigadores",
-   "titulo": "Notas metodológicas · Sistema Nacional de Investigadores",
-   "descripcion": "Fuente: Elaborado por UNE-CTI con base en datos de CVUy. Corresponde a los CV de quienes integran el SNI. La producción, los proyectos y las trayectorias corresponden a lo declarado por las personas que integran hoy el sistema. Datos agregados: El sitio publica solo datos agregados y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV o copiar los datos. Ventanas temporales: «2022–2026» refiere a la producción de los últimos cinco años. Las series anuales terminan en el último año completo. Clasificaciones: Las áreas siguen la clasificación de la OCDE según el área principal declarada. Los sectores agrupan a las instituciones por su naturaleza: academia pública y privada, centros de investigación, organismos públicos, empresas, organizaciones sin fines de lucro y exterior.",
-   "apartados": [
-    "Fuente",
-    "Datos agregados",
-    "Ventanas temporales",
-    "Clasificaciones"
-   ],
-   "verificado": true,
-   "url_relativa": "#sni/notas"
-  },
-  {
    "id": "no-categorizados",
    "tipo": "analisis",
    "ruta": "no-categorizados",
@@ -1028,17 +1011,6 @@
    "descripcion": "No a todos los perfiles de CVUy se puede acceder, y no todas las personas con un perfil accesible registran actividad de investigación reciente. La animación muestra, paso a paso, cómo se delimita la población de este informe. Todo empieza con los perfiles creados en CVUy por personas que no integran el SNI.",
    "verificado": true,
    "url_relativa": "#no-categorizados/depuracion"
-  },
-  {
-   "id": "no-categorizados/grupos",
-   "tipo": "capitulo",
-   "ruta": "no-categorizados",
-   "ancla": "grupos",
-   "analisis": "Investigación fuera del SNI",
-   "titulo": "Perfiles de investigación",
-   "descripcion": "Fuera del SNI conviven perfiles de investigación muy distintos. Para explicar esa diversidad, cada persona se clasifica según el hito más alto que alcanzó: perfil inicial (todavía sin artículos arbitrados; incluye becarios y tesistas), en desarrollo (publicó artículos arbitrados), afianzado (dirigió proyectos) y destacado (dirigió tesis de posgrado). Como los hitos se acumulan en escalera, cada persona pertenece a un solo perfil.",
-   "verificado": true,
-   "url_relativa": "#no-categorizados/grupos"
   },
   {
    "id": "no-categorizados/personas",
@@ -1113,68 +1085,6 @@
    "ancla": "grafico-1",
    "analisis": "Investigación fuera del SNI",
    "numero": 1,
-   "titulo": "Los cuatro perfiles de investigación, hito a hito",
-   "bajada": "Personas no SNI con actividad en 2022–2026 en cada perfil, frente a toda la población y al SNI, en 11 variables de caracterización",
-   "ficha": "SNI y no SNI · 2022–2026 (2026 parcial)",
-   "universo": "SNI y no SNI",
-   "periodo": "2022–2026 (2026 parcial)",
-   "capitulo": "grupos",
-   "capitulo_titulo": "Perfiles de investigación",
-   "muestra": "Cómo cambian las características de las personas de un perfil al siguiente —en sexo, edad, formación, inserción y producción— y a qué distancia queda cada perfil de toda la población y del SNI.",
-   "observa": "Del perfil inicial al en desarrollo, lo que más cambia es «con algún artículo arbitrado»: 0 % frente a 71 %.",
-   "leer": "Mueva el deslizador para pasar de un perfil a otro. En cada fila, el punto azul es el perfil elegido, con su cifra arriba; la raya gris marca el total no SNI y la ocre, el SNI, con sus cifras debajo. La línea fina une el perfil con el total no SNI y muestra cuánto se aparta de él.",
-   "nota": "Perfil inicial: todavía sin artículo arbitrado; «en formación», con maestría o doctorado en curso o beca activa. En desarrollo: publicó al menos un artículo arbitrado. Afianzado: fue responsable o coordinador de un proyecto de investigación. Destacado: dirigió al menos una tesis de maestría o de doctorado concluida. Cada persona queda en el nivel de su hito más alto. SNI: todos sus investigadores;",
-   "desgloses": [],
-   "columnas": [
-    "Indicador",
-    "Toda la población",
-    "Inicial",
-    "En desarrollo",
-    "Afianzado",
-    "Destacado",
-    "SNI"
-   ],
-   "sin_datos": false,
-   "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-1"
-  },
-  {
-   "id": "no-categorizados/grafico-2",
-   "tipo": "grafico",
-   "ruta": "no-categorizados",
-   "ancla": "grafico-2",
-   "analisis": "Investigación fuera del SNI",
-   "numero": 2,
-   "titulo": "Los perfiles por área",
-   "bajada": "Personas no SNI con actividad en 2022–2026 según su perfil, total y por área",
-   "ficha": "No SNI · 2022–2026 (2026 parcial)",
-   "universo": "No SNI",
-   "periodo": "2022–2026 (2026 parcial)",
-   "capitulo": "grupos",
-   "capitulo_titulo": "Perfiles de investigación",
-   "muestra": "Cómo se reparten los cuatro perfiles dentro de cada área del conocimiento.",
-   "observa": "Ciencias Agrícolas tiene la mayor proporción de perfiles destacados y afianzados (33 %) y Ciencias Médicas y de la Salud la menor (20 %), frente a 28 % en el total.",
-   "leer": "Cada barra es un área y suma 100 %. Las áreas se ordenan de mayor a menor proporción de perfiles destacados y afianzados.",
-   "nota": "Las celdas con 1 a 4 personas no se publican y no suman en la barra de su área.",
-   "desgloses": [],
-   "columnas": [
-    "Área",
-    "Destacado",
-    "Afianzado",
-    "En desarrollo",
-    "Inicial"
-   ],
-   "sin_datos": false,
-   "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-2"
-  },
-  {
-   "id": "no-categorizados/grafico-3",
-   "tipo": "grafico",
-   "ruta": "no-categorizados",
-   "ancla": "grafico-3",
-   "analisis": "Investigación fuera del SNI",
-   "numero": 3,
    "titulo": "Quiénes investigan fuera del SNI",
    "bajada": "Personas no SNI con evidencia de investigación reciente según área, sector y sexo. Cada punto representa a cinco personas.",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas no SNI",
@@ -1204,15 +1114,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-3"
+   "url_relativa": "#no-categorizados/grafico-1"
   },
   {
-   "id": "no-categorizados/grafico-4",
+   "id": "no-categorizados/grafico-2",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-4",
+   "ancla": "grafico-2",
    "analisis": "Investigación fuera del SNI",
-   "numero": 4,
+   "numero": 2,
    "titulo": "Cada área y sector tiene un perfil propio",
    "bajada": "Indicadores de cada área o sector frente al total de personas no SNI",
    "ficha": "No SNI · a la fecha de corte; producción 2022–2026 (2026 parcial) · % sobre las personas del área o sector · comparación: total no SNI",
@@ -1261,15 +1171,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-4"
+   "url_relativa": "#no-categorizados/grafico-2"
   },
   {
-   "id": "no-categorizados/grafico-5",
+   "id": "no-categorizados/grafico-3",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-5",
+   "ancla": "grafico-3",
    "analisis": "Investigación fuera del SNI",
-   "numero": 5,
+   "numero": 3,
    "titulo": "Una población más joven y con más mujeres",
    "bajada": "Personas por tramo de edad y sexo, en el SNI y entre los no SNI",
    "ficha": "SNI y no SNI · a la fecha de corte (18/11/2026) · % sobre el total de cada grupo · comparación: SNI frente a no SNI",
@@ -1299,15 +1209,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-5"
+   "url_relativa": "#no-categorizados/grafico-3"
   },
   {
-   "id": "no-categorizados/grafico-6",
+   "id": "no-categorizados/grafico-4",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-6",
+   "ancla": "grafico-4",
    "analisis": "Investigación fuera del SNI",
-   "numero": 6,
+   "numero": 4,
    "titulo": "Edad por área, dentro y fuera del SNI",
    "bajada": "Edad de las personas no SNI y del SNI, por área",
    "ficha": "SNI y no SNI · a la fecha de corte (18/11/2026) · comparación: SNI frente a no SNI",
@@ -1336,15 +1246,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-6"
+   "url_relativa": "#no-categorizados/grafico-4"
   },
   {
-   "id": "no-categorizados/grafico-7",
+   "id": "no-categorizados/grafico-5",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-7",
+   "ancla": "grafico-5",
    "analisis": "Investigación fuera del SNI",
-   "numero": 7,
+   "numero": 5,
    "titulo": "Formación máxima, dentro y fuera del SNI",
    "bajada": "Máximo nivel de formación concluido. Cada cuadro equivale al 1 % de las personas.",
    "ficha": "SNI y no SNI · a la fecha de corte (18/11/2026) · % sobre las personas del área con formación informada · comparación: SNI frente a no SNI",
@@ -1372,15 +1282,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-7"
+   "url_relativa": "#no-categorizados/grafico-5"
   },
   {
-   "id": "no-categorizados/grafico-8",
+   "id": "no-categorizados/grafico-6",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-8",
+   "ancla": "grafico-6",
    "analisis": "Investigación fuera del SNI",
-   "numero": 8,
+   "numero": 6,
    "titulo": "Predominan la maestría y el grado",
    "bajada": "Máximo nivel de formación concluido, total y por área",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas del área con formación informada",
@@ -1404,15 +1314,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-8"
+   "url_relativa": "#no-categorizados/grafico-6"
   },
   {
-   "id": "no-categorizados/grafico-9",
+   "id": "no-categorizados/grafico-7",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-9",
+   "ancla": "grafico-7",
    "analisis": "Investigación fuera del SNI",
-   "numero": 9,
+   "numero": 7,
    "titulo": "Una comunidad en formación de posgrado",
    "bajada": "Formaciones en curso declaradas, según el nivel, total y por área. Cada cuadro equivale al 1 %.",
    "ficha": "No SNI · a la fecha de corte (18/11/2026)",
@@ -1449,15 +1359,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-9"
+   "url_relativa": "#no-categorizados/grafico-7"
   },
   {
-   "id": "no-categorizados/grafico-10",
+   "id": "no-categorizados/grafico-8",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-10",
+   "ancla": "grafico-8",
    "analisis": "Investigación fuera del SNI",
-   "numero": 10,
+   "numero": 8,
    "titulo": "Dónde obtuvieron el doctorado",
    "bajada": "Doctores no SNI según dónde obtuvieron el título: en Uruguay o en el exterior, la tendencia por cohorte frente al SNI y las regiones y países del exterior",
    "ficha": "SNI y no SNI · a la fecha de corte (18/11/2026) · % sobre los doctores con país informado",
@@ -1486,15 +1396,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-10"
+   "url_relativa": "#no-categorizados/grafico-8"
   },
   {
-   "id": "no-categorizados/grafico-11",
+   "id": "no-categorizados/grafico-9",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-11",
+   "ancla": "grafico-9",
    "analisis": "Investigación fuera del SNI",
-   "numero": 11,
+   "numero": 9,
    "titulo": "Dirección de tesis por área",
    "bajada": "Tutorías de tesis por cada 100 personas no SNI, total y posición de cada área en la escala",
    "ficha": "No SNI · a la fecha de corte (18/11/2026)",
@@ -1527,15 +1437,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-11"
+   "url_relativa": "#no-categorizados/grafico-9"
   },
   {
-   "id": "no-categorizados/grafico-12",
+   "id": "no-categorizados/grafico-10",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-12",
+   "ancla": "grafico-10",
    "analisis": "Investigación fuera del SNI",
-   "numero": 12,
+   "numero": 10,
    "titulo": "Sector de la institución principal, dentro y fuera del SNI",
    "bajada": "Sector de la institución principal",
    "ficha": "SNI y no SNI · a la fecha de corte (18/11/2026) · % sobre las personas de cada grupo · comparación: SNI frente a no SNI",
@@ -1558,15 +1468,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-12"
+   "url_relativa": "#no-categorizados/grafico-10"
   },
   {
-   "id": "no-categorizados/grafico-13",
+   "id": "no-categorizados/grafico-11",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-13",
+   "ancla": "grafico-11",
    "analisis": "Investigación fuera del SNI",
-   "numero": 13,
+   "numero": 11,
    "titulo": "Sector de inserción laboral por área",
    "bajada": "Sector de la institución principal, total y por área",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas del área",
@@ -1588,15 +1498,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-13"
+   "url_relativa": "#no-categorizados/grafico-11"
   },
   {
-   "id": "no-categorizados/grafico-14",
+   "id": "no-categorizados/grafico-12",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-14",
+   "ancla": "grafico-12",
    "analisis": "Investigación fuera del SNI",
-   "numero": 14,
+   "numero": 12,
    "titulo": "Vínculo con empresas y dedicación por área",
    "bajada": "Porcentaje de personas con vínculo en empresas, dedicación total o varias instituciones, total y por área",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas del área",
@@ -1626,15 +1536,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-14"
+   "url_relativa": "#no-categorizados/grafico-12"
   },
   {
-   "id": "no-categorizados/grafico-15",
+   "id": "no-categorizados/grafico-13",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-15",
+   "ancla": "grafico-13",
    "analisis": "Investigación fuera del SNI",
-   "numero": 15,
+   "numero": 13,
    "titulo": "Vínculo con el sector privado",
    "bajada": "Personas no SNI con evidencia de investigación reciente según su relación laboral con empresas y organizaciones privadas",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas no SNI",
@@ -1666,15 +1576,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-15"
+   "url_relativa": "#no-categorizados/grafico-13"
   },
   {
-   "id": "no-categorizados/grafico-16",
+   "id": "no-categorizados/grafico-14",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-16",
+   "ancla": "grafico-14",
    "analisis": "Investigación fuera del SNI",
-   "numero": 16,
+   "numero": 14,
    "titulo": "La producción, dentro y fuera del SNI",
    "bajada": "Indicadores anuales de producción de cada grupo",
    "ficha": "SNI y no SNI · 1990–2026 (2026 parcial) · % sobre los artículos arbitrados de cada año (indicadores en %) · comparación: SNI frente a no SNI",
@@ -1705,15 +1615,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-16"
+   "url_relativa": "#no-categorizados/grafico-14"
   },
   {
-   "id": "no-categorizados/grafico-17",
+   "id": "no-categorizados/grafico-15",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-17",
+   "ancla": "grafico-15",
    "analisis": "Investigación fuera del SNI",
-   "numero": 17,
+   "numero": 15,
    "titulo": "La evolución de la producción desde 1990",
    "bajada": "Indicadores anuales de publicaciones, artículos y proyectos",
    "ficha": "No SNI · 1990–2026 (2026 parcial) · % sobre los artículos arbitrados de cada año (indicadores en %)",
@@ -1754,15 +1664,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-17"
+   "url_relativa": "#no-categorizados/grafico-15"
   },
   {
-   "id": "no-categorizados/grafico-18",
+   "id": "no-categorizados/grafico-16",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-18",
+   "ancla": "grafico-16",
    "analisis": "Investigación fuera del SNI",
-   "numero": 18,
+   "numero": 16,
    "titulo": "Tipos de producción a lo largo del tiempo",
    "bajada": "Publicaciones únicas por año y tipo de producción",
    "ficha": "No SNI · 1990–2026 (2026 parcial)",
@@ -1788,15 +1698,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-18"
+   "url_relativa": "#no-categorizados/grafico-16"
   },
   {
-   "id": "no-categorizados/grafico-19",
+   "id": "no-categorizados/grafico-17",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-19",
+   "ancla": "grafico-17",
    "analisis": "Investigación fuera del SNI",
-   "numero": 19,
+   "numero": 17,
    "titulo": "Ítems por cada 100 investigadores del área",
    "bajada": "Ítems por cada 100 investigadores del área (artículos arbitrados, 2022–2026), no SNI",
    "ficha": "No SNI · 2022–2026 (2026 parcial) · ítems por cada 100 investigadores del área · comparación: total de los no SNI",
@@ -1838,15 +1748,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-19"
+   "url_relativa": "#no-categorizados/grafico-17"
   },
   {
-   "id": "no-categorizados/grafico-20",
+   "id": "no-categorizados/grafico-18",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-20",
+   "ancla": "grafico-18",
    "analisis": "Investigación fuera del SNI",
-   "numero": 20,
+   "numero": 18,
    "titulo": "La producción 2022–2026, por tipo y calidad",
    "bajada": "Publicaciones únicas de 2022–2026 por tipo y, para los artículos, según su indexación. Cada cuadro equivale al 1 %.",
    "ficha": "No SNI · 2022–2026 (2026 parcial)",
@@ -1873,15 +1783,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-20"
+   "url_relativa": "#no-categorizados/grafico-18"
   },
   {
-   "id": "no-categorizados/grafico-21",
+   "id": "no-categorizados/grafico-19",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-21",
+   "ancla": "grafico-19",
    "analisis": "Investigación fuera del SNI",
-   "numero": 21,
+   "numero": 19,
    "titulo": "Indexación y acceso abierto por área",
    "bajada": "Porcentaje de artículos arbitrados de 2022–2026 en cada base y en acceso abierto, total y por área",
    "ficha": "No SNI · 2022–2026 (2026 parcial) · % sobre los artículos arbitrados del área",
@@ -1915,15 +1825,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-21"
+   "url_relativa": "#no-categorizados/grafico-19"
   },
   {
-   "id": "no-categorizados/grafico-22",
+   "id": "no-categorizados/grafico-20",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-22",
+   "ancla": "grafico-20",
    "analisis": "Investigación fuera del SNI",
-   "numero": 22,
+   "numero": 20,
    "titulo": "La evolución de los proyectos",
    "bajada": "Proyectos iniciados cada año desde 1990, en total y según su financiamiento",
    "ficha": "No SNI · 1990–2026 (2026 parcial)",
@@ -1948,15 +1858,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-22"
+   "url_relativa": "#no-categorizados/grafico-20"
   },
   {
-   "id": "no-categorizados/grafico-23",
+   "id": "no-categorizados/grafico-21",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-23",
+   "ancla": "grafico-21",
    "analisis": "Investigación fuera del SNI",
-   "numero": 23,
+   "numero": 21,
    "titulo": "Fuentes de financiamiento por área",
    "bajada": "Proyectos en marcha según la fuente de financiamiento, total y por área. Cada cuadro equivale al 1 %.",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre los proyectos en marcha del área",
@@ -1993,15 +1903,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-23"
+   "url_relativa": "#no-categorizados/grafico-21"
   },
   {
-   "id": "no-categorizados/grafico-24",
+   "id": "no-categorizados/grafico-22",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-24",
+   "ancla": "grafico-22",
    "analisis": "Investigación fuera del SNI",
-   "numero": 24,
+   "numero": 22,
    "titulo": "Condiciones de trabajo y producción de mujeres y varones",
    "bajada": "Indicadores de formación, dedicación y producción de mujeres y varones no SNI",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · comparación: mujeres frente a varones",
@@ -2021,15 +1931,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-24"
+   "url_relativa": "#no-categorizados/grafico-22"
   },
   {
-   "id": "no-categorizados/grafico-25",
+   "id": "no-categorizados/grafico-23",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-25",
+   "ancla": "grafico-23",
    "analisis": "Investigación fuera del SNI",
-   "numero": 25,
+   "numero": 23,
    "titulo": "Las diferencias entre mujeres y varones varían según el área",
    "bajada": "Indicadores de mujeres y varones no SNI, total y por área",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · comparación: mujeres frente a varones",
@@ -2059,15 +1969,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-25"
+   "url_relativa": "#no-categorizados/grafico-23"
   },
   {
-   "id": "no-categorizados/grafico-26",
+   "id": "no-categorizados/grafico-24",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-26",
+   "ancla": "grafico-24",
    "analisis": "Investigación fuera del SNI",
-   "numero": 26,
+   "numero": 24,
    "titulo": "Subáreas feminizadas y masculinizadas",
    "bajada": "Porcentaje de mujeres por subárea, respecto de la paridad (subáreas con al menos 20 personas)",
    "ficha": "No SNI · a la fecha de corte (18/11/2026) · % sobre las personas de la subárea con sexo informado",
@@ -2102,15 +2012,15 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-26"
+   "url_relativa": "#no-categorizados/grafico-24"
   },
   {
-   "id": "no-categorizados/grafico-27",
+   "id": "no-categorizados/grafico-25",
    "tipo": "grafico",
    "ruta": "no-categorizados",
-   "ancla": "grafico-27",
+   "ancla": "grafico-25",
    "analisis": "Investigación fuera del SNI",
-   "numero": 27,
+   "numero": 25,
    "titulo": "Publicaciones según la composición de la autoría",
    "bajada": "Publicaciones por año según el sexo de las personas no SNI que las registran",
    "ficha": "No SNI · 1990–2026 (2026 parcial) · % sobre los artículos del año con algún autor identificado",
@@ -2131,24 +2041,7 @@
    ],
    "sin_datos": false,
    "verificado": true,
-   "url_relativa": "#no-categorizados/grafico-27"
-  },
-  {
-   "id": "no-categorizados/notas",
-   "tipo": "notas",
-   "ruta": "no-categorizados",
-   "ancla": "notas",
-   "analisis": "Investigación fuera del SNI",
-   "titulo": "Notas metodológicas · Investigación fuera del SNI",
-   "descripcion": "Fuente: Elaborado por UNE-CTI con base en datos de CVUy. Corresponde a los CV de personas que no integran el SNI y comparten su información con las instituciones vinculadas a CVUy; las comparaciones usan los CV del SNI. Universo: Se consideran «no SNI» las personas con CV de acceso abierto en CVUy que no integran el SNI y registran actividad de investigación en los últimos cinco años. El primer capítulo parte de todos los perfiles creados en CVUy y explica, paso a paso, a cuántos se pudo acceder, cuántos registran actividad de investigación y por qué el resto no lo está. Con «Filtros», en la barra superior (o con el primer gráfico del capítulo «Perfiles de investigación»), se puede limitar el análisis a las personas con actividad en el año de corte, a las que solo la registran en años anteriores, a las que no registran actividad (y a cada razón) o a un perfil (inicial, en desarrollo, afianzado, destacado); cada gráfico lo indica en su nota. La producción y los proyectos son los que declaran. Datos agregados: La página publica solo datos agregados, sin información de personas individuales, y no presenta comparaciones ni rankings entre instituciones. Cada gráfico permite ver su tabla, descargarla en CSV o copiar los datos. Ventanas y clasificaciones: «2022–2026» refiere a los últimos cinco años; las series anuales terminan en el último año completo. Las áreas siguen la clasificación de la OCDE según el área principal declarada; los sectores agrupan a las instituciones por su na",
-   "apartados": [
-    "Fuente",
-    "Universo",
-    "Datos agregados",
-    "Ventanas y clasificaciones"
-   ],
-   "verificado": true,
-   "url_relativa": "#no-categorizados/notas"
+   "url_relativa": "#no-categorizados/grafico-25"
   },
   {
    "id": "produccion",
@@ -2519,24 +2412,6 @@
    "vista_de": "produccion/patentes-anio",
    "verificado": true,
    "url_relativa": "#produccion/patentes-tipo"
-  },
-  {
-   "id": "produccion/notas",
-   "tipo": "notas",
-   "ruta": "produccion",
-   "ancla": "notas",
-   "analisis": "Producción científica",
-   "titulo": "Notas metodológicas · Producción científica",
-   "descripcion": "Fuente: Elaborado por UNE-CTI con base en datos de CVUy. CV de 2.457 personas del SNI y 7.524 no SNI con evidencia de investigación reciente. Publicaciones, proyectos y líneas de investigación; la producción repetida entre CV se cuenta una vez. Áreas, subáreas, disciplinas y conceptos: La navegación tiene dos niveles: el área y la subárea, que son los declarados en cada ítem o, si faltan, los principales de sus autores (clasificación de la OCDE que usa CVUy). La disciplina declarada no es un nivel: funciona como filtro dentro de la ficha de cada subárea. Los conceptos muestran de qué trata la producción: son las palabras clave declaradas o, cuando no las hay, las expresiones que más caracterizan los títulos. Se muestran hasta 15 conceptos por disciplina, con al menos 5 ítems cada uno. Cada concepto aparece una sola vez en cada subárea (en la disciplina donde tiene más ítems) y reúne todos los ítems de la subárea que lo mencionan; el singular y el plural, las tildes y las traducciones se unifican. Patentes: Patentes de invención y modelos de utilidad declarados en los registros de propiedad intelectual de CVUy, que cuelgan del producto o proceso patentado. Los registros de cultivares, derechos de obtentor, software y derechos de autor no se cuentan como patentes. Instituciones: Cada publicación, línea o patente se asocia a la institución principal que tenía cada autor en el año del ítem (según sus vínculos laborales de ese año; si ese año no declara vínculos, la del año anteri",
-   "apartados": [
-    "Fuente",
-    "Áreas, subáreas, disciplinas y conceptos",
-    "Patentes",
-    "Instituciones",
-    "Datos agregados"
-   ],
-   "verificado": true,
-   "url_relativa": "#produccion/notas"
   },
   {
    "id": "ecosistema",
@@ -3091,7 +2966,7 @@
    "ancla": null,
    "analisis": "Inicio",
    "titulo": "Inicio · Ciencia uruguaya",
-   "descripcion": "Unidad Nacional de Evaluación Versión piloto La ciencia uruguaya Una mirada a partir de los investigadores. ¿Qué querés saber sobre la ciencia en Uruguay? ¿Cuántos fuera del SNI están en empresas? Los datos provienen de CVUy, la herramienta nacional en la que las personas que investigan en Uruguay registran y actualizan su currículum: formación, cargos, proyectos, publicaciones y otras producciones. Explorar los análisis ↓ Solo se publican datos agregados: no hay nombres, documentos ni información de personas individuales. memoria redes redes Cuatro análisis Elija por dónde empezar Sistema Nacional de Investigadores 0 personas en el SNI Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten. 21 gráficos en 6 secciones · Cubre el 99,8 % del SNI Entrar al análisis → Investigación fuera del SNI 0 personas con evidencia de investigación reciente Las personas con evidencia de investigación reciente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen. 27 gráficos en 7 secciones · Cubre el 23 % de los perfiles fuera del SNI Entrar al análisis → Producción ci",
+   "descripcion": "La ciencia uruguaya Una mirada a partir de los investigadores. ¿Qué querés saber sobre la ciencia en Uruguay? ¿Cuántos investigadores hay en Montevideo? Los datos provienen de CVUy, la herramienta nacional en la que las personas que investigan en Uruguay registran y actualizan su currículum: formación, cargos, proyectos, publicaciones y otras producciones. Explorar los análisis ↓ Solo se publican datos agregados: no hay nombres, documentos ni información de personas individuales. cine arqueología arqueología Cuatro análisis Elija por dónde empezar Sistema Nacional de Investigadores 0 personas en el SNI Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten. 21 gráficos en 6 secciones · Cubre el 99,8 % del SNI Entrar al análisis → Investigación fuera del SNI 0 personas con evidencia de investigación reciente Las personas con evidencia de investigación reciente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen. 27 gráficos en 7 secciones · Cubre el 23 % de los perfiles fuera del SNI Entrar al análisis → Producción científica 0 ítems de producción Qué ",
    "verificado": true,
    "url_relativa": "#inicio"
   }
