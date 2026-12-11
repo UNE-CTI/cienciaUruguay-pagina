@@ -24311,7 +24311,7 @@ function datosUniv11() {
   // Si la tabla no separa «investigó antes» y «nunca», se usa la rama conjunta.
   !subs.some((s) => s.clave === "sin_antes" || s.clave === "sin_nunca") &&
     rama("sin_registro") > 0 &&
-    subs.push({ clave: "sin_registro", texto: "CV al día, sin registro", frase: (n) => `${k(n)} tienen el CV al día pero no registran actividad reciente (investigaron antes o nunca registraron investigación)`, color: "#f5b47c", n: rama("sin_registro") });
+    subs.push({ clave: "sin_registro", texto: "sin registros", frase: (n) => `${k(n)} tienen el CV al día pero no registran actividad reciente (investigaron antes o nunca registraron investigación)`, color: "#f5b47c", n: rama("sin_registro") });
   const inact = subs.reduce((a, s) => a + s.n, 0);
   return { P, A, R: P ? P - A : 0, act, inact, anios, subs };
 }
@@ -24572,7 +24572,7 @@ function UniversoNC11() {
     deNuevo = () => (setFin(!1), setJugando(!0), setPaso(-1), requestAnimationFrame(() => requestAnimationFrame(() => setPaso(pasosVis[0])))),
     E = [];
   // Rótulos de cada paso (todos dentro del dibujo).
-  if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: lado ? "Perfiles creados en CVUy fuera del SNI" : "Perfiles en CVUy fuera del SNI", valor: d.P, tam: "l", demora: 300 }, "r0"));
+  if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: "Perfiles en CVUy (fuera del SNI)", valor: d.P, tam: "l", demora: 300 }, "r0"));
   if (st === 1) {
     E.push(l.jsx(Rotulo12, { x: 0, y: 18, ante: "Con acceso", valor: d.A, tam: "l", tono: "azul", demora: 200 }, "r1a"));
     E.push(l.jsx(Rotulo12, { x: xRes, y: lado ? 18 : yRes - 58, ante: "Perfil restringido", valor: d.R, tam: "l", tono: "gris", demora: 700 }, "r1b"));
