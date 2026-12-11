@@ -23652,59 +23652,6 @@ function Hallazgos8({ ruta }) {
     }),
   });
 }
-// ---- Recuadro del criterio No SNI (solo con datos del criterio 05) ----
-function CriterioNoSni8() {
-  if (!criterio05_8()) return null;
-  const filas = ge("NC:A00").filter((r) => String(ie(r, "area_principal") ?? r.area_principal) === "Total"),
-    n = (rx) => filas.filter((r) => rx.test(String(r.situacion ?? ""))).reduce((a, r) => a + (Number(r.n) || 0), 0),
-    inc = n(/^Incluido/i),
-    exc = n(/^Excluido/i),
-    tot = inc + exc;
-  return l.jsx("section", {
-    className: "sitio-contenedor hallazgos8",
-    "aria-labelledby": "criterio8",
-    children: l.jsxs("div", {
-      className: "hallazgos8__caja hallazgos8__caja--criterio",
-      children: [
-        l.jsx("p", { className: "hallazgos8__rotulo", id: "criterio8", children: "Quiénes cuentan como «no SNI»" }),
-        l.jsxs("ul", {
-          className: "hallazgos8__lista hallazgos8__lista--criterio",
-          children: [
-            l.jsx("li", {
-              children: l.jsx("p", {
-                className: "hallazgos8__frase",
-                children:
-                  "Personas con CV en CVUy fuera del SNI que registran, en los últimos cinco años, producción científica o participación en líneas o proyectos de investigación, en su propio CV o en el de otra persona que las identifica.",
-              }),
-            }),
-            l.jsx("li", {
-              children: l.jsx("p", {
-                className: "hallazgos8__frase",
-                children:
-                  "En el CV de otra persona, la identificación vale por documento, pasaporte u ORCID, o por nombre completo único confirmado por una institución compartida o por reciprocidad. Las iniciales y los homónimos no cuentan.",
-              }),
-            }),
-            tot > 0 &&
-              l.jsx("li", {
-                children: l.jsxs("p", {
-                  className: "hallazgos8__frase",
-                  children: [
-                    l.jsx("strong", { children: k(inc) }),
-                    " de ",
-                    k(tot),
-                    " candidatos (",
-                    H((100 * inc) / tot),
-                    ") cumplen el criterio. La fecha de actualización del CV no se usa para incluir ni excluir.",
-                  ],
-                }),
-              }),
-          ],
-        }),
-      ],
-    }),
-  });
-}
-
 // ---- Fuera del SNI: selección de población y nivel de recorrido (03/12/2026) ----
 // Misma lógica que «Producción científica»: una barra fija «Selección actual» arriba y gráficos que sirven para
 // elegir (el bosque elige la población; los grupos, el grupo). La elección cambia todos los gráficos de los no SNI.
@@ -41517,7 +41464,6 @@ function WU() {
       l.jsxs("div", {
         id: "relato",
         children: [
-          l.jsx(CriterioNoSni8, {}),
           l.jsx(Hallazgos8, { ruta: "no-categorizados" }),
           _S.map((i, s) => l.jsx(Gm, { cap: i, n: s + 1 }, i.id)),
           l.jsx(ep, { actual: "no-categorizados" }),
