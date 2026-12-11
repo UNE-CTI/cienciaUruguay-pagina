@@ -24350,6 +24350,25 @@ function Rotulo12({ x, y, ante, valor, tono = "tinta", anchor = "start", tam = "
     ],
   });
 }
+// Puntos del universo en canvas: 1.600 círculos se mueven sin trabar la página.
+const hexRGB12 = (c) => [1, 3, 5].map((i) => parseInt(String(c).slice(i, i + 2), 16) || 0);
+function bezier12(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const fx = (t) => ((ax * t + bx) * t + cx) * t, fy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const e = fx(t) - x, d = dx(t);
+      if (Math.abs(e) < 1e-4 || !d) break;
+      t -= e / d;
+    }
+    return fy(Math.min(1, Math.max(0, t)));
+  };
+}
+const MOV12 = { def: [1150, bezier12(0.34, 1.32, 0.5, 1)], 1: [1150, bezier12(0.65, 0, 0.25, 1)], 2: [1300, bezier12(0.3, 1.45, 0.55, 1)], 5: [1400, bezier12(0.5, 0, 0.2, 1)] },
+  SUAVE12 = bezier12(0.25, 0.1, 0.25, 1);
 function UniversoNC11() {
   const d = datosUniv11(),
     U = 20,
@@ -24362,7 +24381,19 @@ function UniversoNC11() {
     [encima, setEncima] = B.useState(!1),
     [foco, setFoco] = B.useState(!1),
     [visible, setVisible] = B.useState(!1),
-    [fin, setFin] = B.useState(!1);
+    [fin, setFin] = B.useState(!1),
+    lienzoRef = B.useRef(null),
+    trazoRef = B.useRef(null),
+    objetivoRef = B.useRef(null),
+    scrollRef = B.useRef(0),
+    animRef = B.useRef({ clave: "", raf: 0 });
+  // Pausa al pasar el cursor por el dibujo, pero no cuando la página se desplaza bajo un cursor quieto.
+  B.useEffect(() => {
+    const alDesplazar = () => ((scrollRef.current = performance.now()), setEncima(!1));
+    window.addEventListener("scroll", alDesplazar, { passive: !0 });
+    window.addEventListener("wheel", alDesplazar, { passive: !0 });
+    return () => (window.removeEventListener("scroll", alDesplazar), window.removeEventListener("wheel", alDesplazar));
+  }, []);
   B.useEffect(() => {
     const el = marcoRef.current;
     if (!el) return;
@@ -24383,6 +24414,54 @@ function UniversoNC11() {
   B.useEffect(() => {
     visible && paso < 0 && setPaso(0);
   }, [visible, paso]);
+  // Animación de los puntos (canvas). Corre después de cada render, pero solo reinicia si cambió el paso o el tamaño.
+  B.useLayoutEffect(() => {
+    const cv = lienzoRef.current,
+      obj = objetivoRef.current;
+    if (!cv || !obj || obj.clave === animRef.current.clave) return;
+    animRef.current.clave = obj.clave;
+    cancelAnimationFrame(animRef.current.raf);
+    const { st, W: ancho, alto, PAD, r, menos } = obj.par,
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(ancho * dpr) || cv.height !== Math.round(alto * dpr)) ((cv.width = Math.round(ancho * dpr)), (cv.height = Math.round(alto * dpr)));
+    const ctx = cv.getContext("2d"),
+      [dur, mov] = MOV12[st] || MOV12.def,
+      durC = st === 2 ? 900 : st === 5 ? 800 : 700,
+      prev = trazoRef.current,
+      ini = obj.map((t, i) => (prev && prev[i] ? prev[i] : t)),
+      t0 = performance.now();
+    const dibuja = (ahora) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, PAD * dpr);
+      ctx.clearRect(0, -PAD, ancho, alto);
+      let sigue = !1;
+      const cur = new Array(obj.length);
+      for (let i = 0; i < obj.length; i++) {
+        const a = ini[i],
+          t = obj[i],
+          pasado = menos ? 1e9 : ahora - t0 - t.d,
+          km = Math.min(1, Math.max(0, pasado / dur)),
+          kc = Math.min(1, Math.max(0, pasado / durC));
+        (km < 1 || kc < 1) && (sigue = !0);
+        const em = mov(km),
+          ec = SUAVE12(kc),
+          x = a.x + (t.x - a.x) * em,
+          y = a.y + (t.y - a.y) * em,
+          c = [a.c[0] + (t.c[0] - a.c[0]) * ec, a.c[1] + (t.c[1] - a.c[1]) * ec, a.c[2] + (t.c[2] - a.c[2]) * ec],
+          o = a.o + (t.o - a.o) * ec;
+        cur[i] = { x, y, c, o };
+        if (o < 0.01) continue;
+        ctx.globalAlpha = Math.min(1, o);
+        ctx.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 6.2832);
+        ctx.fill();
+      }
+      trazoRef.current = cur;
+      animRef.current.raf = sigue ? requestAnimationFrame(dibuja) : 0;
+    };
+    dibuja(t0);
+  });
+  B.useEffect(() => () => cancelAnimationFrame(animRef.current.raf), []);
   if (!d.A || !d.act) return null;
   const hayP = !!d.P && d.P > d.A,
     pasosVis = hayP ? [0, 1, 2, 3, 4, 5] : [2, 3, 4, 5],
@@ -24581,13 +24660,23 @@ function UniversoNC11() {
       ),
     );
   }
-  const sigText = TXT[Math.max(0, st)];
+  const sigText = TXT[Math.max(0, st)],
+    PAD = 240;
+  objetivoRef.current = puntos.map((p, i) => {
+    const [x, y] = pos(p, i, st),
+      [f, o] = estilo(p, st);
+    return { x, y, c: hexRGB12(f), o, d: st < 0 ? 0 : demora(p, i, st) };
+  });
+  objetivoRef.current.clave = `${st}|${W}|${Halto}|${r}`;
+  objetivoRef.current.par = { st, W, alto: Halto + PAD, PAD, r, menos };
+  const tocar = (ev) => {
+    if (ev.pointerType === "touch") return;
+    performance.now() - scrollRef.current > 350 && (ev.movementX || ev.movementY) && !encima && setEncima(!0);
+  };
   return l.jsxs("section", {
     className: "univ12",
     "aria-label": "Cómo se delimita la población no SNI",
     ref: escenaRef,
-    onPointerEnter: () => setEncima(!0),
-    onPointerLeave: () => setEncima(!1),
     onFocus: () => setFoco(!0),
     onBlur: (ev) => !ev.currentTarget.contains(ev.relatedTarget) && setFoco(!1),
     children: [
@@ -24660,7 +24749,11 @@ function UniversoNC11() {
       l.jsx("div", {
         className: "univ12__lienzo",
         ref: marcoRef,
-        children: l.jsxs("svg", {
+        onPointerMove: tocar,
+        onPointerLeave: () => setEncima(!1),
+        children: [
+          l.jsx("canvas", { ref: lienzoRef, className: "univ12__canvas", "aria-hidden": !0, style: { width: W, height: Halto + PAD, top: -PAD } }),
+          l.jsxs("svg", {
           className: "univ12__svg",
           "data-paso": st,
           width: W,
@@ -24668,15 +24761,9 @@ function UniversoNC11() {
           viewBox: `0 0 ${W} ${Halto}`,
           role: "img",
           "aria-label": `${sigText.corto}. ${sigText.texto}`,
-          children: [
-            puntos.map((p, i) => {
-              const [x, y] = pos(p, i, st),
-                [f, o] = estilo(p, st);
-              return l.jsx("circle", { r, className: "univ12__p", style: { transform: `translate(${x}px, ${y}px)`, fill: f, opacity: o, transitionDelay: `${Math.round(demora(p, i, st))}ms` } }, i);
-            }),
-            l.jsx("g", { children: E }, "e" + st),
-          ],
+          children: [l.jsx("g", { children: E }, "e" + st)],
         }),
+        ],
       }),
       st === 4 &&
         !lado &&

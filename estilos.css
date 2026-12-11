@@ -18134,3 +18134,8 @@ body.cabecera-plegada8 .sitio-nav__analisis { margin-right: 20px; }
 .escalera11__etq-ref--bajo { top: 36px; }
 .escalera11__pista { height: 84px; }
 @media (max-width: 700px) { .escalera11__pista { height: 84px; } }
+
+/* Universo: los puntos se dibujan en canvas, debajo de los rótulos */
+.univ12__lienzo { position: relative; }
+.univ12__canvas { position: absolute; left: 0; pointer-events: none; display: block; }
+.univ12__svg { position: relative; }
