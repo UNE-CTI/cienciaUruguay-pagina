@@ -36878,6 +36878,64 @@ function BarraTiempo8({ anios: e, totales: t, desde: a, hasta: i, alCambiar: s, 
     ],
   });
 }
+// Gráfico 7 del SNI: barras por área con el lenguaje de la cinta (colores de área, regla, píldora al pasar).
+// El total del SNI no va en el gráfico: se muestra como número global arriba.
+function BarrasTesis8({ areas, unidad }) {
+  const r8 = B.useRef(null),
+    [act, setAct] = B.useState(null),
+    filas = [...areas].filter((x) => Number.isFinite(x.valor)).sort((a, b) => b.valor - a.valor),
+    vals = filas.map((x) => x.valor),
+    paso = nice8(Math.max(...vals, 0.1) / 4),
+    hi = Math.ceil((Math.max(...vals, 0.1) * 1.04) / paso) * paso,
+    pc = (v) => `${Math.max(0, Math.min(100, (100 * v) / (hi || 1)))}%`,
+    marcas = [];
+  for (let v = 0; v <= hi + 1e-9; v += paso) marcas.push(Math.round(v * 1e4) / 1e4);
+  useAnimarBarras8(r8);
+  return l.jsxs("div", {
+    className: `tbar8${act != null ? " tbar8--foco" : ""}`,
+    ref: r8,
+    children: [
+      l.jsx("ul", {
+        className: "tbar8__lista",
+        children: filas.map((x, i) =>
+          l.jsxs(
+            "li",
+            {
+              className: `tbar8__fila${act === x.nombre ? " tbar8__fila--on" : ""}`,
+              tabIndex: 0,
+              onPointerEnter: () => setAct(x.nombre),
+              onPointerLeave: () => setAct(null),
+              onFocus: () => setAct(x.nombre),
+              onBlur: () => setAct(null),
+              "aria-label": `${x.nombre}: ${ze(x.valor)} ${unidad}. ${x.detalle || ""}`,
+              style: { "--c": x.color },
+              children: [
+                l.jsx("span", { className: "tbar8__etiqueta", children: x.nombre }),
+                l.jsxs("span", {
+                  className: "tbar8__pista",
+                  children: [
+                    l.jsx("span", { className: "tbar8__barra", "data-crece8": "", "data-ancho8": "", style: { width: pc(x.valor) } }),
+                    act === x.nombre && x.detalle && l.jsx("span", { className: "tbar8__detalle", style: { left: pc(x.valor) }, children: x.detalle }),
+                  ],
+                }),
+                l.jsx("span", { className: "tbar8__valor", children: ze(x.valor) }),
+              ],
+            },
+            x.nombre,
+          ),
+        ),
+      }),
+      l.jsxs("div", {
+        className: "tbar8__fila tbar8__fila--regla",
+        "aria-hidden": !0,
+        children: [
+          l.jsx("span", { className: "tbar8__pista", children: marcas.map((v) => l.jsx("span", { className: "tbar8__marca", style: { left: pc(v) }, children: ze(v) }, v)) }),
+        ],
+      }),
+      l.jsx("p", { className: "cinta8__unidad", children: unidad }),
+    ],
+  });
+}
 function CintaTesis8({ areas: e, total: t, modo: a, unidad: i, clave: s, rotuloProm: rp8 }) {
   const c = B.useRef(null),
     u = za(c),
@@ -37115,7 +37173,7 @@ function kP() {
         "Los años con menos de 5 tesis en un área no se publican.",
       ],
     },
-    bajada: `Tesis de doctorado dirigidas por año en ${T}, total del SNI y posición de cada área en la escala`,
+    bajada: `Tesis de doctorado dirigidas por año en ${T}, total del SNI y por área`,
     hojas: a ? ["G05", "G01"] : ["G01"],
     esqueleto: "barras",
     controles: l.jsx(it, {
@@ -37141,12 +37199,12 @@ function kP() {
     },
     nota: a
       ? "Los años más recientes pueden estar incompletos: las tesis se cargan en CVUy después de defendidas."
-      : `La serie año a año se publica con la próxima actualización de los datos (hoja G05). Por ahora la escala mide el período ${t - 4}–${t}, que incluye ${t}, todavía incompleto.`,
+      : `El período ${t - 4}–${t} incluye ${t}, todavía incompleto: las tesis se cargan en CVUy después de defendidas.`,
     muestra: l.jsx("p", { children: "Cuántas tesis de doctorado dirigen por año los investigadores del SNI y dónde se ubica cada área del conocimiento." }),
     leer: l.jsx("p", {
       children: a
-        ? "Arriba, la barra de tiempo: elija un año o arrastre para elegir varios. La escala mide tesis por año y cada punto es un área; al pasar el cursor aparece su valor junto a la regla. La línea punteada marca el promedio; con «Cada 100 investigadores» se comparan áreas de distinto tamaño."
-        : "La escala mide tesis por año y cada punto es un área; al pasar el cursor aparece su valor junto a la regla. La línea punteada marca el promedio; con «Cada 100 investigadores» se comparan áreas de distinto tamaño.",
+        ? "Cada barra es un área, ordenadas de mayor a menor; arriba, la cifra global del SNI. Con «Cada 100 investigadores» se comparan áreas de distinto tamaño. Al pasar el cursor por una barra se ven sus tesis y sus investigadores."
+        : "Cada barra es un área, ordenadas de mayor a menor; arriba, la cifra global del SNI. Con «Cada 100 investigadores» se comparan áreas de distinto tamaño. Al pasar el cursor por una barra se ven sus tesis y sus investigadores.",
     }),
     observamos: l.jsxs("p", {
       children: [
@@ -37155,7 +37213,7 @@ function kP() {
         " los investigadores del SNI dirigieron en promedio ",
         l.jsx("strong", { children: ze(M / S) }),
         " tesis de doctorado por año. ",
-        P[0] ? `${P[0].nombre} ocupa el extremo de la escala (${ze(P[0].valor)} ${O}) y ${P.at(-1).nombre} el inicio (${ze(P.at(-1).valor)}).` : "",
+        P[0] ? `${P[0].nombre} encabeza (${ze(P[0].valor)} ${O}) y ${P.at(-1).nombre} queda última (${ze(P.at(-1).valor)}).` : "",
         " Hoy hay ",
         l.jsx("strong", { children: k(D) }),
         " tutorías de doctorado en marcha.",
@@ -37179,49 +37237,7 @@ function kP() {
             }),
           ],
         }),
-        l.jsx(CintaTesis8, { areas: E, total: A, modo: _, unidad: O, clave: `${_}` }),
-        l.jsxs("section", {
-          className: "cinta8__periodo",
-          "aria-label": "Período",
-          children: [
-            l.jsxs("div", {
-              className: "cinta8__periodo-cabeza",
-              children: [
-                l.jsxs("p", { children: [l.jsx("span", { className: "mp-ficha__rotulo", children: "Período" }), " ", l.jsx("b", { children: T })] }),
-                a
-                  ? l.jsx("div", {
-                      className: "cinta8__atajos",
-                      children: [
-                        ["Último año", t, t],
-                        ["Últimos 5 años", t - 4, t],
-                        ["Todo el período", p[0], t],
-                      ].map(([w, I, V]) =>
-                        l.jsx(
-                          "button",
-                          { type: "button", className: "flujo__quitar", "aria-pressed": g === I && y === V, onClick: () => (h(I), x(V)), children: w },
-                          w,
-                        ),
-                      ),
-                    })
-                  : null,
-              ],
-            }),
-            a &&
-              l.jsx(BarraTiempo8, {
-                anios: p,
-                totales: m,
-                desde: g,
-                hasta: y,
-                alCambiar: (w, I) => (h(w), x(I)),
-              }),
-            l.jsx("p", {
-              className: "cinta8__periodo-nota",
-              children: a
-                ? "Cada barra es un año y su alto, la cantidad de tesis. Haga clic en un año o arrastre para elegir varios; la escala de arriba se recalcula."
-                : `Por ahora se mide el período ${t - 4}–${t} completo (${t}, todavía parcial). La serie año a año, para elegir un año o un conjunto de años, se incorpora con la próxima actualización de los datos.`,
-            }),
-          ],
-        }),
+        l.jsx(BarrasTesis8, { areas: E, unidad: O }),
       ],
     }),
   });
