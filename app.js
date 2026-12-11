@@ -24608,7 +24608,7 @@ function UniversoNC11() {
   // Rótulos de cada paso (todos dentro del dibujo).
   if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: "Perfiles en CVUy (fuera del SNI)", valor: d.P, tam: "l", demora: 300 }, "r0"));
   if (st === 1) {
-    E.push(l.jsx(Rotulo12, { x: 0, y: 18, ante: "Con acceso", valor: d.A, tam: "l", tono: "azul", demora: 200 }, "r1a"));
+    E.push(l.jsx(Rotulo12, { x: 0, y: 18, ante: "Procesados", valor: d.A, tam: "l", tono: "azul", demora: 200 }, "r1a"));
     E.push(l.jsx(Rotulo12, { x: xRes, y: lado ? 18 : yRes - 58, ante: "Perfil restringido", valor: d.R, tam: "l", tono: "gris", demora: 700 }, "r1b"));
   }
   if (st >= 2) {
