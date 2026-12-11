@@ -26174,32 +26174,27 @@ function gD({ texto: e }) {
     children: [
       l.jsx("div", { className: "pie8__malla", "aria-hidden": "true" }),
       l.jsxs("div", {
-        className: "sitio-contenedor pie8__cuerpo",
+        className: "sitio-contenedor pie8__cuerpo pie8__principal",
         children: [
-          l.jsxs("div", {
-            className: "pie8__principal",
+          l.jsx("span", {
+            className: "pie8__logo pie8__entra",
+            style: { "--i": 0 },
+            children: l.jsx("img", {
+              src: "./marca/une-horizontal-blanco.png",
+              alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
+              width: "1125",
+              height: "164",
+            }),
+          }),
+          l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
+          l.jsxs("p", {
+            className: "pie8__mejora pie8__entra",
+            style: { "--i": 2 },
             children: [
-              l.jsx("span", {
-                className: "pie8__logo pie8__entra",
-                style: { "--i": 0 },
-                children: l.jsx("img", {
-                  src: "./marca/une-horizontal-blanco.png",
-                  alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
-                  width: "1125",
-                  height: "164",
-                }),
-              }),
-              l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
-              l.jsxs("p", {
-                className: "pie8__mejora pie8__entra",
-                style: { "--i": 2 },
-                children: [
-                  l.jsx("strong", { children: "Un sitio en mejora continua. " }),
-                  "Sus comentarios nos ayudan a mejorar la información: si encuentra un error, tiene una duda o una sugerencia, escríbanos a ",
-                  l.jsx("a", { href: `mailto:${CORREO_UNE8}?subject=${encodeURIComponent("Comentario sobre Ciencia uruguaya")}`, children: CORREO_UNE8 }),
-                  ". Todos los aportes son bienvenidos.",
-                ],
-              }),
+              l.jsx("strong", { children: "Un sitio en mejora continua. " }),
+              "Sus comentarios nos ayudan a mejorar la información: si encuentra un error, tiene una duda o una sugerencia, escríbanos a ",
+              l.jsx("a", { href: `mailto:${CORREO_UNE8}?subject=${encodeURIComponent("Comentario sobre Ciencia uruguaya")}`, children: CORREO_UNE8 }),
+              ". Todos los aportes son bienvenidos.",
             ],
           }),
         ],
