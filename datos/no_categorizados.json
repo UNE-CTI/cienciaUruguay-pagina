@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generado": "2026-12-03",
-    "candidatos": 15088,
-    "incluidos": 7524,
+    "generado": "2026-12-15",
+    "candidatos": 15087,
+    "incluidos": 7567,
     "criterio": "05 Más líneas y proyectos",
     "ventana": [2022, 2026],
     "definicion": "El grupo No SNI comprende personas con CV en CVUy fuera del padrón SNI utilizado, con evidencia de producción científica o de participación en líneas o proyectos de investigación durante los últimos cinco años, registrada en su propio CV o en el de otros integrantes que lo identifican por documento, pasaporte u ORCID, o por su nombre completo cuando corresponde a un único CV y se confirma por una institución compartida o por reciprocidad. La fecha de actualización del CV no constituye, por sí sola, un criterio de inclusión o exclusión.",
@@ -11,11 +11,11 @@
   "tipologia": {
     "orden": ["Investigador/a con producción reciente", "CV sin actualizar, con actividad de investigación reciente", "En formación de posgrado", "Docencia o trabajo académico sin producción reciente", "Actividad de I+D sin producción reciente", "Perfil tecnológico o de innovación", "Bajo interés: sin producción ni vínculo científico", "Trayectoria con producción histórica, sin actividad reciente"],
     "total": {
-      "Actividad de I+D sin producción reciente": 249,
-      "Bajo interés: sin producción ni vínculo científico": 89,
-      "CV sin actualizar, con actividad de investigación reciente": 1442,
-      "Docencia o trabajo académico sin producción reciente": 269,
-      "En formación de posgrado": 581,
+      "Actividad de I+D sin producción reciente": 251,
+      "Bajo interés: sin producción ni vínculo científico": 94,
+      "CV sin actualizar, con actividad de investigación reciente": 1462,
+      "Docencia o trabajo académico sin producción reciente": 276,
+      "En formación de posgrado": 590,
       "Investigador/a con producción reciente": 4768,
       "Perfil tecnológico o de innovación": 97,
       "Trayectoria con producción histórica, sin actividad reciente": 29
@@ -24,7 +24,7 @@
       [
         "Ciencias Agrícolas",
         "Actividad de I+D sin producción reciente",
-        18
+        19
       ],
       [
         "Ciencias Médicas y de la Salud",
@@ -34,7 +34,7 @@
       [
         "Ciencias Naturales y Exactas",
         "Actividad de I+D sin producción reciente",
-        55
+        56
       ],
       [
         "Ciencias Sociales",
@@ -84,57 +84,57 @@
       [
         "Sin área informada",
         "Bajo interés: sin producción ni vínculo científico",
-        32
+        37
       ],
       [
         "Ciencias Agrícolas",
         "CV sin actualizar, con actividad de investigación reciente",
-        190
+        192
       ],
       [
         "Ciencias Médicas y de la Salud",
         "CV sin actualizar, con actividad de investigación reciente",
-        314
+        318
       ],
       [
         "Ciencias Naturales y Exactas",
         "CV sin actualizar, con actividad de investigación reciente",
-        299
+        302
       ],
       [
         "Ciencias Sociales",
         "CV sin actualizar, con actividad de investigación reciente",
-        273
+        276
       ],
       [
         "Humanidades",
         "CV sin actualizar, con actividad de investigación reciente",
-        82
+        84
       ],
       [
         "Ingeniería y Tecnología",
         "CV sin actualizar, con actividad de investigación reciente",
-        148
+        150
       ],
       [
         "Sin área informada",
         "CV sin actualizar, con actividad de investigación reciente",
-        136
+        140
       ],
       [
         "Ciencias Agrícolas",
         "Docencia o trabajo académico sin producción reciente",
-        27
+        28
       ],
       [
         "Ciencias Médicas y de la Salud",
         "Docencia o trabajo académico sin producción reciente",
-        57
+        56
       ],
       [
         "Ciencias Naturales y Exactas",
         "Docencia o trabajo académico sin producción reciente",
-        47
+        53
       ],
       [
         "Ciencias Sociales",
@@ -144,37 +144,37 @@
       [
         "Humanidades",
         "Docencia o trabajo académico sin producción reciente",
-        18
+        17
       ],
       [
         "Ingeniería y Tecnología",
         "Docencia o trabajo académico sin producción reciente",
-        39
+        40
       ],
       [
         "Sin área informada",
         "Docencia o trabajo académico sin producción reciente",
-        44
+        45
       ],
       [
         "Ciencias Agrícolas",
         "En formación de posgrado",
-        68
+        69
       ],
       [
         "Ciencias Médicas y de la Salud",
         "En formación de posgrado",
-        102
+        103
       ],
       [
         "Ciencias Naturales y Exactas",
         "En formación de posgrado",
-        138
+        140
       ],
       [
         "Ciencias Sociales",
         "En formación de posgrado",
-        141
+        145
       ],
       [
         "Humanidades",
@@ -184,7 +184,7 @@
       [
         "Ingeniería y Tecnología",
         "En formación de posgrado",
-        59
+        60
       ],
       [
         "Sin área informada",
@@ -204,12 +204,12 @@
       [
         "Ciencias Naturales y Exactas",
         "Investigador/a con producción reciente",
-        937
+        936
       ],
       [
         "Ciencias Sociales",
         "Investigador/a con producción reciente",
-        1333
+        1334
       ],
       [
         "Humanidades",
@@ -234,7 +234,7 @@
       [
         "Ciencias Médicas y de la Salud",
         "Perfil tecnológico o de innovación",
-        12
+        11
       ],
       [
         "Ciencias Naturales y Exactas",
@@ -259,7 +259,7 @@
       [
         "Sin área informada",
         "Perfil tecnológico o de innovación",
-        8
+        9
       ],
       [
         "Ciencias Médicas y de la Salud",
@@ -281,11 +281,11 @@
   },
   "privado": {
     "total": {
-      "Privado y academia": 1102,
+      "Privado y academia": 1104,
       "Privado y otros sectores": 207,
-      "Sin vínculo con el sector privado": 4419,
-      "Solo sector privado": 360,
-      "Vínculo privado solo en el pasado": 1436
+      "Sin vínculo con el sector privado": 4445,
+      "Solo sector privado": 369,
+      "Vínculo privado solo en el pasado": 1442
     },
     "por_area": [
       [
@@ -296,12 +296,12 @@
       [
         "Ciencias Médicas y de la Salud",
         "Privado y academia",
-        358
+        359
       ],
       [
         "Ciencias Naturales y Exactas",
         "Privado y academia",
-        151
+        152
       ],
       [
         "Ciencias Sociales",
@@ -361,7 +361,7 @@
       [
         "Ciencias Agrícolas",
         "Sin vínculo con el sector privado",
-        591
+        593
       ],
       [
         "Ciencias Médicas y de la Salud",
@@ -371,12 +371,12 @@
       [
         "Ciencias Naturales y Exactas",
         "Sin vínculo con el sector privado",
-        981
+        990
       ],
       [
         "Ciencias Sociales",
         "Sin vínculo con el sector privado",
-        992
+        996
       ],
       [
         "Humanidades",
@@ -386,32 +386,32 @@
       [
         "Ingeniería y Tecnología",
         "Sin vínculo con el sector privado",
-        375
+        377
       ],
       [
         "Sin área informada",
         "Sin vínculo con el sector privado",
-        366
+        375
       ],
       [
         "Ciencias Agrícolas",
         "Solo sector privado",
-        48
+        50
       ],
       [
         "Ciencias Médicas y de la Salud",
         "Solo sector privado",
-        82
+        83
       ],
       [
         "Ciencias Naturales y Exactas",
         "Solo sector privado",
-        76
+        78
       ],
       [
         "Ciencias Sociales",
         "Solo sector privado",
-        64
+        65
       ],
       [
         "Humanidades",
@@ -421,37 +421,37 @@
       [
         "Ingeniería y Tecnología",
         "Solo sector privado",
-        54
+        56
       ],
       [
         "Sin área informada",
         "Solo sector privado",
-        22
+        23
       ],
       [
         "Ciencias Agrícolas",
         "Vínculo privado solo en el pasado",
-        130
+        131
       ],
       [
         "Ciencias Médicas y de la Salud",
         "Vínculo privado solo en el pasado",
-        166
+        167
       ],
       [
         "Ciencias Naturales y Exactas",
         "Vínculo privado solo en el pasado",
-        268
+        267
       ],
       [
         "Ciencias Sociales",
         "Vínculo privado solo en el pasado",
-        519
+        522
       ],
       [
         "Humanidades",
         "Vínculo privado solo en el pasado",
-        125
+        126
       ],
       [
         "Ingeniería y Tecnología",
@@ -461,7 +461,7 @@
       [
         "Sin área informada",
         "Vínculo privado solo en el pasado",
-        50
+        51
       ]
     ]
   }
