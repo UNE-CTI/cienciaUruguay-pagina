@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generado": "2026-12-16T13:48:21.470Z",
+  "generado": "2026-12-16T14:17:14.530Z",
   "sitio": "https://une-cti.github.io/cienciaUruguay-pagina/",
   "fecha_corte": "2026-12-14",
   "version_datos": "2026-12-15",
@@ -230,15 +230,15 @@
    "numero": 4,
    "titulo": "Distribución territorial",
    "bajada": "Personas del SNI según el departamento de su filiación principal (la dirección institucional declarada en el CV), agrupado en regiones",
-   "ficha": "SNI · a la fecha de corte (14/12/2026) · % sobre las personas del SNI con institución en Uruguay y departamento informado",
+   "ficha": "SNI · a la fecha de corte (14/12/2026) · % sobre el total del SNI",
    "universo": "SNI",
    "periodo": "a la fecha de corte (14/12/2026)",
    "capitulo": "personas",
    "capitulo_titulo": "Composición del SNI",
    "muestra": "En qué departamento —agrupado en regiones— está la filiación principal de las personas del SNI, según la dirección institucional que declaran en su CV.",
-   "observa": "La investigación se concentra en la capital: 82 % de las personas del SNI con institución principal en Uruguay y departamento informado trabaja en Montevideo; fuera de ella, la región con más personas es Litoral Norte (5 %).",
+   "observa": "La investigación se concentra en la capital: 77 % de las personas del SNI trabaja en una institución de Montevideo; entre las demás regiones del país, la que reúne más personas es Litoral Norte (5 %).",
    "leer": "Cada región reúne varios departamentos; su color es más intenso cuanto más investigadores tiene. Seleccione una región para ver sus departamentos.",
-   "nota": "Los porcentajes se calculan sobre las 2.296 personas del SNI con institución principal en Uruguay y departamento informado. Se excluyen 164 personas con institución principal en el exterior o sin departamento informado.",
+   "nota": "Los porcentajes se calculan sobre el total del SNI (2.460 personas). Fuera del mapa se cuentan 164 personas (7 %) con institución principal en el exterior o sin departamento informado. La tabla incluye ambas situaciones en una sola categoría.",
    "desgloses": [],
    "columnas": [
     "Región",
@@ -2965,7 +2965,7 @@
    "ancla": null,
    "analisis": "Inicio",
    "titulo": "Inicio · Ciencia uruguaya",
-   "descripcion": "La ciencia uruguaya Una mirada a partir de los investigadores. ¿Qué querés saber sobre la ciencia en Uruguay? ¿Cuántos investigadores tiene el INIA? Los datos provienen de CVUy, la herramienta nacional en la que las personas que investigan en Uruguay registran y actualizan su currículum: formación, cargos, proyectos, publicaciones y otras producciones. Explorar los análisis ↓ Solo se publican datos agregados: no hay nombres, documentos ni información de personas individuales. cáncer de mama leche archivo Cuatro análisis Elija por dónde empezar Sistema Nacional de Investigadores 0 personas en el SNI Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten. 21 gráficos en 6 secciones · Cubre el 100 % del SNI Entrar al análisis → Investigación fuera del SNI 0 personas con evidencia de investigación reciente Las personas con evidencia de investigación reciente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen. 27 gráficos en 7 secciones · Cubre el 23 % de los perfiles fuera del SNI Entrar al análisis → Producción científica 0 ítems de producción Qué se in",
+   "descripcion": "La ciencia uruguaya Una mirada a partir de los investigadores. ¿Qué querés saber sobre la ciencia en Uruguay? ¿Cómo es la formación fuera del SNI? Los datos provienen de CVUy, la herramienta nacional en la que las personas que investigan en Uruguay registran y actualizan su currículum: formación, cargos, proyectos, publicaciones y otras producciones. Explorar los análisis ↓ Solo se publican datos agregados: no hay nombres, documentos ni información de personas individuales. paisaje cultivares reforma Cuatro análisis Elija por dónde empezar Sistema Nacional de Investigadores 0 personas en el SNI Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten. 21 gráficos en 6 secciones · Cubre el 100 % del SNI Entrar al análisis → Investigación fuera del SNI 0 personas con evidencia de investigación reciente Las personas con evidencia de investigación reciente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen. 27 gráficos en 7 secciones · Cubre el 23 % de los perfiles fuera del SNI Entrar al análisis → Producción científica 0 ítems de producción Qué se invest",
    "verificado": true,
    "url_relativa": "#inicio"
   }
