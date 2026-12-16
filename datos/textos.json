@@ -4,7 +4,7 @@
   "Este archivo se edita a mano. El script de actualización de datos (scripts/R/actualizar_ciencia_uruguay.R) nunca lo escribe: al cambiar los datos, los textos se mantienen.",
   "Cómo funciona: cada texto que se escribe aquí reemplaza al que trae el sitio; si un campo está vacío (null o \"\") se usa el del sitio. Las claves que empiezan con «_» son notas o catálogos de referencia y no se aplican.",
   "Gráficos y capítulos: para cambiar un título, una bajada o una explicación, copiar la entrada desde «_catalogo_graficos» o «_catalogo_capitulos» a «graficos» o «capitulos», con la misma clave, y editarla. Dejar solo los campos que se quieren cambiar.",
-  "Cuidado con las cifras: «qué se observa» se calcula siempre con los datos; si se escribe un número fijo en un título o una explicación, no se actualiza con los datos nuevos.",
+  "Cuidado con las cifras: «qué se observa» se calcula siempre con los datos; si se escribe un número fijo en un título o una explicación, no se actualiza con los datos nuevos. Para que una cifra se actualice sola, use una variable entre llaves: {personas_sni}, {personas_no_sni}, {periodo} (por ejemplo 2022–2026), {anio_inicio}, {anio_corte}, {ultimo_anio_completo}, {fecha_corte}, o cualquier cifra clave con {sni:Nombre del indicador} o {nosni:Nombre del indicador} (por ejemplo {sni:Con doctorado} o {nosni:Mujeres}); los porcentajes se muestran enteros. Una variable mal escrita aparece tal cual en el sitio.",
   "Párrafos: separar con una línea en blanco (\\n\\n).",
   "Después de editar, validar que el archivo siga siendo JSON correcto (por ejemplo, en jsonlint.com) y recargar el sitio."
  ],
@@ -38,14 +38,14 @@
   },
   "no-categorizados": {
    "nombre": "Investigación fuera del SNI",
-   "universo": "Personas con CV vigente en CVUy que no integran el SNI",
-   "descripcion": "Las personas con CV vigente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen.",
+   "universo": "Personas con evidencia de investigación reciente en CVUy que no integran el SNI",
+   "descripcion": "Las personas con evidencia de investigación reciente en CVUy que no integran el SNI: quiénes son, cómo se formaron, dónde trabajan y qué producen.",
    "subtitulo": null,
    "bajada": null
   },
   "produccion": {
    "nombre": "Producción científica",
-   "universo": "SNI y personas fuera del SNI con CV actualizado en los últimos 24 meses",
+   "universo": "SNI y personas fuera del SNI con evidencia de investigación entre {anio_inicio} y {anio_corte}",
    "descripcion": "Qué se investiga y cómo se produce: áreas y subáreas, sus disciplinas y conceptos, su evolución, lo que crece y las patentes.",
    "subtitulo": "Qué se investiga en Uruguay y cómo se produce: de las grandes áreas a los temas y los conceptos.",
    "bajada": null
@@ -307,7 +307,7 @@
    },
    {
     "titulo": "Qué período comparamos",
-    "texto": "La ventana 2022–2026 incluye un año incompleto. Las series anuales muestran hasta 2025 para comparar años cerrados. En grupos pequeños, una sola persona cambia mucho un porcentaje: hay que leerlo junto con el conteo y los datos protegidos."
+    "texto": "La ventana {periodo} incluye un año incompleto. Las series anuales muestran hasta {ultimo_anio_completo} para comparar años cerrados. En grupos pequeños, una sola persona cambia mucho un porcentaje: hay que leerlo junto con el conteo y los datos protegidos."
    }
   ],
   "fuentes": [
@@ -338,55 +338,55 @@
  "_catalogo_capitulos": {
   "sni/personas": {
    "titulo": "Quiénes integran el SNI",
-   "intro": "El Sistema Nacional de Investigadores (SNI) reúne a 2.447 personas que se dedican a la investigación en todas las áreas del conocimiento. La mitad son mujeres, la edad mediana es de 47 años y 92 % tiene doctorado. Este capítulo describe cómo se distribuyen entre niveles, áreas, sectores, edades y regiones del país."
+   "intro": "El Sistema Nacional de Investigadores (SNI) reúne a {personas_sni} investigadores —activos, asociados y eméritos— de todas las áreas del conocimiento. Las mujeres son el {sni:Mujeres}, la edad mediana es de {sni:Edad mediana} años y el {sni:Con doctorado} tiene doctorado. Este capítulo describe cómo se distribuyen entre niveles, áreas, sectores, edades y regiones del país."
   },
   "sni/formacion": {
    "titulo": "Formación",
-   "intro": "La formación doctoral es la puerta de entrada a la investigación. Hoy 53 % de los doctores del SNI se formó fuera del país, pero las generaciones recientes se doctoran mayoritariamente en Uruguay. A su vez, el sistema forma a las próximas generaciones dirigiendo tesis."
+   "intro": "El doctorado es la puerta de entrada a la investigación. El {sni:Doctorados obtenidos en el exterior} de los doctores del SNI se formó en el exterior, pero las generaciones recientes se doctoran cada vez más en Uruguay. El sistema, a su vez, forma a las generaciones siguientes a través de la dirección de tesis."
   },
   "sni/produccion": {
    "titulo": "Producción científica del SNI",
-   "intro": "Los CV registran 148.669 publicaciones a lo largo de las trayectorias. Entre 2022 y 2026 se publicaron 12.367 artículos arbitrados, 78 % de ellos en revistas indexadas en las bases internacionales. Este capítulo muestra cómo creció la producción, cómo se publica y en qué se especializa cada campo."
+   "intro": "Los CV registran {sni:Publicaciones únicas registradas} publicaciones a lo largo de las trayectorias. Entre {anio_inicio} y {anio_corte} se publicaron {sni:Artículos arbitrados únicos} artículos arbitrados, el {sni:Artículos 2022-2026 en WoS o Scopus} de ellos en revistas indexadas en WoS o Scopus. Este capítulo muestra cómo creció la producción, cómo se publica y en qué se especializa cada campo."
   },
   "sni/proyectos": {
    "titulo": "Proyectos y financiamiento",
-   "intro": "Hay 9.369 proyectos en marcha y 4.457 comenzaron entre 2022 y 2026. El financiamiento combina la agencia nacional, los fondos universitarios, la cooperación internacional y otras fuentes; una parte de los proyectos no declara financiador."
+   "intro": "Están en marcha {sni:Proyectos en marcha iniciados} de los {sni:Proyectos iniciados 2022-2026} proyectos iniciados entre {anio_inicio} y {anio_corte}. Se financian con fondos de la agencia nacional, de las universidades, de la cooperación internacional y de otras fuentes; una parte de los proyectos no declara financiador."
   },
   "sni/circulacion": {
    "titulo": "Trayectorias y movilidad",
-   "intro": "Los investigadores trabajan en 37 instituciones principales distintas, que aquí se agrupan por sector —academia, centros de investigación, sector público, empresas y exterior— sin comparar instituciones entre sí. Las carreras rara vez transcurren en un solo lugar: a partir de las trayectorias declaradas en los CV, este capítulo muestra dónde trabajaron, cómo se mueven entre sectores y con el exterior, y cuántas personas combinan vínculos en más de un sector a la vez."
+   "intro": "Los investigadores trabajan en {sni:Instituciones principales distintas} instituciones principales distintas, que aquí se agrupan por sector —academia, centros de investigación, sector público, empresas y exterior— sin comparar instituciones entre sí. Las carreras rara vez transcurren en un solo lugar: a partir de las trayectorias declaradas en los CV, este capítulo muestra dónde trabajaron, cómo se mueven entre sectores y con el exterior, y cuántas personas combinan vínculos en más de un sector a la vez."
   },
   "sni/genero": {
    "titulo": "Mujeres y varones en la investigación",
-   "intro": "El SNI está prácticamente en paridad: 49 % son mujeres. Pero la paridad del total convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en el liderazgo de proyectos. Este capítulo reúne los indicadores del diagnóstico desagregados por sexo."
+   "intro": "La identidad de género no se releva en el CVUy; por eso los indicadores de esta sección se presentan según el sexo registrado. El SNI está casi en paridad: el {sni:Mujeres} son mujeres. Pero esa paridad convive con diferencias en los niveles más altos, en algunos indicadores de trayectoria y en la dirección de proyectos."
   },
   "no-categorizados/depuracion": {
    "titulo": "Universo y actividad",
-   "intro": "Este análisis reúne a las personas que registran su trayectoria en CVUy sin integrar el SNI y que actualizaron su CV en los últimos 24 meses: 10.063 personas, a las que aquí se llama «no SNI». Todos los gráficos se refieren a ellas. Este primer capítulo las compara con el SNI y muestra qué tipo de actividad declaran."
+   "intro": "Este análisis reúne a las personas que registran su trayectoria en CVUy sin integrar el SNI y que registran evidencia de investigación entre {anio_inicio} y {anio_corte}: {personas_no_sni} personas, a las que aquí se llama «no SNI». Todos los gráficos se refieren a ellas. Este primer capítulo muestra cómo se delimita esa población y la compara con el SNI."
   },
   "no-categorizados/personas": {
    "titulo": "Quiénes son",
-   "intro": "Las personas no SNI son una población joven y mayoritariamente femenina: 60 % son mujeres y la edad mediana es de 39 años. Este capítulo describe cómo se distribuyen entre áreas, sectores, sexos y edades, y qué las distingue del SNI."
+   "intro": "La población no SNI es joven y mayoritariamente femenina: el {nosni:Mujeres} son mujeres y la edad mediana es de {nosni:Edad mediana} años. Este capítulo describe cómo se distribuyen entre áreas, sectores, sexos y edades, y qué las distingue del SNI."
   },
   "no-categorizados/formacion": {
    "titulo": "Formación",
-   "intro": "Solo 12 % tiene doctorado: la maestría y el grado son las formaciones más frecuentes. Muchas personas siguen estudiando, y quienes ya tienen posgrado dirigen tesis de grado y de maestría. Este capítulo muestra la formación alcanzada, la que está en curso y dónde se obtuvo."
+   "intro": "Solo el {nosni:Con doctorado} tiene doctorado: la maestría y el grado son las formaciones más frecuentes. Muchas personas siguen estudiando, y quienes ya tienen un posgrado dirigen tesis de grado y de maestría. Los gráficos muestran la formación alcanzada, la que está en curso y dónde se obtuvo el doctorado."
   },
   "no-categorizados/trabajo": {
    "titulo": "Inserción laboral",
-   "intro": "Las personas no SNI trabajan en 63 instituciones principales distintas, que aquí se agrupan por sector sin compararlas entre sí. 17 % tiene un vínculo activo con empresas y solo 10 % trabaja con dedicación total."
+   "intro": "Las personas no SNI trabajan en {nosni:Instituciones principales distintas} instituciones principales distintas, que aquí se agrupan por sector sin compararlas entre sí. El {nosni:Con vínculo activo en empresas} tiene un vínculo activo con empresas y solo el {nosni:Con dedicación total} trabaja con dedicación total."
   },
   "no-categorizados/produccion": {
    "titulo": "Producción científica fuera del SNI",
-   "intro": "Entre 2022 y 2026 las personas no SNI publicaron 7.583 artículos arbitrados, 60 % de ellos en revistas de WoS o Scopus. Pero la producción está concentrada: 67 % no publicó ningún artículo arbitrado en esos años, y los trabajos en eventos y la producción técnica pesan tanto como los artículos."
+   "intro": "Entre {anio_inicio} y {anio_corte} las personas no SNI publicaron {nosni:Artículos arbitrados 2022-2026} artículos arbitrados, el {nosni:Artículos 2022-2026 en WoS o Scopus} en revistas de WoS o Scopus. Pero la producción está concentrada: el {nosni:Sin artículos arbitrados} no publicó ningún artículo arbitrado en ese período, y los trabajos en eventos y la producción técnica pesan tanto como los artículos."
   },
   "no-categorizados/proyectos": {
    "titulo": "Proyectos y financiamiento",
-   "intro": "Hay 2.052 proyectos en marcha con participación de personas no SNI. Este capítulo muestra cuántos empiezan cada año y cómo se financian."
+   "intro": "Están en marcha {nosni:Proyectos en marcha iniciados} proyectos con participación de personas no SNI iniciados entre {anio_inicio} y {anio_corte}. Los gráficos muestran cuántos se inician cada año y cómo se financian."
   },
   "no-categorizados/genero": {
    "titulo": "Mujeres y varones en la investigación",
-   "intro": "Fuera del SNI las mujeres son mayoría: 60 %, frente a 49 % dentro del sistema. Este capítulo compara sus condiciones con las de los varones y muestra en qué campos la mayoría femenina se acentúa o se invierte."
+   "intro": "La identidad de género no se releva en el CVUy; por eso los indicadores de esta sección se presentan según el sexo registrado. Fuera del SNI las mujeres son mayoría: el {nosni:Mujeres}, frente al {sni:Mujeres} dentro del sistema. Al comparar sus condiciones con las de los varones se ve en qué áreas esa mayoría se acentúa y en cuáles se invierte."
   },
   "produccion/cascada": {
    "titulo": "Áreas y subáreas",
@@ -413,7 +413,7 @@
   "sni/grafico-1": {
    "titulo": "Quiénes integran el SNI",
    "bajada": "Investigadores del SNI según área, nivel, sexo y sector. Cada punto representa a una persona.",
-   "muestra": "Las 2.447 personas que integran hoy el Sistema Nacional de Investigadores, dibujadas una por una. Pueden agruparse por área del conocimiento, nivel del SNI, sexo o sector de la institución principal.",
+   "muestra": "Las {personas_sni} personas que integran hoy el Sistema Nacional de Investigadores, dibujadas una por una. Pueden agruparse por área del conocimiento, nivel del SNI, sexo o sector de la institución principal.",
    "leer": "Cada punto representa a una persona y el color indica su grupo. Al cambiar el criterio, los puntos se reacomodan: el tamaño de cada bloque es proporcional a la cantidad de personas. Pase el puntero por un grupo para ver su número exacto."
   },
   "sni/grafico-2": {
@@ -459,10 +459,10 @@
   },
   "sni/grafico-8": {
    "titulo": "La dirección de tesis doctorales varía entre áreas",
-   "bajada": "Tesis de doctorado dirigidas en 2022–2026 por cada 100 investigadores, total y por área",
-   "muestra": "Cuántas tesis de doctorado dirigieron entre 2022 y 2026 los investigadores de cada área, por cada 100 investigadores. Mide la capacidad de formar nuevas generaciones de doctores.",
+   "bajada": "Tesis de doctorado dirigidas en {periodo} por cada 100 investigadores, total y por área",
+   "muestra": "Cuántas tesis de doctorado dirigieron entre {anio_inicio} y {anio_corte} los investigadores de cada área, por cada 100 investigadores. Mide la capacidad de formar nuevas generaciones de doctores.",
    "leer": "Cada pétalo es un área y su largo es la tasa. Al expresarse por cada 100 investigadores, permite comparar áreas de distinto tamaño. Pase el puntero por un pétalo para ver el valor.",
-   "nota": "Se cuentan registros de dirección: una tesis con dos cotutores del SNI puede aparecer dos veces. La ventana incluye 2026, todavía incompleto."
+   "nota": "Se cuentan registros de dirección: una tesis con dos cotutores del SNI puede aparecer dos veces. La ventana incluye {anio_corte}, todavía incompleto."
   },
   "sni/grafico-9": {
    "titulo": "La evolución de la producción desde 1990",
@@ -479,8 +479,8 @@
   },
   "sni/grafico-11": {
    "titulo": "Visibilidad internacional y acceso abierto por área",
-   "bajada": "Porcentaje de artículos arbitrados de 2022–2026 indexados en Scopus, total y por área",
-   "muestra": "Qué parte de los artículos arbitrados de 2022 a 2026 de cada área está indexada en cada base —Web of Science y Scopus, internacionales; SciELO y Latindex, regionales—, cuál no declara indexación y cuál está en acceso abierto. Un indicador por vez.",
+   "bajada": "Porcentaje de artículos arbitrados de {periodo} indexados en Scopus, total y por área",
+   "muestra": "Qué parte de los artículos arbitrados de {anio_inicio} a {anio_corte} de cada área está indexada en cada base —Web of Science y Scopus, internacionales; SciELO y Latindex, regionales—, cuál no declara indexación y cuál está en acceso abierto. Un indicador por vez.",
    "leer": "Elija el indicador con el filtro. Cada barra es un área y su largo es el porcentaje de sus artículos con esa característica, sobre una escala de 0 a 100 %. La primera barra es el total."
   },
   "sni/grafico-12": {
@@ -552,21 +552,21 @@
   "no-categorizados/grafico-1": {
    "titulo": "El SNI y los no SNI en diez indicadores",
    "bajada": "No SNI con CV vigente y SNI, en diez indicadores",
-   "muestra": "Diez rasgos de las 10.063 personas no SNI con CV vigente frente a las 2.447 del SNI: sexo, edad, formación, dedicación, vínculos, producción y proyectos.",
+   "muestra": "Diez rasgos de las {personas_no_sni} personas no SNI con evidencia de investigación reciente frente a las {personas_sni} del SNI: sexo, edad, formación, dedicación, vínculos, producción y proyectos.",
    "leer": "Cada fila tiene su propia escala. El punto celeste son los no SNI y el azul, el SNI; la distancia entre ambos es la diferencia entre las dos comunidades.",
    "nota": "Los promedios que no están en las cifras clave se calculan ponderando las áreas por su cantidad de investigadores."
   },
   "no-categorizados/grafico-2": {
    "titulo": "Tipos de actividad declarada",
-   "bajada": "Personas no SNI con CV vigente según la actividad que declaran. Cada cuadro equivale al 1 %.",
+   "bajada": "Personas no SNI con evidencia de investigación reciente según la actividad que declaran. Cada cuadro equivale al 1 %.",
    "muestra": "Una clasificación de las personas no SNI según lo que muestran sus CV: si producen, si hacen I+D sin publicar, si se están formando, si hacen docencia o si su CV no refleja actividad científica.",
    "leer": "La grilla tiene 100 cuadros; los tonos azules son perfiles con actividad de investigación, los verdes y ocres, perfiles en formación o docencia, y el terracota, perfiles sin producción ni vínculo científico. Seleccione un área en las pestañas.",
-   "nota": "7.771 personas con CV actualizado en los últimos 24 meses, según la planilla No_SNI.xlsx. La tipología combina la producción reciente, los vínculos y la formación en curso."
+   "nota": "{personas_no_sni} personas con evidencia de investigación entre {anio_inicio} y {anio_corte}. La tipología combina la producción reciente, los vínculos y la formación en curso."
   },
   "no-categorizados/grafico-3": {
    "titulo": "Quiénes investigan fuera del SNI",
    "bajada": "Personas no SNI con CV vigente según área, sector y sexo. Cada punto representa a cinco personas.",
-   "muestra": "Las 10.063 personas no SNI con el CV actualizado en los últimos dos años, agrupadas por área del conocimiento, sector de su institución principal, sexo o tramo de edad.",
+   "muestra": "Las {personas_no_sni} personas no SNI con evidencia de investigación entre {anio_inicio} y {anio_corte}, agrupadas por área del conocimiento, sector de su institución principal, sexo o tramo de edad.",
    "leer": "Cada punto equivale a cinco personas y el color indica el grupo. Al cambiar el criterio los puntos se reacomodan; el tamaño de cada bloque es proporcional a la cantidad de personas. Pase el puntero por un grupo para resaltarlo.",
    "nota": "Las personas sin área, sector, sexo o edad informados cuentan en el total pero no se dibujan en esa agrupación."
   },
@@ -676,15 +676,15 @@
    "leer": "El grosor de cada corriente en un año es la cantidad de publicaciones de ese tipo; el grosor total es el volumen del año. Seleccione una corriente para aislarla y use el selector de período para acercarse a un tramo."
   },
   "no-categorizados/grafico-20": {
-   "titulo": "La producción 2022–2026, por tipo y calidad",
-   "bajada": "Publicaciones únicas de 2022–2026 por tipo y, para los artículos, según su indexación. Cada cuadro equivale al 1 %.",
-   "muestra": "La composición de las publicaciones únicas de 2022 a 2026: primero por tipo y luego, para los artículos arbitrados, según la base en la que está indexada la revista.",
+   "titulo": "La producción {periodo}, por tipo y calidad",
+   "bajada": "Publicaciones únicas de {periodo} por tipo y, para los artículos, según su indexación. Cada cuadro equivale al 1 %.",
+   "muestra": "La composición de las publicaciones únicas de {anio_inicio} a {anio_corte}: primero por tipo y luego, para los artículos arbitrados, según la base en la que está indexada la revista.",
    "leer": "Seleccione la vista: todas las publicaciones o solo los artículos arbitrados. La grilla tiene 100 cuadros, uno por cada punto porcentual; pase el puntero por un color de la leyenda para resaltarlo."
   },
   "no-categorizados/grafico-21": {
    "titulo": "Indexación y acceso abierto por área",
-   "bajada": "Porcentaje de artículos arbitrados de 2022–2026 en cada base y en acceso abierto, total y por área",
-   "muestra": "Para los artículos arbitrados de 2022 a 2026 de cada área, el porcentaje publicado en revistas indexadas en la base elegida y el porcentaje disponible en acceso abierto.",
+   "bajada": "Porcentaje de artículos arbitrados de {periodo} en cada base y en acceso abierto, total y por área",
+   "muestra": "Para los artículos arbitrados de {anio_inicio} a {anio_corte} de cada área, el porcentaje publicado en revistas indexadas en la base elegida y el porcentaje disponible en acceso abierto.",
    "leer": "Seleccione una base. Cada fila es un área; los dos puntos son los dos porcentajes sobre una escala de 0 a 100 %, y la línea que los une muestra su distancia."
   },
   "no-categorizados/grafico-22": {
@@ -704,7 +704,7 @@
   "no-categorizados/grafico-24": {
    "titulo": "Condiciones de trabajo y producción de mujeres y varones",
    "bajada": "Indicadores de formación, dedicación y producción de mujeres y varones no SNI",
-   "muestra": "Las 6.082 mujeres y los 3.877 varones no SNI comparados en formación, dedicación, vínculos, producción y edad.",
+   "muestra": "Las mujeres y los varones no SNI comparados en formación, dedicación, vínculos, producción y edad.",
    "leer": "Cada fila tiene su propia escala. El punto rosa son las mujeres y el azul, los varones; la línea entre ambos es la brecha."
   },
   "no-categorizados/grafico-25": {
