@@ -19190,6 +19190,49 @@ const an = (e, t) => (e ? `#${e}${t ? `/${t}` : ""}` : `#${zr}`),
   ys = { sitio: {}, inicio: {}, analisis: {}, capitulos: {}, graficos: {}, editorial: {} },
   Kr = B.createContext(null),
   Fc = (e) => Object.fromEntries(Object.entries(e ?? {}).filter(([t, a]) => !t.startsWith("_") && a != null && a !== ""));
+// Variables de textos.json: {personas_sni}, {personas_no_sni}, {periodo}, {anio_inicio}, {anio_corte},
+// {ultimo_anio_completo}, {fecha_corte} y, para cualquier cifra clave, {sni:Nombre del indicador} o
+// {nosni:Nombre del indicador} (tabla A01 de cada grupo; los porcentajes se muestran enteros con «%»).
+// Se completan con los datos cargados, así que se actualizan solos con cada corrida del script de R.
+// Una variable desconocida queda tal cual, para que el error se vea.
+function rellenarVariables8(T, A) {
+  if (!T || typeof T != "object") return T;
+  const tabla = (g) => {
+      const o = (A && A[g]) || {},
+        c = Object.keys(o).find((x) => x.toUpperCase().startsWith("A01_")) ?? Object.keys(o).find((x) => x.toUpperCase().startsWith("A01"));
+      return (c && o[c]) || [];
+    },
+    cifra = (g, nombre) => {
+      const f = tabla(g).find((x) => coincideInd8(x.indicador, nombre) || coincideInd8(nombre, x.indicador));
+      if (!f || !Number.isFinite(Number(f.valor))) return null;
+      return String(f.unidad ?? "").trim().startsWith("%") ? H(Number(f.valor)) : k(Number(f.valor));
+    },
+    corte = (A && A.meta && A.meta.fecha_corte) || "",
+    y = parseInt(corte, 10),
+    fijas = {
+      personas_sni: () => cifra("diagnostico", "Investigadores SNI"),
+      personas_no_sni: () => cifra("nocat", "Investigadores no SNI incluidos"),
+      periodo: () => (y ? `${y - 4}–${y}` : null),
+      anio_inicio: () => (y ? String(y - 4) : null),
+      anio_corte: () => (y ? String(y) : null),
+      ultimo_anio_completo: () => (y ? String(y - 1) : null),
+      fecha_corte: () => (corte ? fechaDMA8(corte) : null),
+    },
+    poner = (t) =>
+      t.replace(/\{(sni|nosni):([^{}]+)\}|\{([a-z_]+)\}/g, (m, g, nombre, fija) => {
+        const v = g ? cifra(g === "sni" ? "diagnostico" : "nocat", nombre.trim()) : fijas[fija] ? fijas[fija]() : null;
+        return v == null ? m : v;
+      }),
+    recorrer = (o) =>
+      typeof o == "string"
+        ? poner(o)
+        : Array.isArray(o)
+          ? o.map(recorrer)
+          : o && typeof o == "object"
+            ? Object.fromEntries(Object.entries(o).map(([c, v]) => [c, recorrer(v)]))
+            : o;
+  return recorrer(T);
+}
 function YO(e) {
   var t;
   if (!(!e || typeof e != "object")) {
@@ -19284,7 +19327,7 @@ function WO({ children: e, cargando: t, error: a }) {
           if (E + M === h || !y) return;
           h = E + M;
           const A = eq(unirSinRegistro8(sinActivo8(JSON.parse(E)))),
-            T = M ? JSON.parse(M) : null;
+            T = M ? rellenarVariables8(JSON.parse(M), A) : null;
           (YO(T),
             (Yt = {
               ...A,
@@ -21280,10 +21323,41 @@ function metadatosCsv8(titulo, bajada, ficha, nota, enlace) {
 // viejo y el nuevo; los textos que describen el criterio anterior («CV vigente», «24 meses») se adaptan solo
 // cuando los datos cargados son del criterio nuevo (hoja NC:A00_filtro_inclusion).
 const ALIAS_IND8 = { "investigadores con cv vigente": ["investigadores no sni incluidos"] };
+// Los años de los nombres de indicadores («Artículos arbitrados 2022-2026») se ignoran al comparar: el período
+// cambia con la fecha de corte y el nombre buscado no tiene que cambiar con él.
+const sinAnios8 = (x) => String(x ?? "").toLowerCase().replace(/\b(?:19|20)\d\d\b/g, "#");
 function coincideInd8(valor, buscado) {
-  const v = String(valor ?? "").toLowerCase(),
-    b = String(buscado ?? "").toLowerCase();
-  return v.startsWith(b) || (ALIAS_IND8[b] ?? []).some((x) => v.startsWith(x));
+  const v = sinAnios8(valor),
+    b0 = String(buscado ?? "").toLowerCase(),
+    b = sinAnios8(b0);
+  return v.startsWith(b) || (ALIAS_IND8[b0] ?? []).some((x) => v.startsWith(sinAnios8(x)));
+}
+// Período de análisis («ventana» de cinco años que termina en el año de la fecha de corte). Los textos del
+// sitio están escritos con 2022–2026; si los datos cargados tienen otra fecha de corte, adaptarPeriodo8 los
+// ajusta al dibujarse (incluidos los de textos.json).
+const PERIODO_BASE8 = [2022, 2026];
+function periodo8() {
+  const y = parseInt((typeof Yt != "undefined" && Yt && Yt.meta && Yt.meta.fecha_corte) || "", 10);
+  return y ? [y - 4, y] : PERIODO_BASE8;
+}
+function periodoCambia8() {
+  const [i, f] = periodo8();
+  return i !== PERIODO_BASE8[0] || f !== PERIODO_BASE8[1];
+}
+const RX_PERIODO8 = /\b20(?:22|25|26)\b/;
+function adaptarPeriodo8(t) {
+  if (!t || !periodoCambia8() || !RX_PERIODO8.test(t)) return t;
+  const [i, f] = periodo8();
+  return t
+    .replace(/\b2022([–-])2026\b/g, `${i}$1${f}`)
+    .replace(/\b2022–26\b/g, `${i}–${String(f).slice(2)}`)
+    .replace(/\b([Ee]ntre|[Dd]e) 2022 (y|a) 2026\b/g, `$1 ${i} $2 ${f}`)
+    .replace(/\bantes de 2022\b/g, `antes de ${i}`)
+    .replace(/\bincluye 2026\b/g, `incluye ${f}`)
+    .replace(/\bSNI en 2026\b/g, `SNI en ${f}`)
+    .replace(/\bhasta 2025\b/g, `hasta ${f - 1}`)
+    .replace(/\b1990([–-])2025\b/g, `1990$1${f - 1}`)
+    .replace(/\b1990 a 2025\b/g, `1990 a ${f - 1}`);
 }
 function criterio05_8() {
   const nc = typeof Yt == "undefined" || Yt == null ? void 0 : Yt.nocat;
@@ -21312,13 +21386,16 @@ function adaptarTexto8(t) {
   return r;
 }
 const ATR8 = ["title", "aria-label", "aria-description", "placeholder", "alt"],
-  RX_VIEJO8 = /CV vigente|24 meses|CV actualizado en los últimos/;
+  RX_VIEJO8 = /CV vigente|24 meses|CV actualizado en los últimos/,
+  // Texto completo adaptado: criterio 05 (si corresponde) y período de los datos cargados.
+  adaptarTodo8 = (v) => adaptarPeriodo8(criterio05_8() && RX_VIEJO8.test(v) ? adaptarTexto8(v) : v),
+  hayQueAdaptar8 = (v) => !!v && ((criterio05_8() && RX_VIEJO8.test(v)) || (periodoCambia8() && RX_PERIODO8.test(v)));
 function adaptarAtributos8(el) {
   if (!el || !el.getAttribute) return;
   for (const a of ATR8) {
     const v = el.getAttribute(a);
-    if (v && RX_VIEJO8.test(v)) {
-      const n = adaptarTexto8(v);
+    if (hayQueAdaptar8(v)) {
+      const n = adaptarTodo8(v);
       n !== v && el.setAttribute(a, n);
     }
   }
@@ -21328,8 +21405,8 @@ function instalarAdaptadorTextos8(raiz) {
   const tocar = (n) => {
     if (n.nodeType === 3) {
       const v = n.nodeValue;
-      if (v && /CV vigente|24 meses|CV actualizado en los últimos/.test(v)) {
-        const a = adaptarTexto8(v);
+      if (hayQueAdaptar8(v)) {
+        const a = adaptarTodo8(v);
         a !== v && (n.nodeValue = a);
       }
     } else if (n.nodeType === 1) {
@@ -21341,13 +21418,13 @@ function instalarAdaptadorTextos8(raiz) {
     }
   };
   new MutationObserver((ms) => {
-    if (!criterio05_8()) return;
+    if (!criterio05_8() && !periodoCambia8()) return;
     for (const m of ms) m.type === "characterData" ? tocar(m.target) : m.type === "attributes" ? adaptarAtributos8(m.target) : m.addedNodes.forEach(tocar);
   }).observe(raiz, { childList: !0, subtree: !0, characterData: !0, attributes: !0, attributeFilter: ATR8 });
   const iv = setInterval(() => {
     if (typeof Yt != "undefined" && Yt) {
       clearInterval(iv);
-      criterio05_8() && tocar(raiz);
+      (criterio05_8() || periodoCambia8()) && tocar(raiz);
     }
   }, 300);
 }
@@ -21368,7 +21445,11 @@ function Dq() {
     s = t("Emérito"),
     c = a + i + s;
   if (!c) return yj.sni;
-  const u = `Investigadores categorizados en el Sistema Nacional de Investigadores a la fecha de corte, con CV en CVUy (100 % de los perfiles): ${k(c)} en total, de los cuales ${k(a)} son activos, ${k(i)} asociados y ${k(s)} eméritos (las celdas de 1 a 4 personas no se publican y no suman aquí).`;
+  const tA = gj("A01").find((f) => coincideInd8(ie(f, "indicador"), "Investigadores SNI")),
+    tot = tA ? le(tA, "valor") : NaN,
+    T = Number.isFinite(tot) && tot >= c ? tot : c,
+    res = T - c;
+  const u = `Investigadores categorizados en el Sistema Nacional de Investigadores a la fecha de corte, con CV en CVUy (100 % de los perfiles): ${k(T)} en total, de los cuales ${k(a)} son activos, ${k(i)} asociados y ${k(s)} eméritos${res > 0 ? `; ${k(res)} ${res === 1 ? "persona está" : "personas están"} en combinaciones de nivel y categoría con menos de 5 personas, que no se publican por separado` : ""}.`;
   return Bm() === "activos"
     ? `${u} Con el filtro «Solo activos», este gráfico incluye únicamente a los ${k(a)} investigadores en categoría Activo.`
     : `${u} Este gráfico incluye a las tres categorías; con el filtro «Solo activos» de la portada se limita a la categoría Activo.`;
@@ -25763,7 +25844,7 @@ function crearMotorBuscador8() {
     if (a.s - b.s > 3) return null;
     const par = [a.e, b.e].map((x) => x._univ).sort().join('|');
     if (par !== 'nosni|sni') return null;
-    return { pregunta: '¿Sobre qué grupo querés la información?', opciones: ['El SNI', 'Fuera del SNI', 'Comparar ambos'] };
+    return { pregunta: '¿Sobre qué grupo quiere la información?', opciones: ['El SNI', 'Fuera del SNI', 'Comparar ambos'] };
   }
   // Pedido estructurado a partir de una interpretación (de la IA o local).
   const ANIOS = (s) => (String(s || '').match(/\b(19[6-9]\d|20[0-4]\d)\b/g) || []).map(Number);
@@ -25863,7 +25944,7 @@ function crearMotorBuscador8() {
   return { MOTIVOS, norm, conceptos, palabras, prepararIndice, buscar, ambiguedad, retirado, validar, resolverLocal, ficha, compacta, anonimizar, claveGrupo, universoPedido, rangoEntrada };
 }
 
-// ---- Buscador «Buscá en Ciencia Uruguay» (27/11/2026) ----
+// ---- Buscador «Busque en Ciencia uruguaya» (27/11/2026) ----
 // Con la dirección del flujo de n8n configurada (textos.json → sitio.buscador_url) la IA interpreta la
 // consulta y elige entre ubicaciones verificadas del índice (datos/indice.json); el sitio vuelve a
 // comprobar que la ubicación exista antes de mostrar el enlace. Sin dirección, o si el servicio falla
@@ -25981,7 +26062,7 @@ const PREGUNTAS8 = {
   produccion: ["¿Qué temas de investigación crecen más?", "¿Cuántas patentes se registran por año?"],
   ecosistema: ["¿Qué instituciones colaboran más?", "¿Cuántos investigadores tiene el INIA?", "¿En qué se especializa cada institución?"],
 };
-const INVITACION8 = "¿Qué querés saber sobre la ciencia en Uruguay?";
+const INVITACION8 = "¿Qué quiere saber sobre la ciencia en Uruguay?";
 function preguntasDe8(ruta) {
   const mezclar = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
   const propias = PREGUNTAS8[ruta] || [],
@@ -26066,7 +26147,7 @@ function Buscador8({ variante: variante8 = "cabecera" } = {}) {
           else buscar(q);
         },
         children: [
-          l.jsx("label", { className: "buscador8__rotulo", htmlFor: campoId, children: destacado ? INVITACION8 : "Buscá en Ciencia Uruguay" }),
+          l.jsx("label", { className: "buscador8__rotulo", htmlFor: campoId, children: destacado ? INVITACION8 : "Busque en Ciencia uruguaya" }),
           destacado &&
             !q &&
             l.jsx("span", { className: "buscador8__invita", "aria-hidden": "true", children: l.jsx("span", { className: "buscador8__invita-texto", children: invita.texto }, invita.clave) }),
@@ -26076,7 +26157,7 @@ function Buscador8({ variante: variante8 = "cabecera" } = {}) {
             type: "search",
             value: q,
             maxLength: 300,
-            placeholder: destacado ? "" : "¿Qué querés saber?",
+            placeholder: destacado ? "" : "¿Qué quiere saber?",
             autoComplete: "off",
             onFocus: () => {
               (cargarIndice8().catch(() => {}), e && setAbierto(!0));
@@ -41275,7 +41356,7 @@ function ZU({ numero: e }) {
 }
 const Z2 = () =>
     ge("NC:B02")
-      .filter((e) => le(e, "anio") >= 2022 && le(e, "anio") <= 2026)
+      .filter((e) => le(e, "anio") >= periodo8()[0] && le(e, "anio") <= periodo8()[1])
       .reduce((e, t) => e + (le(t, "proyectos_iniciados") || 0), 0),
   St = (e, t = "NC:A01") => {
     const a = ge(t).find((i) => coincideInd8(ie(i, "indicador"), e));
@@ -44973,6 +45054,10 @@ function WB({ valor: e }) {
     l.jsx("b", { ref: t, children: Number.isFinite(e) ? k(0) : "…" })
   );
 }
+function cuentaGraficos8(caps) {
+  const n = caps.reduce((t, c) => t + ((c && c.figuras) || []).length, 0);
+  return `${k(n)} ${n === 1 ? "gráfico" : "gráficos"} en ${k(caps.length)} ${caps.length === 1 ? "sección" : "secciones"}`;
+}
 function eF() {
   const e = KB(),
     t = JB(),
@@ -44980,11 +45065,11 @@ function eF() {
     i = e8("NC:A01", "Investigadores con CV vigente"),
     s = dS(),
     c = {
-      sni: { cifra: a, unidad: "personas en el SNI", detalle: "21 gráficos en 6 secciones", cobertura: "Cubre el 100 % del SNI" },
+      sni: { cifra: a, unidad: "personas en el SNI", detalle: cuentaGraficos8(mS), cobertura: "Cubre el 100 % del SNI" },
       "no-categorizados": {
         cifra: i,
         unidad: "personas con CV vigente",
-        detalle: "27 gráficos en 7 secciones",
+        detalle: cuentaGraficos8(_S),
         cobertura: `Cubre el ${H(s.pctVigentes)} de los perfiles fuera del SNI`,
       },
       produccion: {

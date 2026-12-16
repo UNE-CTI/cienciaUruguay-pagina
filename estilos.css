@@ -17019,7 +17019,7 @@ table {
 .descargas8 h3 { margin: 0 0 6px; }
 .descargas8 p { margin: 0 0 8px; }
 .descargas8__lista { list-style: none; margin: 0; padding: 0; color: var(--texto-2); font-size: 13px; line-height: 1.7; }
-/* Buscador «Buscá en Ciencia Uruguay» en la cabecera. */
+/* Buscador «Busque en Ciencia uruguaya» en la cabecera. */
 .buscador8 { position: relative; margin-left: auto; flex: 0 1 300px; min-width: 0; }
 .buscador8__form { display: flex; align-items: center; border: 1px solid var(--linea, #dfe4ea); border-radius: 999px; background: var(--superficie, #fff); padding: 0 4px 0 14px; height: 36px; }
 .buscador8__form:focus-within { border-color: var(--c, #25408d); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #25408d) 18%, transparent); }
