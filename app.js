@@ -21037,7 +21037,7 @@ const FICHAS = {
   "sni|Quiénes integran el SNI": { base: "el total del SNI" },
   "sni|Perfil de áreas": { periodo: "a la fecha de corte; producción 2022–2026", base: "los investigadores del área", comp: "total del SNI" },
   "sni|El nivel en el SNI avanza con la edad": { base: "los investigadores del nivel con edad informada" },
-  "sni|Distribución territorial": { base: "las personas del SNI con institución en Uruguay y departamento informado" },
+  "sni|Distribución territorial": { base: "el total del SNI" },
   "sni|Formación máxima": { base: "los investigadores del área con formación informada" },
   "sni|La formación doctoral se realiza": { periodo: "por quinquenio de obtención del doctorado", base: "los doctores de cada quinquenio" },
   "sni|Dónde obtuvieron el doctorado": { base: "los doctores del SNI" },
@@ -34875,7 +34875,7 @@ function gP(e, t, a, i) {
   if (c > 0) for (let u = s.length - 1; u >= 0; u--) s[u].y = Math.min(s[u].y - c, u < s.length - 1 ? s[u + 1].y - t : 1 / 0);
   return (s.forEach((u, f) => (u.y = Math.max(u.y, f ? s[f - 1].y + t : a))), s);
 }
-function vP({ regiones: e = [], total: t }) {
+function vP({ regiones: e = [], total: t, fuera: fu8 = null }) {
   const a = B.useRef(null),
     i = za(a),
     { caja: s, mostrar: c, ocultar: u, nodo: f } = bt(),
@@ -35123,6 +35123,18 @@ function vP({ regiones: e = [], total: t }) {
               O.nombre,
             ),
           ),
+        }),
+      // Fuera del mapa: exterior y sin dato, con su %; con ellos, el total suma 100 %.
+      g && fu8 && fu8.length > 0 &&
+        l.jsxs("div", {
+          className: "mapa-uy__fuera8",
+          children: [
+            l.jsx("ul", {
+              children: fu8.map((c) =>
+                l.jsxs("li", { children: [l.jsx("b", { children: c.nombre }), " ", l.jsx("strong", { children: H(c.pctR ?? (100 * c.n) / (t || 1)) }), l.jsx("small", { children: ` ${k(c.n)} personas` })] }, c.nombre),
+              ),
+            }),
+          ],
         }),
       f,
     ],
@@ -35688,16 +35700,24 @@ function qP() {
       .map((c) => ({ nombre: ie(c, "region"), n: le(c, "investigadores") }))
       .filter((c) => eu.some((u) => u.nombre === c.nombre))
       .map((c) => (Number.isFinite(c.n) && c.n >= 5 ? c : { ...c, n: 0, chica: !0 })),
-    // Base de los porcentajes: personas con institución principal en Uruguay y departamento informado.
-    t = ge("E05").filter((c) => eu.some((u) => u.nombre === ie(c, "region"))).reduce((c, u) => c + (le(u, "investigadores") || 0), 0),
-    fuera = ge("E05").filter((c) => !eu.some((u) => u.nombre === ie(c, "region"))).reduce((c, u) => c + (le(u, "investigadores") || 0), 0),
+    // Base de los porcentajes: todas las personas del SNI.
+    t = ge("E05").reduce((c, u) => c + (le(u, "investigadores") || 0), 0),
+    // Fuera del mapa: «Exterior» y «Sin departamento informado» (datos anteriores: un solo grupo).
+    fu8 = ge("E05")
+      .filter((c) => !eu.some((u) => u.nombre === ie(c, "region")))
+      .map((c) => {
+        const nom = ie(c, "region");
+        return { nombre: /^exterior$/i.test(nom) ? "Exterior" : /^sin dep/i.test(nom) ? "Sin dato" : /exterior/i.test(nom) ? "Exterior o sin dato" : nom, n: le(c, "investigadores") || 0 };
+      })
+      .filter((c) => c.n > 0)
+      .sort((c, u) => (c.nombre === "Exterior" ? -1 : u.nombre === "Exterior" ? 1 : 0)),
     // Porcentajes enteros que suman 100 (mayor resto): los rótulos redondeados no dan 99 ni 101.
     _r8 = (() => {
-      const todos = e.filter((c) => !c.chica),
+      const todos = [...e.filter((c) => !c.chica), ...fu8],
         base = todos.map((c) => (100 * c.n) / (t || 1)),
         piso = base.map(Math.floor),
         falta = 100 - piso.reduce((c, u) => c + u, 0);
-      if (!t || todos.length === 0 || e.some((c) => c.chica) || falta < 0) return;
+      if (!t || todos.length === 0 || e.some((c) => c.chica) || ge("E05").some((c) => !Number.isFinite(le(c, "investigadores"))) || falta < 0) return;
       base.map((v, i) => [v - piso[i], i]).sort((x, y) => y[0] - x[0]).slice(0, falta).forEach(([, i]) => piso[i]++);
       todos.forEach((c, i) => (c.pctR = piso[i]));
     })(),
@@ -35710,7 +35730,7 @@ function qP() {
     bajada:
       "Personas del SNI según el departamento de su filiación principal (la dirección institucional declarada en el CV), agrupado en regiones",
     hojas: [],
-    nota: t > 0 ? `Los porcentajes se calculan sobre las ${k(t)} personas del SNI con institución principal en Uruguay y departamento informado.${fuera > 0 ? ` Se excluyen ${k(fuera)} personas con institución principal en el exterior o sin departamento informado.` : ""}` : void 0,
+    nota: t > 0 ? `Los porcentajes se calculan sobre el total del SNI del universo seleccionado (${k(t)} personas).${fu8.length ? ` Fuera del mapa se cuentan ${k(fu8.reduce((suma, grupo) => suma + grupo.n, 0))} personas con institución principal en el exterior o sin departamento informado.` : ""}` : void 0,
     fuente: a ? "Fuente: ciencia_uruguay_web · hoja E05" : " ",
     tabla: a
       ? {
@@ -35723,19 +35743,18 @@ function qP() {
           filas: e.map((c) => {
             var u;
             return { ...c, deptos: (u = eu.find((f) => f.nombre === c.nombre)) == null ? void 0 : u.deptos, pct: c.pctR ?? (100 * c.n) / (t || 1) };
-          }),
+          }).concat(fu8.map((c) => ({ nombre: c.nombre, deptos: c.nombre === "Exterior" ? "Institución principal en otro país" : c.nombre === "Sin dato" ? "Sin departamento informado" : "Institución principal en el exterior o sin departamento informado", n: c.n, pct: c.pctR ?? (100 * c.n) / (t || 1) }))),
         }
       : void 0,
     metodo: {
       universo: "sni",
       calculo: [
         "Se toma el departamento de la filiación principal: el de la dirección institucional que la persona declara en su CV. Cada persona se cuenta una vez.",
-        "Porcentaje de cada región = personas de la región ÷ personas del SNI con institución principal en Uruguay y departamento informado. Se excluyen las instituciones del exterior y los casos sin departamento informado.",
+        "Porcentaje de cada región = personas de la región ÷ todas las personas del SNI. La tabla incluye también los casos fuera del mapa. Cuando se publican todas las categorías, los porcentajes se redondean a enteros para que sumen 100 %.",
       ],
       decisiones: [
         "Regiones: Montevideo; Metropolitano (Canelones y San José); Oeste (Colonia y Soriano); Centro (Durazno, Flores y Florida); Litoral Norte (Artigas, Salto, Paysandú y Río Negro); Noreste (Rivera, Tacuarembó y Cerro Largo); Este (Maldonado, Rocha, Treinta y Tres y Lavalleja). Las tres últimas siguen los territorios de los Centros Universitarios Regionales de la Udelar.",
         "Las regiones con menos de 5 personas no se publican.",
-        "Cuando se muestran todas las regiones, los porcentajes se redondean a enteros con el método del mayor resto para que sumen 100 %.",
       ],
     },
     muestra: l.jsx("p", {
@@ -35751,13 +35770,13 @@ function qP() {
           children: [
             "La investigación se concentra en la capital: ",
             l.jsx("strong", { children: H(i.pctR ?? (100 * i.n) / (t || 1)) }),
-            " de las personas del SNI con institución principal en Uruguay y departamento informado trabaja en Montevideo",
-            s[0] ? `; fuera de ella, la región con más personas es ${s[0].nombre} (${H(s[0].pctR ?? (100 * s[0].n) / (t || 1))})` : "",
+            " de las personas del SNI trabaja en una institución de Montevideo",
+            s[0] ? `; entre las demás regiones del país, la que reúne más personas es ${s[0].nombre} (${H(s[0].pctR ?? (100 * s[0].n) / (t || 1))})` : "",
             ".",
           ],
         })
       : null,
-    children: l.jsx(vP, { regiones: e, total: t }),
+    children: l.jsx(vP, { regiones: e, total: t, fuera: fu8 }),
   });
 }
 const DP = {
