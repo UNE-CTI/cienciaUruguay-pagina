@@ -19157,7 +19157,7 @@ const pe = rO,
     {
       id: "sni",
       nombre: "Sistema Nacional de Investigadores",
-      universo: "Personas categorizadas en el SNI (el 99,8 % de los perfiles)",
+      universo: "Personas categorizadas en el SNI (el 100 % de los perfiles)",
       descripcion:
         "Quiénes integran el SNI, cómo se formaron, qué producen, cómo se financian, por dónde circulan y qué diferencias entre mujeres y varones persisten.",
     },
@@ -19473,7 +19473,7 @@ function cq({ children: e }) {
   });
 }
 const yj = {
-    sni: "Personas categorizadas en el Sistema Nacional de Investigadores a la fecha de corte con CV en CVUy (el 99,8 % de los perfiles).",
+    sni: "Personas categorizadas en el Sistema Nacional de Investigadores a la fecha de corte con CV en CVUy (el 100 % de los perfiles).",
     nc: "Personas con perfil en CVUy que no integran el SNI, cuyo perfil comparte su información con las instituciones vinculadas a CVUy (porque lo tiene habilitado en su configuración de privacidad o porque lo autorizó cuando la UNE se lo solicitó) y que actualizaron su CV en los 24 meses previos a la fecha de corte («CV vigente»). Los perfiles sin actualizar en ese plazo no se analizan.",
   },
   Se = (e, t = [], a = []) => ({ calculo: e, decisiones: t, limites: a }),
@@ -19514,12 +19514,12 @@ const yj = {
     bosque_poblacion: Se(
       [
         "Candidatos: perfiles únicos de CVUy fuera del padrón del SNI (sin duplicados ni CV que declaran categoría del SNI).",
-        "Cada candidato va a una sola situación, asignada en este orden: 1) con actividad en el año de corte; 2) con actividad en los cuatro años anteriores, no en el año de corte; 3) sin actividad, 65 años o más; 4) sin actividad, CV sin actualizar hace más de cinco años o sin fecha; 5) sin actividad registrada, con el CV al día (investigó antes de la ventana o nunca registró investigación); 6) CV no evaluable.",
+        "Cada candidato va a una sola situación, asignada en este orden: 1) con actividad en el año de corte; 2) con actividad en los cuatro años anteriores, no en el año de corte; 3) 65 años o más: sin actividad y con 65 años o más; 4) sin actualizar: sin actividad y con el CV sin actualizar hace más de cinco años o sin fecha; 5) sin registros: sin actividad y con el CV al día (investigó antes de la ventana o nunca registró investigación); 6) CV no evaluable.",
         "Con actividad en los últimos cinco años = situaciones 1 y 2: son las personas «no SNI» del análisis. Porcentaje = personas de la situación ÷ candidatos.",
       ],
       [
         "Actividad en un año: producción científica propia publicada ese año, una línea o un proyecto de investigación propio vigente ese año (como responsable, integrante o colaborador), o producción, línea o proyecto de ese año en el CV de otra persona que la identifica por documento, pasaporte, ORCID o nombre completo único confirmado.",
-        "Entre quienes no registran actividad se separa primero la edad (65 años o más: posible retiro), luego el CV sin actualizar (no se sabe si dejó de investigar o de registrar); el resto, con el CV al día, queda como «sin actividad registrada».",
+        "Entre quienes no registran actividad se separa primero la edad (65 años o más: posible retiro), luego el CV sin actualizar (no se sabe si dejó de investigar o de registrar); el resto, con el CV al día, queda como «sin registros».",
       ],
       [ut, "Quien investiga pero no registró su actividad del año queda como «con actividad en años anteriores»: la cifra del año de corte es un piso."],
     ),
@@ -19946,7 +19946,7 @@ function fq(e, t) {
   return a.calculo.length ? a : null;
 }
 const xi =
-    "Ítems únicos de producción de las personas del SNI (99,8 %) y de las no SNI con CV vigente: publicaciones, producción técnica, patentes, proyectos y líneas de investigación desde 1990 (lo anterior no se incluye). Los ítems sin año no se incluyen, salvo las líneas de investigación actuales.",
+    "Ítems únicos de producción de las personas del SNI (100 %) y de las no SNI con CV vigente: publicaciones, producción técnica, patentes, proyectos y líneas de investigación desde 1990 (lo anterior no se incluye). Los ítems sin año no se incluyen, salvo las líneas de investigación actuales.",
   s6 = [
     "Sin duplicados: un ítem declarado en varios CV cuenta una vez (por DOI o, sin DOI, por título normalizado y familia de tipo, más el año si el título es corto; los proyectos y las líneas, por título). Si aparece en CV de los dos grupos, su autoría es «SNI y no SNI».",
     "Área y subárea: las que declara el ítem (si lo declaran varios autores, la combinación más declarada, elegida junta); si no declara, las de sus autores. Si la subárea pertenece en la mayoría de los ítems a otra área, el ítem toma el área de su subárea. Disciplina: la declarada en el ítem o, si falta o es genérica, la más frecuente entre sus autores dentro de esa subárea; las de menos de 20 ítems se agrupan en «Otras disciplinas». Funciona como filtro, no como nivel.",
@@ -20035,6 +20035,7 @@ const xi =
   },
   l6 = [
     "Patente: registro de propiedad intelectual de tipo «Patente de invención» o «Modelo de utilidad» (las dos figuras de la ley de patentes). En CVUy se declara dentro del producto o proceso que se patenta; de ese ítem se toman el título, el año, el área y la subárea. Los demás registros (cultivares, derechos de obtentor, software, derechos de autor) no se cuentan como patentes.",
+    "Registros mal cargados: algunos registros declarados como patente no lo son y se corrigen con reglas generales sobre el título y la descripción. Es cultivar si dice cultivar, variedad vegetal u obtentor, o si nombra un cultivo junto a un código de variedad o un nombre INIA (p. ej., «Trigo LE 2313 INIA Garza»). Si no tiene ninguna señal de invención (patente, invención, método, procedimiento, dispositivo, compuesto, kit…), no se cuenta cuando es software o un sistema de información, una actividad o un servicio, una raza o cruza animal, o un registro de prueba. Si el título dice «Modelo de utilidad», se cuenta como modelo de utilidad.",
     "Sin duplicados: una patente declarada por varios inventores cuenta una vez (por título normalizado). Año: el del registro o, si falta, el del producto.",
   ],
   xj = {
@@ -20080,7 +20081,7 @@ const xi =
     limites: [ut],
   },
   gi =
-    "Personas del SNI (99,8 %) y no SNI con CV vigente, y la producción única de ambos grupos (publicaciones, proyectos y líneas) desde 1990.",
+    "Personas del SNI (100 %) y no SNI con CV vigente, y la producción única de ambos grupos (publicaciones, proyectos y líneas) desde 1990.",
   Cr =
     "Es la producción de los investigadores vinculados a la institución, no de la institución: refleja las capacidades presentes en ella más que lo que hace, porque un trabajo pudo hacerse para otra institución.",
   vi =
@@ -20114,7 +20115,7 @@ const xi =
       limites: ["Una persona con vínculos en instituciones de tipos distintos cuenta en cada tipo.", Cr, ut],
     },
     investigadoresInst: {
-      universo: "Personas del SNI (99,8 % de los perfiles) y no SNI con CV vigente, según sus vínculos laborales en CVUy.",
+      universo: "Personas del SNI (100 % de los perfiles) y no SNI con CV vigente, según sus vínculos laborales en CVUy.",
       calculo: [
         "Investigadores de una institución = personas del SNI y no SNI con vínculo laboral activo en ella o con ella como institución principal.",
         "La superficie del círculo es proporcional al total (escala de raíz cuadrada); el núcleo, a los investigadores del SNI, con la misma escala.",
@@ -21367,7 +21368,7 @@ function Dq() {
     s = t("Emérito"),
     c = a + i + s;
   if (!c) return yj.sni;
-  const u = `Investigadores categorizados en el Sistema Nacional de Investigadores a la fecha de corte, con CV en CVUy (99,8 % de los perfiles): ${k(c)} en total, de los cuales ${k(a)} son activos, ${k(i)} asociados y ${k(s)} eméritos (las celdas de 1 a 4 personas no se publican y no suman aquí).`;
+  const u = `Investigadores categorizados en el Sistema Nacional de Investigadores a la fecha de corte, con CV en CVUy (100 % de los perfiles): ${k(c)} en total, de los cuales ${k(a)} son activos, ${k(i)} asociados y ${k(s)} eméritos (las celdas de 1 a 4 personas no se publican y no suman aquí).`;
   return Bm() === "activos"
     ? `${u} Con el filtro «Solo activos», este gráfico incluye únicamente a los ${k(a)} investigadores en categoría Activo.`
     : `${u} Este gráfico incluye a las tres categorías; con el filtro «Solo activos» de la portada se limita a la categoría Activo.`;
@@ -23652,6 +23653,7 @@ function Hallazgos8({ ruta }) {
     }),
   });
 }
+
 // ---- Fuera del SNI: selección de población y nivel de recorrido (03/12/2026) ----
 // Misma lógica que «Producción científica»: una barra fija «Selección actual» arriba y gráficos que sirven para
 // elegir (el bosque elige la población; los grupos, el grupo). La elección cambia todos los gráficos de los no SNI.
@@ -23725,10 +23727,18 @@ function unirFilas8(filas, campo) {
   }
   return out;
 }
+// 11/12/2026: nombres de las ramas sin plazos («Sin actualizar», «Sin registros»). El script R ya los usa;
+// con datos de corridas anteriores se renombran al cargar.
+function renombrarRamas8(filas) {
+  if (!Array.isArray(filas)) return filas;
+  const nuevo = (x) =>
+    typeof x !== "string" ? x : /^Sin actividad: CV sin actualizar/.test(x) ? "Sin actividad: CV sin actualizar" : x === RAMA_SIN_REGISTRO8 ? "Sin actividad: sin registros" : x;
+  return filas.map((r) => (r && nuevo(r.rama) !== r.rama ? { ...r, rama: nuevo(r.rama) } : r));
+}
 function unirSinRegistro8(d) {
   const nc = d && d.nocat;
   if (nc) {
-    for (const k of Object.keys(nc)) if (/^A0[789]_/.test(k)) nc[k] = unirFilas8(nc[k], "rama");
+    for (const k of Object.keys(nc)) if (/^A0[789]_/.test(k)) nc[k] = renombrarRamas8(unirFilas8(nc[k], "rama"));
     const b = nc.A07_bosque_poblacion;
     if (Array.isArray(b)) {
       // La rama unida conserva el orden de la primera; la siguiente sube un lugar.
@@ -23746,8 +23756,8 @@ function unirSinRegistro8(d) {
     const nueva = {
       ...viejas[0],
       clave: "sin_registro",
-      nombre: "Sin actividad registrada",
-      corto: "Sin actividad registrada",
+      nombre: "Sin actividad: sin registros",
+      corto: "Sin registros",
       definicion: "Sin actividad en cinco años, menores de 65 y con el CV al día: investigaron antes de la ventana o nunca registraron investigación.",
       n: viejas.reduce((a, p) => a + (Number(p.n) || 0), 0),
     };
@@ -36135,7 +36145,9 @@ function FP({ numero: e }) {
     p = [Le, ...s],
     m = (y, x) => (100 * u(y, x)) / (f(y) || 1);
   Math.max(...p.flatMap((y) => c.map((x) => m(y, x))), 1);
-  const g = (y) => m(y, "Doctorado"),
+  // Total: el % con doctorado de las cifras clave (A01), el mismo dato que la introducción; la suma
+  // de esta tabla omite las celdas de menos de 5 personas y da un porcentaje algo mayor.
+  const g = (y) => (y === Le && Number.isFinite(Hn("Con doctorado")) ? Hn("Con doctorado") : m(y, "Doctorado")),
     h = [...s].sort((y, x) => g(y) - g(x));
   return l.jsx(Me, {
     numero: e,
@@ -38844,7 +38856,7 @@ function fS({ tipo: e, ejemplo: t = !1, soloSni: a = !1, ncLineas: i = null }) {
           l.jsxs("div", {
             className: "cobertura__linea8",
             children: [
-              l.jsx("p", { className: "cobertura__numero8", children: "99,8 %" }),
+              l.jsx("p", { className: "cobertura__numero8", children: "100 %" }),
               l.jsxs("p", {
                 className: "cobertura__texto",
                 children: [
@@ -38883,7 +38895,7 @@ function fS({ tipo: e, ejemplo: t = !1, soloSni: a = !1, ncLineas: i = null }) {
             children: [
               l.jsxs("p", {
                 className: "cobertura__cifra",
-                children: [l.jsx("strong", { children: "99,8 %" }), " del SNI + líneas de los no SNI"],
+                children: [l.jsx("strong", { children: "100 %" }), " del SNI + líneas de los no SNI"],
               }),
               l.jsx(R0, { pct: 100, color: "#ffcd00" }),
               l.jsxs("p", {
@@ -38903,7 +38915,7 @@ function fS({ tipo: e, ejemplo: t = !1, soloSni: a = !1, ncLineas: i = null }) {
               className: "cobertura",
               role: "note",
               children: [
-                l.jsxs("p", { className: "cobertura__cifra", children: [l.jsx("strong", { children: "99,8 %" }), " del SNI"] }),
+                l.jsxs("p", { className: "cobertura__cifra", children: [l.jsx("strong", { children: "100 %" }), " del SNI"] }),
                 l.jsx(R0, { pct: 100, color: "#ffcd00" }),
                 l.jsxs("p", {
                   className: "cobertura__texto",
@@ -38926,7 +38938,7 @@ function fS({ tipo: e, ejemplo: t = !1, soloSni: a = !1, ncLineas: i = null }) {
                   className: "cobertura__texto",
                   children: [
                     t ? "Con los datos reales, este análisis cubrirá" : "Este análisis cubre",
-                    " la producción del 99,8 % del SNI (",
+                    " la producción del 100 % del SNI (",
                     k(s.sni),
                     " personas) y de las ",
                     k(s.vigentes),
@@ -39354,9 +39366,10 @@ function jU({ numero: e } = {}) {
     observamos: l.jsxs("p", {
       children: [
         "En el SNI ",
-        l.jsx("strong", { children: H(s(a, "Doctorado")) }),
+        // Mismo dato que las introducciones (A01 de cada grupo); la suma de la grilla omite celdas chicas.
+        l.jsx("strong", { children: H(Number.isFinite(Hn("Con doctorado")) ? Hn("Con doctorado") : s(a, "Doctorado")) }),
         " tiene doctorado; entre los no SNI, ",
-        H(s(i, "Doctorado")),
+        H(Number.isFinite(St("Con doctorado")) ? St("Con doctorado") : s(i, "Doctorado")),
         ". Fuera del SNI predominan la maestría (",
         H(s(i, "Maestría")),
         ") y el grado (",
@@ -43551,7 +43564,7 @@ function LB() {
     titulo: "Patentes de invención y modelos de utilidad declarados en CVUy",
     bajada: `Por año${e.area ? ` en ${e.area.nombre}` : ", por área del conocimiento"}. Total de la selección: ${k(t.total)}`,
     ficha: fichaProd8(e, { conTipos: !1, base: e.area ? e.area.nombre : "todas las áreas" }),
-    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado.",
+    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado. Se corrigieron registros cargados como patente que no lo son: los cultivares pasan a registro de cultivares y los que no tienen señales de invención (software, actividades o servicios, razas animales, registros de prueba) no se cuentan.",
     fuente: TS(e.datos),
     metodo: xj.anio,
     tabla: {
@@ -43628,7 +43641,7 @@ function zB() {
     titulo: "Patentes de invención y modelos de utilidad, por tipo de protección",
     bajada: `Por tipo y área${e.area ? ` (${e.area.nombre})` : ""}. Total de la selección: ${k(c)}`,
     ficha: fichaProd8(e, { conTipos: !1, base: e.area ? e.area.nombre : "todas las áreas" }),
-    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado.",
+    nota: "CVUy no siempre distingue la solicitud de la concesión: se cuentan las patentes y modelos de utilidad declarados. Año: el del registro o, si falta, el del producto patentado. Se corrigieron registros cargados como patente que no lo son: los cultivares pasan a registro de cultivares y los que no tienen señales de invención (software, actividades o servicios, razas animales, registros de prueba) no se cuentan.",
     fuente: TS(e.datos),
     metodo: xj.tipo,
     tabla: {
@@ -44934,7 +44947,7 @@ function eF() {
     i = e8("NC:A01", "Investigadores con CV vigente"),
     s = dS(),
     c = {
-      sni: { cifra: a, unidad: "personas en el SNI", detalle: "21 gráficos en 6 secciones", cobertura: "Cubre el 99,8 % del SNI" },
+      sni: { cifra: a, unidad: "personas en el SNI", detalle: "21 gráficos en 6 secciones", cobertura: "Cubre el 100 % del SNI" },
       "no-categorizados": {
         cifra: i,
         unidad: "personas con CV vigente",
