@@ -1,0 +1,14 @@
+{
+  "nota": "Historial de versiones de los datos publicados (la más reciente primero). Archivo generado: no editar.",
+  "versiones": [
+    {
+      "version": "2026-12-21 19:16",
+      "fecha_corte": "2026-12-14",
+      "fecha_consulta": "2026-12-14",
+      "criterio_no_sni": "05 (evidencia de investigación en cinco años); nombres en otros CV: corroborado",
+      "personas_sni": 2460,
+      "personas_no_sni": 7567,
+      "archivo": "ciencia_uruguay_tablas.xlsx"
+    }
+  ]
+}
