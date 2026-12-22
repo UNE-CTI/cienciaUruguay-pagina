@@ -17363,6 +17363,10 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
 .pie8__cuerpo {
   position: relative;
   z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px 64px;
   padding-top: clamp(40px, 6vw, 64px);
   padding-bottom: clamp(28px, 4vw, 40px);
 }
@@ -17370,7 +17374,7 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
 .pie8__logo {
   position: relative;
   display: inline-block;
-  width: clamp(200px, 26vw, 300px);
+  width: clamp(220px, 28.6vw, 330px); /* +10 % (22/12/2026) */
   line-height: 0;
 }
 .pie8__logo img { width: 100%; height: auto; display: block; }
@@ -17395,6 +17399,11 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
   color: #ffffffd0;
 }
 .pie8__texto strong, .pie8__texto b { color: #fff; }
+.pie8__lado { justify-self: end; }
+/* Notas aclaratorias del pie: a todo el ancho, debajo de los logos de UNE y SENCI. */
+.pie8__notas { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.pie8__notas .pie8__texto, .pie8__notas .pie8__mejora { max-width: none !important; margin: 0; font-size: 0.86rem; line-height: 1.6; }
+.pie8__lado img { width: clamp(110px, 12vw, 150px); height: auto; display: block; opacity: 0.95; }
 .pie8__base {
   position: relative;
   z-index: 1;
@@ -17409,6 +17418,15 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
   letter-spacing: 0.01em;
   color: #ffffff8c;
 }
+/* Franja final del pie. */
+.pie8__base-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; }
+/* Logo de la SENCI a la derecha del pie (en lugar del de U+I), con su nombre debajo. */
+.pie8__senci { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 15rem; }
+.pie8__senci-logo { display: block; opacity: 0.95; transition: opacity 0.2s; }
+.pie8__senci-logo:hover { opacity: 1; }
+.pie8__senci-logo img { display: block; width: clamp(140px, 14vw, 190px); height: auto; }
+.pie8__senci a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.pie8__senci-texto { margin: 0; font-size: 0.8rem; line-height: 1.45; color: #ffffffd0; }
 /* Entrada: los textos llegan «desde atrás» (más chicos, desenfocados) y se asientan en orden. */
 .pie8 .pie8__entra {
   opacity: 0;
@@ -17441,6 +17459,10 @@ body.buscador8-destacado-visible .buscador8--cabecera { opacity: 0; visibility: 
 }
 @property --p8 { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @keyframes pie8-linea { 0% { --p8: -30%; } 45%, 100% { --p8: 100%; } }
+@media (max-width: 720px) {
+  .pie8__cuerpo { grid-template-columns: 1fr; }
+  .pie8__lado { justify-self: start; }
+}
 @media (prefers-reduced-motion: reduce) {
   .pie8 .pie8__entra { opacity: 1; transform: none; filter: none; animation: none !important; }
   .pie8__malla, .pie8--visible .pie8__logo img, .pie8--visible .pie8__logo::after, .pie8--visible::before { animation: none !important; }
