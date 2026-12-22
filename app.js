@@ -23642,11 +23642,10 @@ function hD() {
 }
 // Sin notas metodológicas al pie (la metodología está en cada gráfico); queda solo el bloque de descargas.
 function km() {
-  // Bloque «Descargas y versiones» quitado del sitio a pedido (11/12/2026).
-  return null;
+  // Bloque de descargas: vuelve solo el Excel con todas las tablas (21/12/2026); el historial de versiones sigue quitado.
   return l.jsx("section", {
     id: "descargas",
-    "aria-label": "Descargas y versiones",
+    "aria-label": "Descargas",
     className: "sitio-notas sitio-notas--solo-descargas",
     children: l.jsx("div", { className: "sitio-contenedor", children: l.jsx(Descargas8, {}) }),
   });
@@ -23729,6 +23728,58 @@ function Hallazgos8({ ruta }) {
               it.id,
             ),
           ),
+        }),
+      ],
+    }),
+  });
+}
+// ---- Recuadro del criterio No SNI (solo con datos del criterio 05) ----
+function CriterioNoSni8() {
+  if (!criterio05_8()) return null;
+  const filas = ge("NC:A00").filter((r) => String(ie(r, "area_principal") ?? r.area_principal) === "Total"),
+    n = (rx) => filas.filter((r) => rx.test(String(r.situacion ?? ""))).reduce((a, r) => a + (Number(r.n) || 0), 0),
+    inc = n(/^Incluido/i),
+    exc = n(/^Excluido/i),
+    tot = inc + exc;
+  return l.jsx("section", {
+    className: "sitio-contenedor hallazgos8",
+    "aria-labelledby": "criterio8",
+    children: l.jsxs("div", {
+      className: "hallazgos8__caja hallazgos8__caja--criterio",
+      children: [
+        l.jsx("p", { className: "hallazgos8__rotulo", id: "criterio8", children: "Quiénes cuentan como «no SNI»" }),
+        l.jsxs("ul", {
+          className: "hallazgos8__lista hallazgos8__lista--criterio",
+          children: [
+            l.jsx("li", {
+              children: l.jsx("p", {
+                className: "hallazgos8__frase",
+                children:
+                  "Personas con CV en CVUy fuera del SNI que registran, en los últimos cinco años, producción científica o participación en líneas o proyectos de investigación, en su propio CV o en el de otra persona que las identifica.",
+              }),
+            }),
+            l.jsx("li", {
+              children: l.jsx("p", {
+                className: "hallazgos8__frase",
+                children:
+                  "En el CV de otra persona, la identificación vale por documento, pasaporte u ORCID, o por nombre completo único confirmado por una institución compartida o por reciprocidad. Las iniciales y los homónimos no cuentan.",
+              }),
+            }),
+            tot > 0 &&
+              l.jsx("li", {
+                children: l.jsxs("p", {
+                  className: "hallazgos8__frase",
+                  children: [
+                    l.jsx("strong", { children: k(inc) }),
+                    " de ",
+                    k(tot),
+                    " candidatos (",
+                    H((100 * inc) / tot),
+                    ") cumplen el criterio. La fecha de actualización del CV no se usa para incluir ni excluir.",
+                  ],
+                }),
+              }),
+          ],
         }),
       ],
     }),
@@ -24383,7 +24434,7 @@ function datosUniv11() {
   // Si la tabla no separa «investigó antes» y «nunca», se usa la rama conjunta.
   !subs.some((s) => s.clave === "sin_antes" || s.clave === "sin_nunca") &&
     rama("sin_registro") > 0 &&
-    subs.push({ clave: "sin_registro", texto: "sin registros", frase: (n) => `${k(n)} tienen el CV al día pero no registran actividad reciente (investigaron antes o nunca registraron investigación)`, color: "#f5b47c", n: rama("sin_registro") });
+    subs.push({ clave: "sin_registro", texto: "Sin registros", frase: (n) => `${k(n)} tienen el CV al día pero no registran actividad reciente (investigaron antes o nunca registraron investigación)`, color: "#f5b47c", n: rama("sin_registro") });
   const inact = subs.reduce((a, s) => a + s.n, 0);
   return { P, A, R: P ? P - A : 0, act, inact, anios, subs };
 }
@@ -24644,7 +24695,7 @@ function UniversoNC11() {
     deNuevo = () => (setFin(!1), setJugando(!0), setPaso(-1), requestAnimationFrame(() => requestAnimationFrame(() => setPaso(pasosVis[0])))),
     E = [];
   // Rótulos de cada paso (todos dentro del dibujo).
-  if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: "Perfiles en CVUy (fuera del SNI)", valor: d.P, tam: "l", demora: 300 }, "r0"));
+  if (st === 0) E.push(l.jsx(Rotulo12, { x: x0G, y: 18, ante: lado ? "Perfiles creados en CVUy fuera del SNI" : "Perfiles en CVUy fuera del SNI", valor: d.P, tam: "l", demora: 300 }, "r0"));
   if (st === 1) {
     E.push(l.jsx(Rotulo12, { x: 0, y: 18, ante: "Procesados", valor: d.A, tam: "l", tono: "azul", demora: 200 }, "r1a"));
     E.push(l.jsx(Rotulo12, { x: xRes, y: lado ? 18 : yRes - 58, ante: "Perfil restringido", valor: d.R, tam: "l", tono: "gris", demora: 700 }, "r1b"));
@@ -25691,8 +25742,6 @@ function GruposAreaNC8({ numero: e }) {
 
 // ---- Descargas y versiones (datos/descargas/, generadas por el script R) ----
 function Descargas8() {
-  // El sitio no ofrece descargas del Excel con todas las tablas (11/12/2026).
-  return null;
   const [v, sv] = B.useState(null);
   B.useEffect(() => {
     let vivo = !0;
@@ -25705,33 +25754,17 @@ function Descargas8() {
     };
   }, []);
   if (!v) return null;
-  const [ult, ...prev] = v.versiones;
+  const ult = v.versiones[0];
   return l.jsxs("div", {
     className: "descargas8",
     children: [
-      l.jsx("h3", { children: "Descargas y versiones" }),
+      l.jsx("h3", { children: "Descargas" }),
       l.jsxs("p", {
         children: [
-          "Todas las tablas del sitio, con su índice y metodología, en un único archivo: ",
+          "Todas las tablas del sitio en un único archivo, con un índice de hojas y notas sobre la fuente: ",
           l.jsx("a", { href: `datos/descargas/${ult.archivo || "ciencia_uruguay_tablas.xlsx"}`, download: !0, children: "descargar Excel" }),
-          ` (datos con fecha de corte ${fechaDMA8(ult.fecha_corte)}, versión del ${String(ult.version || "").slice(0, 10).split("-").reverse().join("/")}).`,
+          ` (datos con fecha de corte ${fechaDMA8(ult.fecha_corte)}). Las celdas vacías son datos no disponibles o grupos de 1 a 4 personas, que no se publican.`,
         ],
-      }),
-      l.jsx("ul", {
-        className: "descargas8__lista",
-        children: [ult, ...prev].slice(0, 6).map((x, i) =>
-          l.jsxs(
-            "li",
-            {
-              children: [
-                l.jsx("b", { children: String(x.version || "").slice(0, 10).split("-").reverse().join("/") }),
-                ` · corte ${fechaDMA8(x.fecha_corte)} · ${k(x.personas_sni)} personas del SNI y ${k(x.personas_no_sni)} no SNI`,
-                i === 0 ? " · vigente" : "",
-              ],
-            },
-            x.version || i,
-          ),
-        ),
       }),
     ],
   });
@@ -26265,39 +26298,67 @@ function gD({ texto: e }) {
     children: [
       l.jsx("div", { className: "pie8__malla", "aria-hidden": "true" }),
       l.jsxs("div", {
-        className: "sitio-contenedor pie8__cuerpo pie8__principal",
+        className: "sitio-contenedor pie8__cuerpo",
         children: [
-          l.jsx("span", {
-            className: "pie8__logo pie8__entra",
-            style: { "--i": 0 },
-            children: l.jsx("img", {
-              src: "./marca/une-horizontal-blanco.png",
-              alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
-              width: "1125",
-              height: "164",
-            }),
+          l.jsxs("div", {
+            className: "pie8__principal",
+            children: [
+              l.jsx("span", {
+                className: "pie8__logo pie8__entra",
+                style: { "--i": 0 },
+                children: l.jsx("img", {
+                  src: "./marca/une-horizontal-blanco.png",
+                  alt: "UNE · Unidad Nacional de Evaluación de Ciencia, Tecnología e Innovación",
+                  width: "1125",
+                  height: "164",
+                }),
+              }),
+            ],
           }),
-          l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
-          l.jsxs("p", {
-            className: "pie8__mejora pie8__entra",
+          // A la derecha, en lugar del logo U+I: el de la SENCI con su nombre y enlace (22/12/2026).
+          l.jsxs("div", {
+            className: "pie8__lado pie8__senci pie8__entra",
             style: { "--i": 2 },
             children: [
-              l.jsx("strong", { children: "Un sitio en mejora continua. " }),
-              "Sus comentarios nos ayudan a mejorar la información: si encuentra un error, tiene una duda o una sugerencia, escríbanos a ",
-              l.jsx("a", { href: `mailto:${CORREO_UNE8}?subject=${encodeURIComponent("Comentario sobre Ciencia uruguaya")}`, children: CORREO_UNE8 }),
-              ". Todos los aportes son bienvenidos.",
+              l.jsx("a", {
+                className: "pie8__senci-logo",
+                href: "https://www.gub.uy/secretaria-nacional-ciencia-valorizacion-conocimiento/",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                "aria-label": "SENCI · Secretaría Nacional de Ciencia y Valorización del Conocimiento (se abre en una pestaña nueva)",
+                children: l.jsx("img", { src: "./marca/senci-blanco.png", alt: "SENCI", width: "1279", height: "297" }),
+              }),
+              l.jsx("p", { className: "pie8__senci-texto", children: "Secretaría Nacional de Ciencia y Valorización del Conocimiento de Uruguay" }),
+            ],
+          }),
+          // Notas aclaratorias a todo el ancho, debajo de los logos (22/12/2026).
+          l.jsxs("div", {
+            className: "pie8__notas",
+            children: [
+              l.jsx("p", { className: "pie8__texto pie8__entra", style: { "--i": 1 }, children: e }),
+              l.jsxs("p", {
+                className: "pie8__mejora pie8__entra",
+                style: { "--i": 2 },
+                children: [
+                  l.jsx("strong", { children: "Un sitio en mejora continua. " }),
+                  "Sus comentarios nos ayudan a mejorar la información: si encuentra un error, tiene una duda o una sugerencia, escríbanos a ",
+                  l.jsx("a", { href: `mailto:${CORREO_UNE8}?subject=${encodeURIComponent("Comentario sobre Ciencia uruguaya")}`, children: CORREO_UNE8 }),
+                  ". Todos los aportes son bienvenidos.",
+                ],
+              }),
             ],
           }),
         ],
       }),
-      datos8 &&
-        l.jsx("div", {
-          className: "pie8__base",
-          children: l.jsx("div", {
-            className: "sitio-contenedor",
-            children: l.jsx("p", { className: "pie8__datos pie8__entra", style: { "--i": 3 }, children: datos8 }),
-          }),
+      l.jsx("div", {
+        className: "pie8__base",
+        children: l.jsxs("div", {
+          className: "sitio-contenedor pie8__base-fila",
+          children: [
+            datos8 ? l.jsx("p", { className: "pie8__datos pie8__entra", style: { "--i": 3 }, children: datos8 }) : l.jsx("span", {}),
+          ],
         }),
+      }),
     ],
   });
 }
@@ -35205,6 +35266,7 @@ function vP({ regiones: e = [], total: t, fuera: fu8 = null }) {
             ),
           ),
         }),
+      // Personas sin región en el mapa (exterior o sin departamento): con ellas el total suma 100 %.
       // Fuera del mapa: exterior y sin dato, con su %; con ellos, el total suma 100 %.
       g && fu8 && fu8.length > 0 &&
         l.jsxs("div", {
@@ -35214,6 +35276,9 @@ function vP({ regiones: e = [], total: t, fuera: fu8 = null }) {
               children: fu8.map((c) =>
                 l.jsxs("li", { children: [l.jsx("b", { children: c.nombre }), " ", l.jsx("strong", { children: H(c.pctR ?? (100 * c.n) / (t || 1)) }), l.jsx("small", { children: ` ${k(c.n)} personas` })] }, c.nombre),
               ),
+            }),
+            l.jsx("p", {
+              children: `Fuera del mapa. Exterior: institución principal en otro país. Sin dato: institución sin departamento informado. Con estos grupos, el total del SNI (${k(t)} personas) suma 100 %.`,
             }),
           ],
         }),
@@ -35811,7 +35876,6 @@ function qP() {
     bajada:
       "Personas del SNI según el departamento de su filiación principal (la dirección institucional declarada en el CV), agrupado en regiones",
     hojas: [],
-    nota: t > 0 ? `Los porcentajes se calculan sobre el total del SNI del universo seleccionado (${k(t)} personas).${fu8.length ? ` Fuera del mapa se cuentan ${k(fu8.reduce((suma, grupo) => suma + grupo.n, 0))} personas con institución principal en el exterior o sin departamento informado.` : ""}` : void 0,
     fuente: a ? "Fuente: ciencia_uruguay_web · hoja E05" : " ",
     tabla: a
       ? {
@@ -35824,14 +35888,14 @@ function qP() {
           filas: e.map((c) => {
             var u;
             return { ...c, deptos: (u = eu.find((f) => f.nombre === c.nombre)) == null ? void 0 : u.deptos, pct: c.pctR ?? (100 * c.n) / (t || 1) };
-          }).concat(fu8.map((c) => ({ nombre: c.nombre, deptos: c.nombre === "Exterior" ? "Institución principal en otro país" : c.nombre === "Sin dato" ? "Sin departamento informado" : "Institución principal en el exterior o sin departamento informado", n: c.n, pct: c.pctR ?? (100 * c.n) / (t || 1) }))),
+          }).concat(fu8.map((c) => ({ nombre: c.nombre, deptos: c.nombre === "Exterior" ? "Institución principal en otro país" : "Sin departamento informado", n: c.n, pct: c.pctR ?? (100 * c.n) / (t || 1) }))),
         }
       : void 0,
     metodo: {
       universo: "sni",
       calculo: [
         "Se toma el departamento de la filiación principal: el de la dirección institucional que la persona declara en su CV. Cada persona se cuenta una vez.",
-        "Porcentaje de cada región = personas de la región ÷ todas las personas del SNI. La tabla incluye también los casos fuera del mapa. Cuando se publican todas las categorías, los porcentajes se redondean a enteros para que sumen 100 %.",
+        "Porcentaje de cada región = personas de la región ÷ todas las personas del SNI. Fuera del mapa se muestran quienes tienen su institución principal en el exterior y quienes no tienen departamento informado; con ellos, el total suma 100 %. Los porcentajes enteros se redondean para que la suma dé exactamente 100 %.",
       ],
       decisiones: [
         "Regiones: Montevideo; Metropolitano (Canelones y San José); Oeste (Colonia y Soriano); Centro (Durazno, Flores y Florida); Litoral Norte (Artigas, Salto, Paysandú y Río Negro); Noreste (Rivera, Tacuarembó y Cerro Largo); Este (Maldonado, Rocha, Treinta y Tres y Lavalleja). Las tres últimas siguen los territorios de los Centros Universitarios Regionales de la Udelar.",
@@ -35852,7 +35916,7 @@ function qP() {
             "La investigación se concentra en la capital: ",
             l.jsx("strong", { children: H(i.pctR ?? (100 * i.n) / (t || 1)) }),
             " de las personas del SNI trabaja en una institución de Montevideo",
-            s[0] ? `; entre las demás regiones del país, la que reúne más personas es ${s[0].nombre} (${H(s[0].pctR ?? (100 * s[0].n) / (t || 1))})` : "",
+            s[0] ? `; fuera de ella, la región con más personas es ${s[0].nombre} (${H(s[0].pctR ?? (100 * s[0].n) / (t || 1))})` : "",
             ".",
           ],
         })
@@ -41581,6 +41645,7 @@ function WU() {
       l.jsxs("div", {
         id: "relato",
         children: [
+          l.jsx(CriterioNoSni8, {}),
           l.jsx(Hallazgos8, { ruta: "no-categorizados" }),
           _S.map((i, s) => l.jsx(Gm, { cap: i, n: s + 1 }, i.id)),
           l.jsx(ep, { actual: "no-categorizados" }),
