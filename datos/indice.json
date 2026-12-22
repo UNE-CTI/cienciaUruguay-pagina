@@ -1,7 +1,7 @@
 {
  "meta": {
   "generado": "2026-12-16T15:35:08.975Z",
-  "sitio": "https://une-cti.github.io/cienciaUruguay-pagina/",
+  "sitio": "https://gersnano.github.io/cienciaUruguay-pagina/",
   "fecha_corte": "2026-12-14",
   "version_datos": "2026-12-15",
   "entradas": 89,
@@ -236,9 +236,9 @@
    "capitulo": "personas",
    "capitulo_titulo": "Composición del SNI",
    "muestra": "En qué departamento —agrupado en regiones— está la filiación principal de las personas del SNI, según la dirección institucional que declaran en su CV.",
-   "observa": "La investigación se concentra en la capital: 77 % de las personas del SNI trabaja en una institución de Montevideo; entre las demás regiones del país, la que reúne más personas es Litoral Norte (5 %).",
+   "observa": "La investigación se concentra en la capital: 77 % de las personas del SNI trabaja en una institución de Montevideo; fuera de ella, la región con más personas es Litoral Norte (5 %).",
    "leer": "Cada región reúne varios departamentos; su color es más intenso cuanto más investigadores tiene. Seleccione una región para ver sus departamentos.",
-   "nota": "Los porcentajes se calculan sobre el total del SNI (2.460 personas). Fuera del mapa se cuentan 164 personas (7 %) con institución principal en el exterior o sin departamento informado. La tabla incluye ambas situaciones en una sola categoría.",
+   "nota": "",
    "desgloses": [],
    "columnas": [
     "Región",
